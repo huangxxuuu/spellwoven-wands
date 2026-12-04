@@ -57,6 +57,7 @@ for i=1,#locales+1 do
     assert(env.description:find((chinese and "版本：" or "Version: ")..env.version,1,true))
     assert(env.description:match("%d%d%d%d%-%d%d%-%d%d"))
     assert(rows[3].name==(chinese and "掉落率" or "Drop rates"))
+    assert(rows[4].label==(chinese and "成品法术卡掉率" or "Spell card drop rate"))
     assert(rows[9].name==(chinese and "性能优化" or "Performance"))
     assert(rows[19].name==(chinese and "开发者设置" or "Developer settings"))
     assert(rows[20].name=="developer_options" and rows[21].name=="development_smoke")

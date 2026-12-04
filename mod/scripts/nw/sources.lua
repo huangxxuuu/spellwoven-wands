@@ -1,4 +1,6 @@
-local C=require("nw/constants/acquisition").sources
+local Config=require("nw/constants/acquisition")
+local C=Config.sources
+local Engraving=Config.engraving_drops
 local Rarity = require("nw/card_rarity")
 local Rules = require("nw/acquisition")
 local M = {by_prefab={}}
@@ -89,6 +91,30 @@ function M.material_pool(materials,group)
     table.sort(ids)
     return ids
 end
+
+local engravings_by_source={}
+for _,row in ipairs(Engraving.creatures) do
+    for name in row.prefabs:gmatch("%S+") do engravings_by_source[name]=row.cards end
+end
+
+local function loose_pool(pool,source)
+    local engravings=engravings_by_source[source]
+    if not engravings then return pool end
+    local cards,seen={},{}
+    for _,id in ipairs(pool) do
+        cards[#cards+1]=id
+        seen[id]=true
+    end
+    for _,id in ipairs(engravings) do
+        if not seen[id] then
+            cards[#cards+1]=id
+            seen[id]=true
+        end
+    end
+    table.sort(cards)
+    return cards
+end
+
 local function weight(id) return Rarity.weights[Rarity.tiers[id]] end
 local function total_weight(pool)
     local total=0
@@ -103,6 +129,14 @@ local function pick(pool,rng)
     end
     return pool[#pool]
 end
+
+function M.roll_engraving_resource(source,mult,rng)
+    local entry=Engraving.resources[source]
+    if entry and mult>0 and rng()<Engraving.resource_rates[entry.kind]*mult then
+        return pick(entry.cards,rng)
+    end
+end
+
 local bullets=set("spark arrow heavy scatter fire frost")
 local function variant(id,rate,rng)
     if not bullets[id] then return id end
@@ -127,7 +161,7 @@ local function loose_card(name,group,pool,mult,rng)
     end
     if roll<chance then return variant(pick(pool,rng),C.loose_variant_rate,rng) end
 end
-function M.roll(name,rule,pool,cardmult,wandmult,rng)
+function M.roll(name,rule,pool,cardmult,wandmult,rng,engraving_source)
     local reward={}
     local group=rule.group
     if group then
@@ -138,7 +172,7 @@ function M.roll(name,rule,pool,cardmult,wandmult,rng)
     elseif rule.dustchance and rng()<rule.dustchance then
         reward.dust=rule.dust
     end
-    reward.card=loose_card(name,group,pool,cardmult,rng)
+    reward.card=loose_card(name,group,loose_pool(pool,engraving_source or name),cardmult,rng)
     return reward
 end
 

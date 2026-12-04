@@ -11306,6 +11306,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Joust-a-Dash ×2 + Rope ×3",
+        "Signature drops (normal multiplier) · Clockwork Knight 1%",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -18629,7 +18630,7 @@
       ],
       "sources": [
         "Arcane Workbench inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Overlord Core ×1 + Gears ×2",
-        "Material-associated drops · Gears. Example creatures: Celestial Scion, Clockwork Bishop, Damaged Rook.",
+        "Material-associated drops · Gears. Example creatures: Celestial Scion, Clockwork Bishop, Clockwork Knight.",
         "May be installed in wands dropped by certain bosses. Remove it at an Arcane Workbench.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],

@@ -1,0 +1,23 @@
+织法之杖 1.0.11 发布与核验记录
+2026-11-22
+
+发布范围
+- 基线为 1.0.10 冻结包及正式提交 21aaf58ed9c812e70ee3462f65bc9467d5de1650。用户确认唯一对外条目为天气风向标被触发时，旋风会直接在触发点附近游荡并破坏。
+- Mod 相对基线新增 0、修改 4、删除 0。公开发布脚本另更新 modinfo.lua 的版本和日期。
+- 普通施放按瞄准距离和寿命修饰飞行。命中、定时和保存载荷触发时，载体与原生旋风在触发坐标停止飞行，随后将这一坐标交给原生旋风作为游荡目标。
+- 同步游戏内中英文说明、下载包所附法术参数表、README 和资料站。完整源码范围见 docs/releases/1.0.11-commit.txt。
+
+验证
+- test_executor.lua、test_projectile_triggers.lua、test_engraved_spells.lua 定向通过，验证直接施放、命中、定时、保存载荷和原生旋风行为交接。日志为 test_reports/lua-tests-_qz1buql/output.log。
+- 正式检查通过 264 个 Mod Lua 文件语法和 128 项 Lua 测试。Python 通过 263 项，1 项因本地复现素材未随源码分发而跳过。资源、本地化、资料站构建与链接、Mod 打包通过。客户端和专服实机未测。
+
+发布恢复
+- 首次在准备阶段的 Python 检查失败。项目的临时 Git 仓库测试缺少 Windows 子进程传递的空配置值。移除本次进程中与发布无关的配置后，该测试文件的 4 项测试全部通过。
+- 保留未冻结现场 dist/github-public-prefreeze-1.0.11-xul8ztiy，并以干净的 1.0.10 checkout 重试 1.0.11。一次 GitHub API 连接中断发生在准备前，重试同一命令后完成检查与冻结。
+- Steam 上传完成后，GitHub API 查询资料站运行状态时连接中断。恢复同一冻结版本及同一次部署，正式 Release 和回读完成。
+
+正式回执
+- GitHub v1.0.11 提交 d4a1315d7128d2d777648afe5625fa3d96732943，正式版状态与三附件大小、SHA256 匹配。
+- Steam 回执位于 dist/releases/1.0.11/steam-api-upload-20261122-143811-396350.json。
+- Pages 工作流 44994626368 部署成功。公开中英文首页、更新页和图鉴共六页与冻结 ZIP 的哈希匹配，只统一了换行格式。
+- 准备及上传日志位于 test_reports/release-hv9ru_07/output.log，恢复与最终回读日志位于 test_reports/release-4vmeufvt/output.log。完整回执见 dist/releases/1.0.11/state.json。

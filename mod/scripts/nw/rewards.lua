@@ -22,6 +22,13 @@ local function source_name(inst)
     local id=inst.prefab
     return (id=="twinofterror1" or id=="twinofterror2") and "twins" or id
 end
+
+local function engraving_source(inst,name)
+    if name=="lightninggoat" and inst.charged then return "lightninggoat_charged" end
+    if name=="rocky" and inst.nitregrowth then return "rocky_acid" end
+    return name
+end
+
 local function natural_materials(inst,name)
     if (name=="bat" and inst.components.acidinfusible and inst.components.acidinfusible:IsInfused())
         or ((name=="rocky" or name=="rocky_boss") and inst.nitregrowth) then
@@ -88,6 +95,20 @@ local function eligible(inst, event)
     end
     return true
 end
+
+local function drop_loot(inst,pt,prefab)
+    local dropper=inst and inst.components.lootdropper
+    if dropper then return dropper:SpawnLootPrefab(prefab,pt) end
+    local item=SpawnPrefab(prefab)
+    item.Transform:SetPosition(pt:Get())
+    return item
+end
+
+local function set_card(card,source,id)
+    card.source=source
+    card:SetSpell(id)
+end
+
 local function payout(inst, event)
     if not eligible(inst,event) then return end
     local name=source_name(inst)
@@ -95,17 +116,14 @@ local function payout(inst, event)
     inst:AddComponent("nw_rewarded")
     if event=="death" then inst.components.nw_rewarded.reset_on_revive=true end
     local pool=Sources.material_pool(natural_materials(inst,name),rule.group)
-    local reward = Sources.roll(name,rule,pool,M.cardmult,M.wandmult,math.random)
+    local reward=Sources.roll(name,rule,pool,M.cardmult,M.wandmult,math.random,engraving_source(inst,name))
     local origin = inst
     if inst.components.centipedebody then
         origin = inst.components.centipedebody.head_in_control or inst
     end
     local pt = origin:GetPosition()
     local function drop(name)
-        if inst.components.lootdropper then return inst.components.lootdropper:SpawnLootPrefab(name,pt) end
-        local item = SpawnPrefab(name)
-        item.Transform:SetPosition(pt:Get())
-        return item
+        return drop_loot(inst,pt,name)
     end
     if reward.core then drop(reward.core) end
     if reward.dust then drop("nw_dust").components.stackable:SetStackSize(reward.dust) end
@@ -120,16 +138,19 @@ local function payout(inst, event)
     end
     local health=inst.components.health
     reward.card=Sources.finish_card(health and health.maxhealth or 0,reward.card,loaded,M.cardmult,math.random)
-    if reward.card then
-        local card = drop("nw_spellcard")
-        card.source = inst.prefab
-        card:SetSpell(reward.card)
-    end
+    if reward.card then set_card(drop("nw_spellcard"),inst.prefab,reward.card) end
     require("nw/first_boss_reward").pay(inst,origin,drop,rule)
 end
 function M.install(env)
     M.cardmult = env.GetModConfigData("card_drop_rate") or C.default_card_rate
     M.wandmult = env.GetModConfigData("wand_drop_rate") or C.default_wand_rate
+    require("nw/engraving_resource_drops").install(env,function(inst,source,pt)
+        local id=Sources.roll_engraving_resource(source,M.cardmult,math.random)
+        if id then
+            local card=drop_loot(nil,pt or inst:GetPosition(),"nw_spellcard")
+            set_card(card,inst.prefab,id)
+        end
+    end)
     env.AddPrefabPostInit("world", function(world)
         if not world.ismastersim then return end
         world:AddComponent("nw_identity")

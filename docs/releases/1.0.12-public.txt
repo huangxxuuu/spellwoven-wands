@@ -1,0 +1,7 @@
+织法之杖 1.0.12
+
+1. 武器刻印台的 62 张法术卡新增掉落渠道。按对应原版工具的材料，可通过击败生物、采集资源、挖矿或完成特定事件获得，平衡·掉落限定模式同样适用。
+
+Spellwoven Wands 1.0.12
+
+1. All 62 Weapon Engraving Table spell cards now have new drop sources based on the crafting materials of the corresponding base-game items. Find them by defeating creatures, gathering resources, mining, or completing certain events, including in Balanced: Loot Only mode.

@@ -38,7 +38,7 @@ LABELS = {
     "mutatedhound": "恐怖猎犬", "spider_warrior": "蜘蛛战士", "spiderqueen": "蜘蛛女王",
     "alterguardian_phase3": "天体英雄", "rocky": "石虾", "lightninggoat": "伏特羊",
     "deer": "无眼鹿", "klaus": "克劳斯", "slurper": "啜食者", "crabking": "帝王蟹",
-    "firehound": "火焰猎犬", "dragonfly": "龙蝇", "bishop": "发条主教", "bishop_nightmare": "损坏的发条主教",
+    "firehound": "火焰猎犬", "dragonfly": "龙蝇", "knight": "发条骑士", "bishop": "发条主教", "bishop_nightmare": "损坏的发条主教",
     "minotaur": "远古守护者", "pigman": "猪人", "mutatedbearger": "装甲熊獾", "worm": "洞穴蠕虫",
     "stalker_atrium": "远古织影者", "daywalker": "梦魇疯猪", "bearger": "熊獾", "rook_nightmare": "损坏的发条战车",
     "toadstool": "毒菌蟾蜍", "toadstool_dark": "悲惨的毒菌蟾蜍", "alterguardian_phase4_lunarrift": "天体后裔",

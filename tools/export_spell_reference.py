@@ -31,8 +31,8 @@ rules=vm.eval('require("nw/acquisition")')
 rarity=vm.eval('require("nw/card_rarity")')
 sources=vm.eval('require("nw/sources")')
 creatures=dict(zip(
-    "robin moose hound warg killerbee beequeen lightflier lightcrab moonbutterfly mutatedhound spider_warrior spiderqueen alterguardian_phase3 rocky lightninggoat deer klaus slurper crabking firehound dragonfly bishop bishop_nightmare minotaur pigman mutatedbearger worm stalker_atrium daywalker bearger rook_nightmare toadstool toadstool_dark alterguardian_phase4_lunarrift shrouden".split(),
-    "红雀 麋鹿鹅 猎犬 座狼 杀人蜂 蜂王 球状光虫 发光蟹 月蛾 恐怖猎犬 蜘蛛战士 蜘蛛女王 天体英雄 石虾 伏特羊 无眼鹿 克劳斯 啜食者 帝王蟹 火焰猎犬 龙蝇 发条主教 损坏的发条主教 远古守护者 猪人 装甲熊獾 洞穴蠕虫 远古织影者 梦魇疯猪 熊獾 损坏的发条战车 毒菌蟾蜍 悲惨的毒菌蟾蜍 天体后裔 暗影憎恶".split(),strict=True))
+    "robin moose hound warg killerbee beequeen lightflier lightcrab moonbutterfly mutatedhound spider_warrior spiderqueen alterguardian_phase3 rocky lightninggoat deer klaus slurper crabking firehound dragonfly bishop bishop_nightmare minotaur pigman mutatedbearger worm stalker_atrium daywalker bearger rook_nightmare toadstool toadstool_dark alterguardian_phase4_lunarrift shrouden knight".split(),
+    "红雀 麋鹿鹅 猎犬 座狼 杀人蜂 蜂王 球状光虫 发光蟹 月蛾 恐怖猎犬 蜘蛛战士 蜘蛛女王 天体英雄 石虾 伏特羊 无眼鹿 克劳斯 啜食者 帝王蟹 火焰猎犬 龙蝇 发条主教 损坏的发条主教 远古守护者 猪人 装甲熊獾 洞穴蠕虫 远古织影者 梦魇疯猪 熊獾 损坏的发条战车 毒菌蟾蜍 悲惨的毒菌蟾蜍 天体后裔 暗影憎恶 发条骑士".split(),strict=True))
 direct={}
 for prefab,entries in sorted(sources.signature.items()):
     for i in range(1,len(entries)+1):
@@ -48,7 +48,7 @@ for row in rules.recipes.values():
         recipes.setdefault(row.card,[]).append(" + ".join(f'{v[1]} ×{v[2]}' for v in row.ingredients.values()))
 lines += ['', '## 生存获取与稀有度', '',
           f'共 {len(rarity.pool)} 张设计卡；爽快与平衡模式中，{len(recipes)} 张卡可制作，共 {recipe_count} 条成卡配方（含替代材料配方）。其中 {len(station_cards["nw_engraver"])} 张在武器刻印台、{len(station_cards["nw_workbench"])} 张在奥术台制作。平衡·掉落限定禁用成卡配方，保留非成卡配方及材料关联掉落。下表仍保留全部配方供查阅，指定掉落概率按默认倍率计算。', '',
-          '另有材料关联掉落。能掉落配方材料的生物按卡的稀有度加权抽取，同一场最多掉一张散卡。武器卡只关联原武器或指定标志性掉落物。音符和目标选择卡跳过材料掉落池。六种基础弹的命中／定时变体还可由基础弹掉落或首领杖产生，独立触发和友方治疗修饰可由首领杖携带。', '',
+          '另有材料关联掉落。能掉落配方材料的生物按卡的稀有度加权抽取，每个来源每次结算最多掉一张散卡。武器刻印台的 62 张卡还按原版工具材料或原物的获取方式加入指定生物、采收、矿点或事件的散卡池。音符和目标选择卡跳过材料掉落池。六种基础弹的命中／定时变体还可由基础弹掉落或首领杖产生，独立触发和友方治疗修饰可由首领杖携带。', '',
           '最大生命超过 200 的合资格生物，当本次没有散卡、也没有携卡法杖时，爽快/平衡模式有 0.01% 兜底机会，平衡·掉落限定为 0.05%，再乘法术卡掉率配置；倍率 0 关闭兜底。从除道具招牌外的设计卡中等概率抽一张。', '',
           '| 法术 ID | 法术 | 稀有度 | 制作配方（含空白卡） | 指定生物直接掉率 |', '|---|---|---|---|---|']
 for id in rarity.pool.values():
@@ -62,7 +62,7 @@ for id in ['thrust','slash','whirl']+[c.id for c in arsenal.cards.values() if c.
     source=d.source_weapon or {'thrust':'spear','slash':'glasscutter'}.get(id)
     jobs='、'.join(arsenal.worknames[k] for k in d.work.values()) if d.work else ''
     lines.append(f'| `{id}` | {info.names[id]} | `{source}` | {d.damage:g} / {d.planar or 0:g} | {jobs or "—"} | {d.work_radius if jobs else "—"} |')
-lines.extend(['','制作材料和数量以本页配方表为准，不统一假定为一份魔法辅料。道具招牌仅由猪人掉落，默认 0.5%，不参与全卡兜底。武器卡的怪物掉落关联取对应武器本体或标志性材料（如蝙蝠翅膀、伏特羊角）；配方的通用魔法材料仅用于制作。', '',
+lines.extend(['','制作材料和数量以本页配方表为准。道具招牌仅由猪人掉落，默认 0.5%，不参与全卡兜底。刻印卡新增渠道在默认倍率下，指定资源采收为 1%，指定矿点挖尽为 3%，月亮石成功转化为 30%。生物渠道沿用各自的散卡预算与稀有度权重。所有新增渠道受成品法术卡掉率倍率控制。', '',
               '| 音符 ID | 乐器及音高 |','|---|---|'])
 for id,n in sorted(arsenal.notes.items(),key=lambda pair:(pair[1].instrument,pair[1].pitch)):
     pitch=int(n.pitch)

@@ -1,23 +1,26 @@
 当前未发布改动
-整理日期：2026-11-22。
-正式基线：1.0.10，dist/releases/1.0.10/content。
-基线提交：21aaf58ed9c812e70ee3462f65bc9467d5de1650。
+整理日期为 2026-12-04。
+
+正式基线为 1.0.11，冻结内容位于 dist/releases/1.0.11/content。
+正式提交为 d4a1315d7128d2d777648afe5625fa3d96732943。
 
 游戏改动
-- 天气风向标作为命中、定时或保存载荷释放时，以触发坐标为旋风的游荡目标。触发生成的载体和原生旋风在这个坐标停止飞行，随后交给原生旋风行为处理。
-- 直接瞄准施放沿用原有的瞄准距离和飞行寿命计算。
-- 更新游戏内中英文简述和详细说明，以及随 Mod 下载包附带的参数表。
-- Mod 文件相对冻结内容新增 0、修改 4、删除 0。4 个文件为 executor.lua、engraved_spells.lua、locales/en.lua 和 spell_briefs.lua。
+- 武器刻印台 62 张法术卡按对应原版工具的关键配方材料增加散卡来源。无常规配方的原物按原版获取方式或对应生物设置来源。
+- 指定植物及海上资源采收成功时以 1% 判定，指定矿点挖尽时以 3% 判定，月亮石成功转化唤月法杖时以 30% 判定。每次成功操作最多结算一张。
+- 生物沿用已有散卡预算及稀有度权重，带电伏特羊和普通伏特羊分别进入对应奔雷矛卡池。普通发条骑士提供冲锋骑枪的常驻 1% 掉落入口。
+- 新增掉落受现有成品法术卡倍率控制，并适用于平衡·掉落限定。配置项改称「成品法术卡掉率」，倍率默认仍为 1。
+- Mod 对 1.0.11 冻结包新增 1 个 Lua 文件，修改 4 个文件，删除 0 个文件。
 
-源码差异
-- test_projectile_triggers.lua 补天气风向标触发坐标回归。07_法术说明与参数.md 同步效果说明。
-- 正式导出还包含 1.0.10 发布准备过程归档及发布后的当前状态、文档索引、未发布清单和子智能体分工记录。资源、构建工具和 CI 未变化。
+验证记录
+- Lua 5.1 全量回归通过，265 个 Mod Lua 文件语法通过，128 项用例通过。扩充卡池和配置项回归。日志为 test_reports/lua-tests-0ayptj3s/output.log。
+- 原版组件专项离线覆盖成功与失败采收、挖矿耗尽、月亮石转化与重复事件。日志为 test_reports/quiet-check-64aid93k.log。
+- 本地化检查通过，日志为 test_reports/quiet-check-zoimrj5g.log。
+- 隔离专服掉落限定专项通过，154 条成卡配方拒绝制作且不耗材料。日志为 test_reports/server_smoke_loot_only.log。客户端手动试玩待验收。
 
-验证
-- 定向 Lua 回归通过 3 项，覆盖直接施放、触发和原生刻印效果。新增回归检查命中、定时及保存载荷的触发坐标、载体与原生旋风的停止和原生游荡目标。264 个 Mod Lua 文件语法通过。
-- 定向日志：test_reports/lua-tests-_qz1buql/output.log。
-- 客户端和专服实机未测。全量检查随正式发布流程执行。
+已确认对外说明
+- 武器刻印台的 62 张法术卡新增掉落渠道。按对应原版工具的材料，可通过击败生物、采集资源、挖矿或完成特定事件获得，平衡·掉落限定模式同样适用。
+- All 62 Weapon Engraving Table spell cards now have new drop sources based on the crafting materials of the corresponding base-game items. Find them by defeating creatures, gathering resources, mining, or completing certain events, including in Balanced: Loot Only mode.
 
-1.0.11 对外说明已获用户确认
-- 天气风向标被触发时，旋风会直接在触发点附近游荡并破坏。
-- When Weather Pain is triggered, its tornado immediately starts roaming and destroying objects around the trigger point.
+最近已发布
+- 天气风向标被触发时，旋风会直接在触发点附近游荡并破坏。中英文对外记录与完整实现见 docs/releases/1.0.11-public.txt 和 docs/releases/1.0.11-commit.txt。
+- Steam 工坊、GitHub 正式 Release、资料站部署及回读全部通过。准备与恢复记录见 docs/历史/1.0.11发布准备过程.txt。
