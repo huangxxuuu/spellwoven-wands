@@ -18,7 +18,7 @@ for i=1,#locales+1 do
         file:close()
     end
     local rows=env.configuration_options
-    assert(#rows==25 and rows[1].name=="language" and rows[2].name=="base_damage_multiplier" and rows[3].name=="world_difficulty")
+    assert(#rows==26 and rows[1].name=="language" and rows[2].name=="base_damage_multiplier" and rows[3].name=="world_difficulty")
     for _,row in ipairs(rows) do
         if no_hover[row.name] then assert(row.hover==nil,"removed setting hover: "..row.name) end
         for _,option in ipairs(row.options) do
@@ -49,18 +49,18 @@ for i=1,#locales+1 do
     assert(binding.label==(chinese and "默认施法按键" or "Default cast key"))
     assert(#binding.options==2 and binding.options[1].data=="mouse:1001" and binding.options[2].data=="mouse:1002")
     assert(rows[2].name=="starting_wand")
-    assert(rows[6].name==(chinese and "兼容性" or "Compatibility"))
-    assert(rows[7].name=="disable_crafting_filter" and rows[7].default==false)
-    assert(rows[7].label==(chinese and "禁用制作栏分类与标签" or "Disable crafting classes and tags"))
-    assert(rows[8].name=="disable_dark_fog" and rows[8].default==false)
-    for n=7,8 do assert(rows[n].options[1].data==false and rows[n].options[2].data==true) end
+    assert(rows[7].name==(chinese and "兼容性" or "Compatibility"))
+    assert(rows[8].name=="disable_crafting_filter" and rows[8].default==false)
+    assert(rows[8].label==(chinese and "禁用制作栏分类与标签" or "Disable crafting classes and tags"))
+    assert(rows[9].name=="disable_dark_fog" and rows[9].default==false)
+    for n=8,9 do assert(rows[n].options[1].data==false and rows[n].options[2].data==true) end
     assert(env.description:find((chinese and "版本：" or "Version: ")..env.version,1,true))
     assert(env.description:match("%d%d%d%d%-%d%d%-%d%d"))
     assert(rows[3].name==(chinese and "掉落率" or "Drop rates"))
     assert(rows[4].label==(chinese and "成品法术卡掉率" or "Spell card drop rate"))
-    assert(rows[9].name==(chinese and "性能优化" or "Performance"))
-    assert(rows[19].name==(chinese and "开发者设置" or "Developer settings"))
-    assert(rows[20].name=="developer_options" and rows[21].name=="development_smoke")
+    assert(rows[10].name==(chinese and "性能优化" or "Performance"))
+    assert(rows[20].name==(chinese and "开发者设置" or "Developer settings"))
+    assert(rows[21].name=="developer_options" and rows[22].name=="development_smoke")
     local seen={}
     for _,row in ipairs(rows) do
         assert(not seen[row.name]);seen[row.name]=true
@@ -68,14 +68,19 @@ for i=1,#locales+1 do
         for _,option in ipairs(row.options) do if option.data==row.default then found=true end end
         assert(found,"missing default: "..row.name)
     end
-    for _,index in ipairs({4,5}) do
+    local rates={0,.5,1,2,3,5,10}
+    for _,index in ipairs({4,6}) do
         local row=rows[index]
         assert(row.name==(index==4 and "card_drop_rate" or "wand_drop_rate") and row.default==1)
-        local rates={0,.5,1,2,3,5,10}
         assert(#row.options==#rates)
         for n,rate in ipairs(rates) do assert(row.options[n].data==rate) end
     end
+    local resource_rate=rows[5]
+    assert(resource_rate.name=="resource_card_drop_rate" and resource_rate.default=="inherit")
+    assert(resource_rate.label==(chinese and "采集与工作法术卡掉率" or "Gathering and work spell card drop rate"))
+    assert(#resource_rate.options==#rates+1 and resource_rate.options[1].data=="inherit")
+    for n,rate in ipairs(rates) do assert(resource_rate.options[n+1].data==rate) end
     local defaults={client_trail_limit=1700,limit_projectiles=600,limit_fields=200,limit_permanent_fields=100,limit_range=0,limit_depth=5,boundary_cleanup=true,permanent_motion_cleanup=true,sync_performance=true}
-    for n=10,18 do assert(rows[n].default==defaults[rows[n].name]) end
+    for n=11,19 do assert(rows[n].default==defaults[rows[n].name]) end
 end
 print("modinfo: restricted startup sandbox, seven locales, section order, bilingual option hovers, difficulty modes, rate options and defaults")

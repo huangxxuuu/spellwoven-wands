@@ -62,7 +62,7 @@ for id in ['thrust','slash','whirl']+[c.id for c in arsenal.cards.values() if c.
     source=d.source_weapon or {'thrust':'spear','slash':'glasscutter'}.get(id)
     jobs='、'.join(arsenal.worknames[k] for k in d.work.values()) if d.work else ''
     lines.append(f'| `{id}` | {info.names[id]} | `{source}` | {d.damage:g} / {d.planar or 0:g} | {jobs or "—"} | {d.work_radius if jobs else "—"} |')
-lines.extend(['','制作材料和数量以本页配方表为准。道具招牌仅由猪人掉落，默认 0.5%，不参与全卡兜底。刻印卡新增渠道在默认倍率下，指定资源采收为 1%，指定矿点挖尽为 3%，月亮石成功转化为 30%。生物渠道沿用各自的散卡预算与稀有度权重。所有新增渠道受成品法术卡掉率倍率控制。', '',
+lines.extend(['','制作材料和数量以本页配方表为准。道具招牌仅由猪人掉落，默认 0.5%，不参与全卡兜底。刻印卡新增渠道在默认倍率下，指定资源采收为 1%，指定矿点挖尽为 3%，月亮石成功转化为 30%。生物渠道沿用各自的散卡预算与稀有度权重，由成品法术卡掉率控制。采收、开采与月亮石转化的掉率默认跟随成品法术卡掉率，也可通过「采集与工作法术卡掉率」指定独立倍率。', '',
               '| 音符 ID | 乐器及音高 |','|---|---|'])
 for id,n in sorted(arsenal.notes.items(),key=lambda pair:(pair[1].instrument,pair[1].pitch)):
     pitch=int(n.pitch)

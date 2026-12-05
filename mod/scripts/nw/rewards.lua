@@ -144,8 +144,10 @@ end
 function M.install(env)
     M.cardmult = env.GetModConfigData("card_drop_rate") or C.default_card_rate
     M.wandmult = env.GetModConfigData("wand_drop_rate") or C.default_wand_rate
+    local resource_card_rate = env.GetModConfigData("resource_card_drop_rate")
     require("nw/engraving_resource_drops").install(env,function(inst,source,pt)
-        local id=Sources.roll_engraving_resource(source,M.cardmult,math.random)
+        local mult = type(resource_card_rate) == "number" and resource_card_rate or M.cardmult
+        local id=Sources.roll_engraving_resource(source,mult,math.random)
         if id then
             local card=drop_loot(nil,pt or inst:GetPosition(),"nw_spellcard")
             set_card(card,inst.prefab,id)

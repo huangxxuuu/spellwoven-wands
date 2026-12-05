@@ -1,26 +1,20 @@
 当前未发布改动
-整理日期为 2026-12-04。
+整理日期为 2026-12-05。
 
-正式基线为 1.0.11，冻结内容位于 dist/releases/1.0.11/content。
-正式提交为 d4a1315d7128d2d777648afe5625fa3d96732943。
+正式基线为 1.0.12，冻结内容位于 dist/releases/1.0.12/content。
+正式提交为 b79dcc0109de1ae8dc7e82b62c004fa1532a5c6e。
 
-游戏改动
-- 武器刻印台 62 张法术卡按对应原版工具的关键配方材料增加散卡来源。无常规配方的原物按原版获取方式或对应生物设置来源。
-- 指定植物及海上资源采收成功时以 1% 判定，指定矿点挖尽时以 3% 判定，月亮石成功转化唤月法杖时以 30% 判定。每次成功操作最多结算一张。
-- 生物沿用已有散卡预算及稀有度权重，带电伏特羊和普通伏特羊分别进入对应奔雷矛卡池。普通发条骑士提供冲锋骑枪的常驻 1% 掉落入口。
-- 新增掉落受现有成品法术卡倍率控制，并适用于平衡·掉落限定。配置项改称「成品法术卡掉率」，倍率默认仍为 1。
-- Mod 对 1.0.11 冻结包新增 1 个 Lua 文件，修改 4 个文件，删除 0 个文件。
+当前差异
+- Mod 与 1.0.12 冻结内容相比新增 0、修改 2、删除 0。修改文件为 mod/modinfo.lua 和 mod/scripts/nw/rewards.lua。
+- 「掉落率」新增「采集与工作法术卡掉率」，适用采集、开采、收获藤壶和月亮石转化。默认沿用成品法术卡掉率，也可单独设为 0、0.5、1、2、3、5 或 10 倍。0 倍关闭这些行为的法术卡掉落。重启相应世界后生效。
+- 同步法术说明与参数表及其导出脚本的掉率说明。
+- dot 的资料站提交 aed16c0 已在 GitHub Pages 部署，并同步到本地开发目录和发布副本。中英文图鉴为 62 张武器刻印卡补充获取途径。涉及 site/build_catalog.py、site/engraving_routes.py、site/dist/catalog.json 和 site/dist/catalog.en.json。
+- 上次发布收尾新增 docs/历史/1.0.12发布准备过程.txt，并更新 docs/当前状态.md、docs/文档索引.md 和本文件。
+- 新倍率的检查随正式发布流程执行。
 
-验证记录
-- Lua 5.1 全量回归通过，265 个 Mod Lua 文件语法通过，128 项用例通过。扩充卡池和配置项回归。日志为 test_reports/lua-tests-0ayptj3s/output.log。
-- 原版组件专项离线覆盖成功与失败采收、挖矿耗尽、月亮石转化与重复事件。日志为 test_reports/quiet-check-64aid93k.log。
-- 本地化检查通过，日志为 test_reports/quiet-check-zoimrj5g.log。
-- 隔离专服掉落限定专项通过，154 条成卡配方拒绝制作且不耗材料。日志为 test_reports/server_smoke_loot_only.log。客户端手动试玩待验收。
-
-已确认对外说明
-- 武器刻印台的 62 张法术卡新增掉落渠道。按对应原版工具的材料，可通过击败生物、采集资源、挖矿或完成特定事件获得，平衡·掉落限定模式同样适用。
-- All 62 Weapon Engraving Table spell cards now have new drop sources based on the crafting materials of the corresponding base-game items. Find them by defeating creatures, gathering resources, mining, or completing certain events, including in Balanced: Loot Only mode.
+已确认对外更新说明（1.0.13）
+- 模组设置新增「采集与工作法术卡掉率」，可单独调整采集、开采、收获藤壶和月亮石转化的法术卡掉落倍率。
 
 最近已发布
-- 天气风向标被触发时，旋风会直接在触发点附近游荡并破坏。中英文对外记录与完整实现见 docs/releases/1.0.11-public.txt 和 docs/releases/1.0.11-commit.txt。
-- Steam 工坊、GitHub 正式 Release、资料站部署及回读全部通过。准备与恢复记录见 docs/历史/1.0.11发布准备过程.txt。
+- 武器刻印台的 62 张法术卡新增掉落渠道。中英文对外记录与完整实现见 docs/releases/1.0.12-public.txt 和 docs/releases/1.0.12-commit.txt。
+- Steam 工坊、GitHub 正式 Release、资料站部署及回读全部通过。准备与恢复记录见 docs/历史/1.0.12发布准备过程.txt。

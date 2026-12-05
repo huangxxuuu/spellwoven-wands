@@ -310,5 +310,9 @@
   "2026-12-04 · v1.0.12": "2026-12-04 · v1.0.12",
   "1.0.12 · 刻印卡掉落": "1.0.12 · Engraved Card Drops",
   "武器刻印台的 62 张法术卡新增掉落渠道。按对应原版工具的材料，可通过击败生物、采集资源、挖矿或完成特定事件获得，平衡·掉落限定模式同样适用。": "All 62 Weapon Engraving Table spell cards now have new drop sources based on the crafting materials of the corresponding base-game items. Find them by defeating creatures, gathering resources, mining, or completing certain events, including in Balanced: Loot Only mode.",
-  "下载 1.0.12 与离线资料站": "Download 1.0.12 and the offline field guide"
+  "下载 1.0.12 与离线资料站": "Download 1.0.12 and the offline field guide",
+  "2026-12-05 · v1.0.13": "2026-12-05 · v1.0.13",
+  "1.0.13 · 采集与工作掉率": "1.0.13 · Gathering and Work Drop Rates",
+  "模组设置新增「采集与工作法术卡掉率」，可单独调整采集、开采、收获藤壶和月亮石转化的法术卡掉落倍率。": "A new mod setting lets you independently adjust the spell card drop-rate multiplier for gathering, mining, harvesting barnacles, and converting a staff at the Moon Stone.",
+  "下载 1.0.13 与离线资料站": "Download 1.0.13 and the offline field guide"
 }

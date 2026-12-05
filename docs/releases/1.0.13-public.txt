@@ -1,0 +1,7 @@
+织法之杖 1.0.13
+
+1. 模组设置新增「采集与工作法术卡掉率」，可单独调整采集、开采、收获藤壶和月亮石转化的法术卡掉落倍率。
+
+Spellwoven Wands 1.0.13
+
+1. A new mod setting lets you independently adjust the spell card drop-rate multiplier for gathering, mining, harvesting barnacles, and converting a staff at the Moon Stone.

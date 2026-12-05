@@ -1,8 +1,8 @@
 local chinese = (locale and locale:lower():match("^zh") ~= nil) or locale == "chs" or locale == "cht"
 local function L(zh,en) return chinese and zh or en end
 name = L("织法之杖","Spellwoven Wands")
-version = "1.0.12"
-local release_date = "2026-12-04"
+version = "1.0.13"
+local release_date = "2026-12-05"
 description = L("版本：", "Version: ")..version..L(" · 更新：", " · Updated: ")..release_date.."\n\n"..L(
     "【从这里开始】\n靠近炼金引擎，在「原型工具和制作站」「魔法」分类或直接搜索建筑名。\n奥术台（先建）：木板×2、石砖×2、金块×4、紫宝石×2。研磨宝石、制作法杖和卡；靠近并装备法杖即可装卡、换卡。\n武器刻印台：木板×2、石砖×2、紫宝石×1。将配方指定的武器或工具刻成卡，回奥术台装杖。\n奥术分解炉：石砖×2、紫宝石×1、奥术粉尘×4。粉尘先在奥术台制作。废卡、废杖丢炉边，右键炉子回收；要保留的散卡先收好。\n\n先建奥术台，其余按需补建。科学机器旁用草×3、木板×1制作「法术测试拳击袋」。装备法杖，点编辑框右上角「？」打开资料站。\n\n自由排列法术卡，编织连招！灵感来自《Noita》，支持中文与 English。",
     "GETTING STARTED\nNear an Alchemy Engine, find these stations under Prototypers & Stations or Magic, or search by name.\nArcane Workbench (build first): 2 Boards, 2 Cut Stone, 4 Gold Nuggets, 2 Purple Gems. Grind gems and craft wands/cards. Equip a wand nearby to edit its cards.\nWeapon Engraving Table: 2 Boards, 2 Cut Stone, 1 Purple Gem. Engrave the recipe's weapons/tools into cards; install at the workbench.\nArcane Recycler: 2 Cut Stone, 1 Purple Gem, 4 Arcane Dust (craft dust at the workbench). Drop unwanted cards/wands nearby and right-click to recycle. Store cards you want to keep safely away.\n\nAdd the last two stations as needed. At a Science Machine, craft a Spell Test Punching Bag with 3 Cut Grass and 1 Board. Equip a wand and click the editor's top-right ? for the field guide.\n\nArrange spell cards and weave combos! Inspired by Noita. Chinese and English supported."
@@ -30,12 +30,19 @@ local function ModOptions(title, hover)
         default = false
     }
 end
-local function DropRateOptions()
-    local options={{description=L("0 倍（关闭）","0x (Off)"),data=0}}
+local function DropRateOptions(include_inherited)
+    local options={}
+    if include_inherited then
+        options[1]={description=L("跟随成品法术卡掉率","Use spell card drop rate"),data="inherit",
+            hover=L("沿用成品法术卡掉率的倍率。","Use the multiplier from the spell card drop rate setting.")}
+    end
+    options[#options+1]={description=L("0 倍（关闭）","0x (Off)"),data=0,
+        hover=include_inherited and L("关闭这些行为的法术卡掉落。","Disable spell card drops from these actions.") or nil}
     local multipliers={.5,1,2,3,5,10}
     for i=1,#multipliers do
         local multiplier=multipliers[i]
-        options[#options+1]={description=multiplier..L(" 倍","x"),data=multiplier}
+        options[#options+1]={description=multiplier..L(" 倍","x"),data=multiplier,
+            hover=include_inherited and L("将这些行为的基础掉率乘以 ","Multiply the base drop chance for these actions by ")..multiplier..L("。",".") or nil}
     end
     return options
 end
@@ -68,6 +75,9 @@ configuration_options = {
     ModOptions(L("掉落率","Drop rates"),L("调整成品法术卡与法杖的掉落概率。","Adjust drop chances for spell cards and wands.")),
     { name="card_drop_rate",label=L("成品法术卡掉率","Spell card drop rate"),default=1,
       options=DropRateOptions() },
+    { name="resource_card_drop_rate",label=L("采集与工作法术卡掉率","Gathering and work spell card drop rate"),default="inherit",
+      hover=L("调整采集、开采、收获藤壶和月亮石转化时的法术卡掉率。默认跟随成品法术卡掉率，可改用独立倍率。重启对应世界后生效。","Adjust spell card drops from picking, mining, harvesting barnacles, and staff conversion at the Moon Stone. Uses the spell card drop rate by default, with an optional separate multiplier. Restart the corresponding world to apply."),
+      options=DropRateOptions(true) },
     { name="wand_drop_rate",label=L("常规首领成品法杖掉率","Regular boss wand drop rate"),default=1,
       options=DropRateOptions() },
     ModOptions(L("兼容性","Compatibility"),L("遇到功能冲突时，可单独禁用对应功能。","Disable individual features if they conflict with other mods.")),
