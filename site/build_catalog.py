@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from xml.etree import ElementTree
 
+from engraving_routes import engraving_routes
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = Path(__file__).resolve().parent
 STATIONS = {"nw_workbench": "奥术台", "nw_engraver": "武器刻印台"}
@@ -136,6 +138,7 @@ def build(language="zh"):
     natural = require("nw/natural_loot")
     hover = require("nw/hover_data")
     tags = require("nw/card_tags")
+    engraving = engraving_routes(require("nw/constants/acquisition").engraving_drops, language)
     identities = require("nw/card_visuals").cards
     classes = {}
     for station in STATIONS:
@@ -255,6 +258,8 @@ def build(language="zh"):
         if language == "en":
             from catalog_locale import translate_tree
             routes = translate_tree(routes)
+        # Keep the new, already localized routes near the top of the panel.
+        routes[len(recipes[card_id]):len(recipes[card_id])] = engraving[card_id]
         guide.append(dict(id=card_id, name=detail.title, category=classes[primary],
                           categoryId=primary, groupOrder=class_order[primary], rarity=rarity.names[tier],
                           tags=[tag.text for tag in tag_options], tagIds=[tag.id for tag in tag_options],

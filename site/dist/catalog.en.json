@@ -4563,6 +4563,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Spear ×2 + Nightmare Fuel ×1",
+        "Engraving drop · Harvest a Sapling or Lunar Sapling. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -4667,6 +4668,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Glass Cutter ×2 + Blue Gem ×1",
+        "Engraving drop · Finish mining a Moon Glass Rock or a Lunar Grotto glass formation. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -4781,6 +4783,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Axe ×2 + Living Log ×1",
+        "Engraving drop · Harvest a Sapling or Lunar Sapling. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -4895,6 +4898,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Pickaxe ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Boulder that yields Nitre. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5009,6 +5013,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Shovel ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Boulder that yields Nitre. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5123,6 +5128,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Hammer ×2 + Rope ×3",
+        "Engraving drop · Harvest a Grass Tuft. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5239,6 +5245,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Garden Hoe ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Boulder that yields Nitre. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5353,6 +5360,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Luxury Axe ×2 + Marble ×2",
+        "Engraving drop · Finish mining a Gold Vein. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5467,6 +5475,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Opulent Pickaxe ×2 + Marble ×2",
+        "Engraving drop · Finish mining a Gold Vein. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5581,6 +5590,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Regal Shovel ×2 + Marble ×2",
+        "Engraving drop · Finish mining a Gold Vein. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5695,6 +5705,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Ardent Axe ×2 + Marble ×2",
+        "Engraving creature drop · Geothermite. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5809,6 +5820,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Pyretic Pickaxe ×2 + Marble ×2",
+        "Engraving creature drop · Geothermite. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -5923,6 +5935,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Searing Shovel ×2 + Marble ×2",
+        "Engraving creature drop · Geothermite. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6037,6 +6050,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Hotheaded Hammer ×2 + Marble ×2",
+        "Engraving creature drop · Geothermite. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6151,6 +6165,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Moon Glass Axe ×2 + Moon Shard ×2",
+        "Engraving drop · Finish mining a Moon Glass Rock or a Lunar Grotto glass formation. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6265,6 +6280,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Pick/Axe ×2 + Thulecite ×2",
+        "Engraving creature drop · Ancient Guardian. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6381,6 +6397,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Shadow Reaper ×2 + Dark Tatters ×3",
+        "Engraving creature drop · Ink Blight. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6501,6 +6518,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Shadow Maul ×2 + Possessed Shadow Atrium ×1",
+        "Engraving creature drop · Ink Blight. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6621,6 +6639,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Brightshade Smasher ×2 + Brightshade Husk ×3",
+        "Engraving creature drop · Deadly Brightshade. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6741,6 +6760,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Brightshade Shoevel ×2 + Brightshade Husk ×3",
+        "Engraving creature drop · Deadly Brightshade. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6849,6 +6869,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Torch ×2 + Rope ×3",
+        "Engraving drop · Harvest a Grass Tuft. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -6959,6 +6980,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Whirly Fan ×2 + Papyrus ×2",
+        "Engraving drop · Pick a Flower. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7073,6 +7095,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + The Lazy Explorer ×2 + Orange Gem ×2",
+        "Engraving creature drop · Dragonfly. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7181,6 +7204,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Star Caller's Staff ×2 + Yellow Gem ×1",
+        "Engraving creature drop · Dragonfly. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7289,6 +7313,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Moon Caller's Staff ×2 + Moon Rock ×10",
+        "Engraving drop · Use the Moon Stone to successfully convert a Star Caller’s Staff into a Moon Caller’s Staff. At the default multiplier, 30% chance to drop this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7393,6 +7418,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Fencing Sword ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Boulder that yields Nitre. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7507,6 +7533,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Freshwater Fishing Rod ×2 + Rope ×3",
+        "Engraving creature drop · Spider. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7621,6 +7648,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Sea Fishing Rod ×2 + Rope ×3",
+        "Engraving creature drop · Sea Strider. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7737,6 +7765,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Fish Food ×2 + Sunrise Spinnerbait ×2",
+        "Engraving drop · Harvest or shave Barnacles from a Sea Weed. At the default multiplier, 1% chance to drop this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7855,6 +7884,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Absorb Fire ×2 + Nightmare Fuel ×1",
+        "Engraving drop · Pick a Flower. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -7959,6 +7989,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Battle Spear ×2 + Gold Nugget ×3",
+        "Engraving drop · Finish mining a Gold Vein. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8065,6 +8096,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Lightning Strike ×2 + Volt Goat Horn ×1",
+        "Engraving creature drop · Uncharged Volt Goat. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8177,6 +8209,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Lightning Strike ×2 + Volt Goat Horn ×2",
+        "Engraving creature drop · Charged Volt Goat. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8295,6 +8328,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Dumbbell ×2 + Rope ×3",
+        "Engraving drop · Finish mining a round Boulder that yields no Flint. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8413,6 +8447,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Golden Dumbbell ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Gold Vein. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8531,6 +8566,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Marbell ×2 + Rope ×3",
+        "Engraving drop · Finish mining a Marble Shrub. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8649,6 +8685,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Gembell ×2 + Rope ×3",
+        "Engraving creature drop · Ancient Guardian. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8767,6 +8804,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Thermbell ×2 + Rope ×3",
+        "Engraving drop · Finish mining a round Boulder that yields no Flint. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -8887,6 +8925,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Firebell ×2 + Rope ×3",
+        "Engraving creature drop · Ancient Guardian. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9009,6 +9048,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Icebell ×2 + Rope ×3",
+        "Engraving creature drop · Ancient Guardian. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9113,6 +9153,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Alarming Clock ×2 + Time Pieces ×4",
+        "Engraving drop · Finish mining a Marble Shrub. At the default multiplier, 3% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9217,6 +9258,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Ham Bat ×2 + Raw Fish ×2",
+        "Engraving creature drop · Pig Man. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9323,6 +9365,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Bat Bat ×2 + Rope ×3",
+        "Engraving creature drop · Treeguard. This card is part of the creature’s weighted loose-card pool.",
         "Material-associated drops · Batilisk Wing. Example creatures: Batilisk.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
@@ -9432,6 +9475,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Morning Star ×2 + Nitre ×4",
+        "Engraving creature drop · Acidic Rock Lobster. This card is part of the creature’s weighted loose-card pool.",
         "Material-associated drops · Volt Goat Horn. Example creatures: Volt Goat.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
@@ -9539,6 +9583,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Tail o' Three Cats ×2 + Tentacle Spots ×1",
+        "Engraving creature drop · Catcoon. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9643,6 +9688,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Tentacle Spike ×2 + Tentacle Spots ×1",
+        "Engraving creature drop · Lunar Merm, Lunar Merm Guard. This card is part of the creature’s weighted loose-card pool.",
         "Material-associated drops · Tentacle Spike. Example creatures: Tentacle.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
@@ -9748,6 +9794,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Dark Sword ×2 + Shadow Atrium ×1",
+        "Engraving creature drop · Crawling Horror, Terrorbeak. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9866,6 +9913,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Strident Trident ×2 + Gnarwail Horn ×1",
+        "Engraving creature drop · Gnarwail. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -9970,6 +10018,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Thulecite Club ×2 + Thulecite ×2",
+        "Engraving creature drop · Ancient Guardian. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10080,6 +10129,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Brightshade Sword ×2 + Brightshade Husk ×3",
+        "Engraving creature drop · Celestial Scion. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10200,6 +10250,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Gloomerang ×2 + Dark Tatters ×3",
+        "Engraving creature drop · Ink Blight. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10314,6 +10365,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Fire Staff ×2 + Nightmare Fuel ×3",
+        "Engraving creature drop · Fire Hound. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10430,6 +10482,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Ice Staff ×2 + Nightmare Fuel ×3",
+        "Engraving creature drop · Ice Hound. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10546,6 +10599,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Weather Pain ×2 + Brightshade Husk ×3",
+        "Engraving creature drop · Celestial Scion. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10664,6 +10718,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Spear of the Volt Goat ×2 + Down Feather ×3",
+        "Engraving creature drop · Moose/Goose, Mosling. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10770,6 +10825,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Flowery Pillow ×2 + Stinger ×3",
+        "Engraving drop · Pick a Flower. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10876,6 +10932,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Kelp-Stuffed Pillow ×2 + Stinger ×3",
+        "Engraving drop · Harvest Bull Kelp. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -10982,6 +11039,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Beefalo Wool Pillow ×2 + Stinger ×3",
+        "Engraving creature drop · Beefalo. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -11088,6 +11146,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Steel Wool Pillow ×2 + Stinger ×3",
+        "Engraving creature drop · Ewecus. This card is part of the creature’s weighted loose-card pool.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -11192,6 +11251,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Bull Kelp Stalk ×2 + Waterballoon ×2",
+        "Engraving drop · Harvest Bull Kelp. At the default multiplier, 1% chance to draw one card from this source’s weighted pool, which includes this card.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
       "station": "Weapon Engraving Table",
@@ -11306,6 +11366,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Joust-a-Dash ×2 + Rope ×3",
+        "Engraving creature drop · Gilded Knight. This card is part of the creature’s weighted loose-card pool.",
         "Signature drops (normal multiplier) · Clockwork Knight 1%",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
@@ -11423,6 +11484,7 @@
       ],
       "sources": [
         "Weapon Engraving Table inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Shield of Terror ×2 + Milky Whites ×2",
+        "Engraving creature drop · Twins of Terror, Scrappy Werepig. This card is part of the creature’s weighted loose-card pool.",
         "Material-associated drops · Shield of Terror. Example creatures: Twins of Terror.",
         "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
       ],
