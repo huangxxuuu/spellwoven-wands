@@ -1,5 +1,14 @@
 local C=require("nw/constants/ui").dustbox
 local M={}
+
+local function ToggleLampMode(inst, doer)
+    local container=inst and inst.prefab=="nw_emberlamp" and inst.components.container
+    if not (container and doer and container:IsOpenedBy(doer) and not container.readonlycontainer) then
+        return false
+    end
+    return inst:ToggleSmartMode()
+end
+
 function M.install(env)
     local T=require("nw/locale").t
     local atlas=require("nw/arcane_storage").atlas
@@ -13,6 +22,31 @@ function M.install(env)
         env.RegisterInventoryItemAtlas(atlas,icon..".tex")
     end
     env.AddMinimapAtlas(atlas)
+    local switch_lamp_mode=Action({priority=C.lamp_action_priority,rmb=true,invalid_hold_action=true})
+    switch_lamp_mode.id="NW_SWITCH_LAMP_MODE"
+    switch_lamp_mode.str=T("切换为智能模式")
+    switch_lamp_mode.strfn=function(act)
+        return act.target:IsSmartMode() and "ALWAYS_ON" or "SMART"
+    end
+    switch_lamp_mode.fn=function(act)
+        return ToggleLampMode(act.target,act.doer)
+    end
+    env.AddAction(switch_lamp_mode)
+    STRINGS.ACTIONS.NW_SWITCH_LAMP_MODE={
+        ALWAYS_ON=T("切换为常亮模式"), SMART=switch_lamp_mode.str,
+    }
+    env.AddComponentAction("SCENE","container",function(inst,doer,actions,right)
+        local controller=doer.components.playercontroller
+        if right and inst.prefab=="nw_emberlamp" and controller and controller.isclientcontrollerattached
+            and inst.replica.container:IsOpenedBy(doer) and not inst.replica.container:IsReadOnlyContainer() then
+            actions[#actions+1]=switch_lamp_mode
+        end
+    end)
+    for _,sg in ipairs({"wilson","wilson_client"}) do
+        env.AddStategraphActionHandler(sg,ActionHandler(switch_lamp_mode,"give"))
+    end
+
+    local always_on_text,smart_text=T("模式：常亮"),T("模式：智能")
     local containers=require("containers")
     containers.params.nw_dustbox={
         widget={slotpos={Vector3(0,0,0)},animbank="ui_chest_1x1",animbuild="ui_chest_1x1",
@@ -25,11 +59,39 @@ function M.install(env)
     containers.params.nw_emberlamp={
         widget={slotpos={Vector3(0,0,0)},animbank="ui_chest_1x1",animbuild="ui_chest_1x1",
             animbank_upgraded="ui_chest_1x1",animbuild_upgraded="ui_chest_1x1",
-            pos=Vector3(0,C.y,0),side_align_tip=C.tip},
+            pos=Vector3(0,C.y,0),side_align_tip=C.tip,
+            buttoninfo={
+                text=always_on_text,
+                position=Vector3(0,C.lamp_button_y,0),
+                fn=function(inst,doer)
+                    if inst.components.container then
+                        ToggleLampMode(inst,doer)
+                    elseif not inst.replica.container:IsBusy() then
+                        SendRPCToServer(RPC.DoWidgetButtonAction,switch_lamp_mode.code,inst,switch_lamp_mode.mod_name)
+                    end
+                end,
+            },
+        },
         type="chest",acceptsstacks=true,
         itemtestfn=containers.params.nw_dustbox.itemtestfn,
         priorityfn=containers.params.nw_dustbox.itemtestfn,
     }
     containers.MAXITEMSLOTS=math.max(containers.MAXITEMSLOTS,1)
+    if not TheNet:IsDedicated() then
+        env.AddClassPostConstruct("widgets/containerwidget",function(widget)
+            local open=widget.Open
+            widget.Open=function(self,inst,doer)
+                open(self,inst,doer)
+                if inst.prefab~="nw_emberlamp" or not self.button then return end
+                local button=self.button
+                button:SetTextSize(C.lamp_button_text_size)
+                local function RefreshMode()
+                    button:SetText(inst:IsSmartMode() and smart_text or always_on_text)
+                end
+                button.inst:ListenForEvent("nw_emberlamp_mode_dirty",RefreshMode,inst)
+                RefreshMode()
+            end
+        end)
+    end
 end
 return M

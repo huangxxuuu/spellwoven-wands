@@ -1,0 +1,9 @@
+织法之杖 1.0.14
+
+1. 奥术余烬灯新增智能模式。夜晚有玩家进入 24 单位范围时点亮，40 单位内无人或天亮时熄灭。
+2. 钓竿法术卡正常触发钓鱼事件。
+
+Spellwoven Wands 1.0.14
+
+1. The Arcane Ember Lamp now has a Smart mode. At night it lights when a player comes within 24 units, then turns off when no player is within 40 units or when dawn arrives.
+2. Fishing rod spell cards now trigger fishing events as expected.

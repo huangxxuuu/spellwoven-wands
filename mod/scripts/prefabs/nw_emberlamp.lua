@@ -43,6 +43,68 @@ local function StopBurnTask(inst)
     end
 end
 
+local function IsSmartMode(inst)
+    return inst._nw_smartmode:value()
+end
+
+local function StopSmartTask(inst)
+    if inst._nw_smarttask then
+        inst._nw_smarttask:Cancel()
+        inst._nw_smarttask = nil
+    end
+end
+
+local function UpdateSmartLight(inst)
+    local shouldlight = false
+    if TheWorld.state[inst._nw_nightstate] and inst._nw_fuelstate ~= "empty" then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local range = inst._nw_lit and C.smart_off_distance or C.smart_on_distance
+        shouldlight = IsAnyPlayerInRange(x, y, z, range)
+    end
+    local machine = inst.components.machine
+    if shouldlight and not inst._nw_lit then
+        machine:TurnOn()
+    elseif not shouldlight and inst._nw_lit then
+        machine:TurnOff()
+    end
+end
+
+local function ScheduleSmartLight(inst)
+    if inst:IsSmartMode() and TheWorld.state[inst._nw_nightstate] and inst._nw_fuelstate ~= "empty" then
+        if not inst._nw_smarttask then
+            inst._nw_smarttask = inst:DoPeriodicTask(C.smart_check_period, UpdateSmartLight)
+        end
+    else
+        StopSmartTask(inst)
+    end
+end
+
+local function OnNightChanged(inst)
+    ScheduleSmartLight(inst)
+    UpdateSmartLight(inst)
+end
+
+local function SetSmartMode(inst, smart)
+    if inst._nw_removing or smart == inst:IsSmartMode() then return false end
+    inst._nw_smartmode:set(smart)
+    local machine = inst.components.machine
+    machine.enabled = not smart
+    if smart then
+        inst:WatchWorldState(inst._nw_nightstate, OnNightChanged)
+        OnNightChanged(inst)
+    else
+        inst:StopWatchingWorldState(inst._nw_nightstate, OnNightChanged)
+        StopSmartTask(inst)
+        machine:StopCooldown()
+    end
+    inst:PushEvent("nw_emberlamp_mode_dirty")
+    return true
+end
+
+local function ToggleSmartMode(inst)
+    return SetSmartMode(inst, not inst:IsSmartMode())
+end
+
 local function RefreshFuel(inst, state, count)
     if inst._nw_removing then return end
     inst._nw_fuelstate = state
@@ -56,6 +118,7 @@ local function RefreshFuel(inst, state, count)
     end
     UpdateLight(inst)
     if not inst._nw_transition then ShowIdle(inst) end
+    ScheduleSmartLight(inst)
 end
 
 local function BurnElapsed(inst, dt, settledebt)
@@ -136,21 +199,26 @@ end
 
 local function OnLongUpdate(inst, dt)
     SettleClock(inst)
-    BurnElapsed(inst, math.max(0, dt))
+    if not inst:IsSmartMode() then
+        BurnElapsed(inst, math.max(0, dt))
+    end
     inst._nw_lastburntime = inst._nw_lit and GetTime() or nil
     ShowIdle(inst)
+    if inst:IsSmartMode() then UpdateSmartLight(inst) end
 end
 
 local function OnWake(inst)
     SettleClock(inst)
     inst._nw_storage_refresh()
     ShowIdle(inst)
+    if inst:IsSmartMode() then UpdateSmartLight(inst) end
 end
 
 local function OnSave(inst, data)
     SettleClock(inst)
     data.nw_burnprogress = inst._nw_burnprogress
     data.nw_lit = inst._nw_lit
+    data.nw_smartmode = inst:IsSmartMode()
     data.machine = { ison = inst._nw_lit }
 end
 
@@ -159,22 +227,25 @@ local function OnLoad(inst, data)
     local progress = data and tonumber(data.nw_burnprogress) or 0
     inst._nw_burnprogress = math.max(0, progress or 0)
     local restore = data and data.nw_lit
+    local smart = data ~= nil and data.nw_smartmode == true
     if restore == nil then restore = inst._nw_restore_on end
     inst._nw_restore_on = nil
     inst._nw_lit = false
     inst._nw_storage_refresh()
-    inst._nw_lit = restore == true and storage.Count(inst.components.container) > 0
+    inst._nw_lit = not smart and restore == true and storage.Count(inst.components.container) > 0
     inst.components.machine.ison = inst._nw_lit
     inst._nw_lastburntime = inst._nw_lit and GetTime() or nil
     UpdateLight(inst)
     ShowIdle(inst)
     if inst._nw_lit then StartBurnTask(inst) end
+    SetSmartMode(inst, smart)
 end
 
 local function OnHammered(inst)
     SettleClock(inst)
     inst._nw_removing = true
     StopBurnTask(inst)
+    StopSmartTask(inst)
     inst.components.container:Close()
     inst.components.container:DropEverything()
     inst.components.lootdropper:DropLoot()
@@ -210,6 +281,8 @@ local function fn()
     inst.Light:SetColour(unpack(storage.LIGHT.colour))
     inst.Light:SetRadius(storage.LIGHT.half_radius)
     inst.Light:Enable(false)
+    inst._nw_smartmode = net_bool(inst.GUID, "nw_emberlamp.smartmode", "nw_emberlamp_mode_dirty")
+    inst.IsSmartMode = IsSmartMode
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then return inst end
 
@@ -217,6 +290,8 @@ local function fn()
     inst._nw_lit = false
     inst._nw_burnprogress = 0
     inst._nw_animation = "off_empty"
+    inst._nw_nightstate = TheWorld:HasTag("cave") and "iscavenight" or "isnight"
+    inst.ToggleSmartMode = ToggleSmartMode
     inst:AddComponent("inspectable")
     inst:AddComponent("container")
     local container = inst.components.container
@@ -235,17 +310,19 @@ local function fn()
     machine.cooldowntime = C.machine_cooldown
     machine:SetGroundOnlyMachine(true)
     local machineturnon, machineturnoff = machine.TurnOn, machine.TurnOff
-    machine.TurnOn = function(self, ...)
+    machine.TurnOn = function(self, target, ...)
+        if target == inst and inst:IsSmartMode() then return false end
         if inst._nw_removing or self:IsOn() or storage.Count(container) == 0 then return false end
         BurnElapsed(inst, 0, true)
         if storage.Count(container) == 0 then return false end
-        machineturnon(self, ...)
+        machineturnon(self, target, ...)
         return true
     end
-    machine.TurnOff = function(self, ...)
+    machine.TurnOff = function(self, target, ...)
+        if target == inst and inst:IsSmartMode() then return false end
         SettleClock(inst)
         if not inst._nw_lit and not self:IsOn() then return false end
-        machineturnoff(self, ...)
+        machineturnoff(self, target, ...)
         return true
     end
     machine.OnLoad = function(self, data)
@@ -261,6 +338,7 @@ local function fn()
         if inst._nw_transition then ShowIdle(inst) end
     end)
     inst:ListenForEvent("onremove", StopBurnTask)
+    inst:ListenForEvent("onremove", StopSmartTask)
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
     inst.OnLongUpdate = OnLongUpdate

@@ -25,6 +25,9 @@ return {
         burn_period=1,
         machine_cooldown=.75,
         hammer_work=4,
+        smart_on_distance=24,
+        smart_off_distance=40,
+        smart_check_period=1,
     },
     materials={
         float_offset=.1,

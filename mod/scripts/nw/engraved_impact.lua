@@ -55,10 +55,11 @@ local function reel(owner,target,ocean)
     fx:FacePoint(owner.Transform:GetWorldPosition())
     if not ocean then
         local pond=target.components.fishable
-        if pond.fishleft<=0 then return false end
+        if not (pond:GetFishPercent()>0) then return false end
         local fish=pond:HookFish(owner)
         if not fish then return false end
-        pond:RemoveFish(fish)
+        fish=pond:RemoveFish(fish)
+        if not fish then return false end
         fish.entity:Show();fish.persists=true
         if fish.DynamicShadow then fish.DynamicShadow:Enable(true) end
         if fish.Physics then fish.Physics:SetActive(true) end
@@ -70,6 +71,11 @@ local function reel(owner,target,ocean)
         local fx,fz=x+dx/distance*radius,z+dz/distance*radius
         if fish.Physics then fish.Physics:Teleport(fx,0,fz)
         else fish.Transform:SetPosition(fx,0,fz) end
+        -- During a manual reel this event advances the equipped rod's state.
+        local state=owner.sg and owner.sg.currentstate
+        if not state or state.name~="fishing_strain" then
+            owner:PushEvent("fishingcatch",{build=fish.build})
+        end
         owner:PushEvent("fishingcollect",{fish=fish})
         return true
     end

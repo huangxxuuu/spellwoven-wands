@@ -8,7 +8,14 @@ Prefab = function(name, fn) return { name = name, fn = fn } end
 MakePlacer = noop
 MakeObstaclePhysics = noop
 package.preload.prefabutil = function() return {} end
-TheWorld = { ismastersim = true }
+TheWorld = { ismastersim = true, HasTag = function() return false end }
+net_bool = function()
+    local value = false
+    return {
+        value = function() return value end,
+        set = function(_, enabled) value = enabled end,
+    }
+end
 ACTIONS = { HAMMER = {} }
 
 local function surface()

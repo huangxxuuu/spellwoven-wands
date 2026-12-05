@@ -165,6 +165,6 @@ return {
     inventory_hint={margin=6,gap=104,fit_padding=12,halfsize=40,refresh_interval=.1},
     wand_container={slots=12,centre=6.5,slot_pixels=74,texture_pixels=64,refresh_interval=.1},
     cardpile={side=5,stride=256,interaction_range=3,slot_step=80,centre=2,y=200,tip=240,background_size=388,frame_size=420,action_priority=6,action_distance=2},
-    dustbox={y=160,tip=100},
+    dustbox={y=160,tip=100,lamp_button_y=-54,lamp_button_text_size=20,lamp_action_priority=3},
     card_icon={size=64},
 }

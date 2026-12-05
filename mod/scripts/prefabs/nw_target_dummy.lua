@@ -1,5 +1,5 @@
 local C=require("nw/constants/prefabs").target_dummy
-local T=require("nw/locale").t
+local Locale=require("nw/locale")
 local assets={Asset("ANIM","anim/nw_objects.zip")}
 local function fn()
     local inst=CreateEntity()
@@ -16,8 +16,9 @@ local function fn()
     inst:AddComponent("combat")
     inst.components.combat:SetDefaultDamage(C.damage)
     inst:AddComponent("inspectable")
-    inst.components.inspectable.getspecialdescription=function()
-        return string.format(T("测试靶生命 %.2f / 1000"),inst.components.health.currenthealth)
+    inst.components.inspectable.getspecialdescription=function(self,viewer)
+        local text=Locale.for_player(viewer,"测试靶生命 %.2f / 1000")
+        return string.format(text,self.components.health.currenthealth)
     end
     MakeSmallFreezableCharacter(inst)
     MakeSmallBurnableCharacter(inst).fastextinguish=true
