@@ -1,0 +1,7 @@
+织法之杖 1.0.16
+
+修复法术卡落在水面时不显示波纹的问题。
+
+Spellwoven Wands 1.0.16
+
+Fixed missing ripples around spell cards floating on water.

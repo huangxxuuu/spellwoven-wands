@@ -1,0 +1,16 @@
+织法之杖 1.0.15 发布与核验记录
+2026-12-09
+
+发布范围
+- 以 1.0.14 冻结包及正式提交 243695af9166b8b8ee52f378f2bc53765e70aa6f 为基线。用户确认对外只写海钓打捞和落点。
+- 隔离 Host Game 的五项实测通过，覆盖三种打捞目标及两张钓竿卡对能力勋章进度的影响。实机检查覆盖岸上施法。
+
+发布恢复
+- 首次准备的 Python 测试遇到 Windows 子进程恢复环境时丢失 Git 配置空值，未冻结版本。保留现场 dist/github-public-prefreeze-1.0.15-d8ohgxbj。失败日志为 test_reports/release-d8ohgxbj/output.log。
+- 仅恢复首次准备改动的 modinfo 版本和日期。新建独立发布 checkout，在本次进程环境中过滤临时 Git 配置后用正式流程重试同一版本。Lua、Python、资源、本地化、双语资料站及打包检查通过。
+
+正式回执
+- GitHub v1.0.15 对应提交 738ffd5d8652b4fcfe2aabf7f249bb2cf2986ab4。正式状态及三个附件的大小和 SHA256 已核验。
+- Steam 3834454416 回执为 dist/releases/1.0.15/steam-api-upload-20261209-085528-117981.json。
+- Pages 工作流 48200359808 部署成功。公开中英文首页、更新页和图鉴六页与冻结 ZIP 的 SHA256 一致，仅统一换行格式。
+- 最终日志为 test_reports/release-ztyvcf87/output.log，完整回执见 dist/releases/1.0.15/state.json。归档前的 10327 项正式导出源码与冻结哈希一致。

@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -236,7 +237,8 @@ class RunTestsTests(unittest.TestCase):
     def test_worker_uses_utf8_despite_inherited_ascii_environment(self):
         (self.root / "tests/test_a.lua").write_text("error('中文诊断')", encoding="utf-8")
         output, errors = io.StringIO(), io.StringIO()
-        with patch.dict(os.environ, {"PYTHONIOENCODING": "ascii", "PYTHONUTF8": "0"}), \
+        inherited_environment = dict(os.environ, PYTHONIOENCODING="ascii", PYTHONUTF8="0")
+        with patch.object(run_tests, "os", SimpleNamespace(environ=inherited_environment)), \
                 patch.object(run_tests, "ROOT", self.root), \
                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
             code = run_tests.run_tests(run_tests.select_tests(["tests/test_a.lua"], self.root))

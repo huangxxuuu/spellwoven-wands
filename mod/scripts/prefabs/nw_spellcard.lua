@@ -13,6 +13,7 @@ local function fn()
     local inst=CreateEntity()
     inst.entity:AddTransform();inst.entity:AddAnimState();inst.entity:AddNetwork()
     MakeInventoryPhysics(inst)
+    MakeInventoryFloatable(inst,"small")
     inst:AddTag("nw_spellcard")
     inst._spell=net_byte(inst.GUID,"nw_card.spell","nw_carddirty")
     inst.displaynamefn=function(self) return Cards.names[Cards.bycode[self._spell:value()]] end

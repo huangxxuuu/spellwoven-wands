@@ -323,5 +323,9 @@
   "2026-12-09 · v1.0.15": "2026-12-09 · v1.0.15",
   "1.0.15 · 海钓打捞": "1.0.15 · Ocean Salvage",
   "海钓竿法术卡可打捞漂浮物、公牛海带和海藤果实，并修正贴岸落水问题。": "The Sea Fishing Rod spell card can now reel in floating items, bull kelp, and figs from ocean vines. This also fixes catches landing in the water along the shoreline.",
-  "下载 1.0.15 与离线资料站": "Download 1.0.15 and the offline field guide"
+  "下载 1.0.15 与离线资料站": "Download 1.0.15 and the offline field guide",
+  "2026-12-09 · v1.0.16": "2026-12-09 · v1.0.16",
+  "1.0.16 · 法术卡水纹": "1.0.16 · Spell Card Ripples",
+  "修复法术卡落在水面时不显示波纹的问题。": "Fixed missing ripples around spell cards floating on water.",
+  "下载 1.0.16 与离线资料站": "Download 1.0.16 and the offline field guide"
 }

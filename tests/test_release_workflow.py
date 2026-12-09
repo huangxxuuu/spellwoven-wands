@@ -1,6 +1,5 @@
 """Review/freeze/commit/publish boundaries; no external writes or real credentials."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -123,15 +122,19 @@ class WorkflowTests(unittest.TestCase):
             self.assertNotIn('steam_metadata', state['steps'])
 
     def test_auth_fallback_is_in_memory_and_removed_on_failure(self):
-        with patch.dict(os.environ, {}, clear=True), patch.object(release.subprocess, 'run', side_effect=[
+        # Keep empty Git config values in the real Windows process environment.
+        auth_environment = {}
+        responses = [
             subprocess.CompletedProcess([], 1),
             subprocess.CompletedProcess([], 0, 'username=test\npassword=TEST_ONLY\n'),
-        ]):
+        ]
+        with patch.object(release, 'os', SimpleNamespace(environ=auth_environment)), \
+             patch.object(release.subprocess, 'run', side_effect=responses):
             with self.assertRaisesRegex(RuntimeError, 'stop'):
                 with release.github_auth():
-                    self.assertEqual(os.environ['GH_TOKEN'], 'TEST_ONLY')
+                    self.assertEqual(auth_environment['GH_TOKEN'], 'TEST_ONLY')
                     raise RuntimeError('stop')
-            self.assertNotIn('GH_TOKEN', os.environ)
+            self.assertNotIn('GH_TOKEN', auth_environment)
 
 
 if __name__ == '__main__':
