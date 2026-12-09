@@ -166,9 +166,22 @@ do
     vec.__add=function(a,b) return Vector3(a.x+b.x,a.y+b.y,a.z+b.z) end
     vec.__sub=function(a,b) return Vector3(a.x-b.x,a.y-b.y,a.z-b.z) end
     vec.__mul=function(a,n) return Vector3(a.x*n,a.y*n,a.z*n) end
-    SpawnPrefab=function() return {Transform={SetPosition=function() end},FacePoint=function() end} end
+    SpawnPrefab=function(name)
+        if name=="oceanfishingrod" then
+            local rod={}
+            function rod:CatchFish()
+                local pos=self.target:GetPosition()
+                local dest=self:CalcCatchDest(pos,self.fisher:GetPosition())
+                local fish=self.target.components.oceanfishable:MakeProjectile()
+                self:_LaunchFishProjectile(fish,pos,dest)
+            end
+            return {components={oceanfishingrod=rod},RemoveFromScene=function() end,
+                IsValid=function() return true end,Remove=function() end}
+        end
+        return {Transform={SetPosition=function() end},FacePoint=function() end}
+    end
     local old_map=TheWorld.Map
-    TheWorld.Map={IsPassableAtPoint=function() return false end}
+    TheWorld.Map={IsLandTileAtPoint=function() return false end,GetPlatformAtPoint=function() return nil end}
     local Native=require("nw/native_targeting");local accepts=Native.accepts
     Native.accepts=function() return true end
     local angler={components={},GetPosition=function() return Vector3(0,0,0) end,

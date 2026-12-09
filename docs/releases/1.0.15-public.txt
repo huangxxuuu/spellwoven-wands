@@ -1,0 +1,7 @@
+织法之杖 1.0.15
+
+海钓竿法术卡可打捞漂浮物、公牛海带和海藤果实，并修正贴岸落水问题。
+
+Spellwoven Wands 1.0.15
+
+The Sea Fishing Rod spell card can now reel in floating items, bull kelp, and figs from ocean vines. This also fixes catches landing in the water along the shoreline.

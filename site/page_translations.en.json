@@ -319,5 +319,9 @@
   "1.0.14 · 智能灯与钓鱼事件": "1.0.14 · Smart Lamp and Fishing Events",
   "奥术余烬灯新增智能模式。夜晚有玩家进入 24 单位范围时点亮，40 单位内无人或天亮时熄灭。": "The Arcane Ember Lamp now has a Smart mode. At night it lights when a player comes within 24 units, then turns off when no player is within 40 units or when dawn arrives.",
   "钓竿法术卡正常触发钓鱼事件。": "Fishing rod spell cards now trigger fishing events as expected.",
-  "下载 1.0.14 与离线资料站": "Download 1.0.14 and the offline field guide"
+  "下载 1.0.14 与离线资料站": "Download 1.0.14 and the offline field guide",
+  "2026-12-09 · v1.0.15": "2026-12-09 · v1.0.15",
+  "1.0.15 · 海钓打捞": "1.0.15 · Ocean Salvage",
+  "海钓竿法术卡可打捞漂浮物、公牛海带和海藤果实，并修正贴岸落水问题。": "The Sea Fishing Rod spell card can now reel in floating items, bull kelp, and figs from ocean vines. This also fixes catches landing in the water along the shoreline.",
+  "下载 1.0.15 与离线资料站": "Download 1.0.15 and the offline field guide"
 }

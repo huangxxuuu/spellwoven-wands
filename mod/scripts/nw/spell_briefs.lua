@@ -102,7 +102,7 @@ hex_cast={"将后续法术向周围各个方向展开施放。","Spreads the fol
 local tools={NET={"捕捉","catch creatures"},CHOP={"砍伐","chop"},DIG={"挖掘","dig"},MINE={"采矿","mine"},HAMMER={"锤击","hammer"},SCYTHE={"采收","harvest"},TILL={"翻土","till soil"},TERRAFORM={"铲起地皮","remove turf"}}
 local weapons={
 lighter={"向施法点抛出旋转的打火机，吸收沿途火焰，命中或落地时烤熟食物并点燃周围物品。","Lobs a spinning lighter toward the cast point, absorbing flames along its path and cooking food and igniting nearby objects on impact or landing."},
-oceanfishingrod={"投出鱼钩，将钩中的海鱼或漂浮物拉向岸边或船上。","Casts a hook that reels ocean fish or floating objects toward shore or a boat."},
+oceanfishingrod={"投出鱼钩，将海鱼、漂浮物和海生植物的掉落物拉向岸边或船上。","Casts a hook that reels ocean fish, floating items, and sea plant harvests toward shore or a boat."},
 fishingrod={"投出钓竿，从命中的池塘中钓出鱼。","Casts a fishing rod that catches a fish from a pond."},
 voidcloth_scythe={"发射旋转的巨大镰刀，持续采收沿途植物。","Fires a large spinning scythe that harvests plants along its path."},
 chum={"抛出鱼食，在海面撒下诱鱼的饵屑。","Throws chum that attracts fish on the ocean."},

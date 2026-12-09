@@ -1,10 +1,10 @@
 # 织法之杖 · Spellwoven Wands
 
-**正式版 1.0.14 · 2026-12-05**
+**正式版 1.0.15 · 2026-12-09**
 
-[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.14)
+[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.15)
 
-收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。奥术余烬灯新增智能模式，钓竿法术卡正常触发钓鱼事件。[本版说明](docs/releases/1.0.14-public.txt) · [完整发布记录](docs/releases/1.0.14-commit.txt)
+收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。海钓竿法术卡可打捞漂浮物、公牛海带和海藤果实，并修正贴岸落水问题。[本版说明](docs/releases/1.0.15-public.txt) · [完整发布记录](docs/releases/1.0.15-commit.txt)
 
 Collect randomized wands and arrange spell cards to create your own attacks in Don't Starve Together. Inspired by Noita. Chinese and English are supported. The Arcane Ember Lamp now has a Smart mode. Fishing rod spell cards now trigger fishing events as expected.
 

@@ -7,17 +7,32 @@ local M={}
 local Size=require("nw/projectile_size")
 local Limits=require("nw/spell_limits")
 local Bounds=require("nw/world_bounds")
+local Ocean=require("nw/ocean_reel")
 local TOOL_TARGETS={default=true}
 local CELL=C.cell
 local RADIUS=C.query_radius
+local function ocean_scan_tags(base)
+    local tags,seen={},{}
+    for _,tag in ipairs(base) do
+        tags[#tags+1]=tag
+        seen[tag]=true
+    end
+    for _,tag in ipairs(Ocean.target_tags) do
+        if not seen[tag] then tags[#tags+1]=tag end
+    end
+    return tags
+end
+local ocean_object_tags=ocean_scan_tags(Targeting.scan_tags(nil,true))
+local ocean_selected_tags=ocean_scan_tags(Targeting.scan_tags({_nw_target_bypass=true}))
 function M.candidates(cache,x,z,nx,nz,find,flags,hit_radius,force_objects)
     local cx,cz=math.floor((x+nx)/2/CELL),math.floor((z+nz)/2/CELL)
     local dx,dz=nx-x,nz-z
     local pad=math.ceil(math.sqrt(dx*dx+dz*dz)/2+math.max(0,(hit_radius or C.default_hit_radius)-C.default_hit_radius))
-    local tags=Targeting.scan_tags(flags,force_objects)
-    local objects=tags~=Targeting.scan_tags()
     local selected=flags and (flags.targets or flags._nw_target_bypass)
-    local key=cx..":"..cz..":"..pad..(selected and ":selected" or objects and ":objects" or "")
+    local ocean=force_objects=="oceanfishable"
+    local tags=ocean and (selected and ocean_selected_tags or ocean_object_tags) or Targeting.scan_tags(flags,force_objects)
+    local objects=tags~=Targeting.scan_tags()
+    local key=cx..":"..cz..":"..pad..(selected and ":selected" or objects and ":objects" or "")..(ocean and ":ocean" or "")
     local list=cache[key]
     if not list then
         list=find((cx+.5)*CELL,0,(cz+.5)*CELL,RADIUS+CELL/math.sqrt(2)+pad,nil,Targeting.scan_exclude,tags)

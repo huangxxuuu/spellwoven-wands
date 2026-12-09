@@ -118,7 +118,7 @@ local templates={
     ["gunpowder"]={text="生成原版火药，基础引线随机 {minimum}～{maximum} 秒，再乘寿命修饰倍率。支持静态投射物移动修饰；伤害修饰影响基础伤害 {damage}，巨化同步放大外观与基础爆炸半径 {radius}。不分敌我，保留原版破坏与点燃；被扑灭则消失，存档保留剩余引线。",values=function(d) return {minimum=NativeFallback.gunpowder_fuse_min,maximum=NativeFallback.gunpowder_fuse_max,damage=(TUNING and TUNING.GUNPOWDER_DAMAGE or NativeFallback.gunpowder_damage)*(d.base_damage_multiplier or 1),radius=NativeFallback.gunpowder_radius} end},
     ["edge_lighter"]={text="沿抛物线向施法点投出旋转的打火机，吸收沿途半径 {absorb} 内的火焰；命中或落地时烤熟半径 {radius} 内的食物并点燃可燃物。",values=function(d) return {absorb=Projectiles.engraved_special.fire_radius,radius=Projectiles.engraved_special.fire_radius} end},
     ["edge_chum"]={text="沿抛物线向施法点投掷鱼食，接触地面或海面后撒下饵屑并消失。海面诱鱼，陆地只有视觉效果。施法间隔增加 {delay} 秒。",values=function(d) return {delay=Projectiles.engraved_special.chum_delay} end},
-    ["edge_oceanfishingrod"]={text="投出鱼钩。将钩中的海鱼或漂浮物朝施法者方向抛向最近的岸或船，最远 {range} 单位。",values=function(d) return {range=NativeEffects.reel.max_distance} end},
+    ["edge_oceanfishingrod"]={text="投出鱼钩，将海鱼、海面漂浮物和可采海生植物的掉落物朝施法者方向抛向最近的岸或船，最远 {range} 单位。",values=function(d) return {range=NativeEffects.reel.max_distance} end},
     ["edge_trident"]={text="投出鲸角，在终点发动海上水柱效果，并浸湿周围 {radius} 单位的目标和农田。",values=function(d) return {radius=NativeEffects.trident.wet_radius} end},
     ["edge_minifan"]={text="发射旋转的扇叶，造成 {damage} 点基础伤害。",values=function(d) return {damage=d.damage} end},
     ["edge_shieldofterror"]={text="盾牌在距离施法者 {radius} 单位处环绕。位于攻击范围内时，可在护甲结算前挡下合计 {armor} 点伤害。",values=function(d) return {radius=NativeEffects.shield.radius,armor=NativeEffects.shield.armor} end},

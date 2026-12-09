@@ -4,6 +4,7 @@ local M={}
 local Target=require("nw/targeting")
 local Native=require("nw/native_targeting")
 local Limits=require("nw/spell_limits")
+local Ocean=require("nw/ocean_reel")
 local function limit_return(bolt)
     if bolt._nw_return_speed_limited then return end
     bolt._nw_return_speed_limited=true
@@ -38,8 +39,12 @@ local filters={fishingrod="fishable",oceanfishingrod="oceanfishable",voidcloth_s
 M.filters=filters
 function M.accepts(key,e)
     if key=="fishingrod" then return e.components.fishable and not e.components.fishable:IsFrozenOver() end
-    if key=="oceanfishingrod" then return e.components.oceanfishable and not e.components.oceanfishable:GetRod()
-        and not e:HasTag("activeprojectile") and not e:HasTag("FX") end
+    if key=="oceanfishingrod" then
+        if e:HasTag("activeprojectile") or e:HasTag("FX") then return false end
+        local fishable=e.components.oceanfishable
+        if fishable then return not fishable:GetRod() end
+        return Ocean.can_salvage(e)
+    end
     return e.components.pickable and e.components.pickable:CanBePicked() and e:HasOneOfTags(HARVESTABLE_PLANT_TARGET_TAGS)
 end
 local function at(name,x,z)
@@ -49,65 +54,98 @@ local function at(name,x,z)
 end
 function M.fade(x,z)
 end
+local function collect_pond(rod,owner,target,x,z)
+    local pond=target.components.fishable
+    local fish=pond:HookFish(owner)
+    if not fish then return false end
+    fish=pond:RemoveFish(fish)
+    if not fish then return false end
+
+    local ox,_,oz=owner.Transform:GetWorldPosition()
+    local dx,dz=ox-x,oz-z
+    local distance=math.sqrt(dx*dx+dz*dz)
+    if distance<C.reel.direction_epsilon then dx,dz,distance=1,0,1 end
+    local radius=target:GetPhysicsRadius(C.reel.pond_radius)+fish:GetPhysicsRadius(C.reel.fish_radius)+C.reel.padding
+    local landing_x,landing_z=x+dx/distance*radius,z+dz/distance*radius
+    if fish.Physics then
+        fish.Physics:SetActive(true)
+        fish.Physics:Teleport(landing_x,0,landing_z)
+    else
+        fish.Transform:SetPosition(landing_x,0,landing_z)
+    end
+
+    -- During a manual reel this event advances the equipped rod's state.
+    local state=owner.sg and owner.sg.currentstate
+    if not state or state.name~="fishing_strain" then
+        owner:PushEvent("fishingcatch",{build=fish.build})
+    end
+
+    rod.fisherman=owner
+    rod.target=target
+    rod.caughtfish=fish
+    local stop=rod.StopFishing
+    rod.StopFishing=function(self,...)
+        -- This rod only collects the catch. Leave the fisher's cast alone.
+        self.target=nil
+        self.fisherman=nil
+        return stop(self,...)
+    end
+    rod:Collect()
+    return true
+end
+
+local function ocean_destination(_,pos,fisher_pos)
+    local heading=(fisher_pos-pos):GetNormalizedAndLength()
+    local landing,first_step
+    for i=0,C.reel.steps do
+        local point=pos+heading*(i*C.reel.step)
+        if Ocean.is_landing_point(point) then
+            landing=point
+            first_step=first_step or i
+            if (i-first_step)*C.reel.step>=C.reel.landing_padding then break end
+        elseif landing then
+            break
+        end
+    end
+    return landing or pos+heading*C.reel.max_distance
+end
+
+local function launch_ocean_catch(rod,fish,pos,dest)
+    -- The temporary rod has no line to clear from the original target.
+    rod.target=nil
+    Ocean.launch(fish,pos,dest)
+    return fish
+end
+
+local function catch_ocean(rod,owner,target)
+    rod.fisher=owner
+    rod.target=target
+    rod.CalcCatchDest=ocean_destination
+    rod._LaunchFishProjectile=launch_ocean_catch
+    rod:CatchFish()
+    return true
+end
+
 local function reel(owner,target,ocean)
     local x,_,z=target.Transform:GetWorldPosition()
     local fx=at(ocean and "nw_reel_ocean_fx" or "nw_reel_pond_fx",x,z)
     fx:FacePoint(owner.Transform:GetWorldPosition())
-    if not ocean then
-        local pond=target.components.fishable
-        if not (pond:GetFishPercent()>0) then return false end
-        local fish=pond:HookFish(owner)
-        if not fish then return false end
-        fish=pond:RemoveFish(fish)
-        if not fish then return false end
-        fish.entity:Show();fish.persists=true
-        if fish.DynamicShadow then fish.DynamicShadow:Enable(true) end
-        if fish.Physics then fish.Physics:SetActive(true) end
-        local ox,_,oz=owner.Transform:GetWorldPosition()
-        local dx,dz=ox-x,oz-z
-        local distance=math.sqrt(dx*dx+dz*dz)
-        if distance<C.reel.direction_epsilon then dx,dz,distance=1,0,1 end
-        local radius=target:GetPhysicsRadius(C.reel.pond_radius)+fish:GetPhysicsRadius(C.reel.fish_radius)+C.reel.padding
-        local fx,fz=x+dx/distance*radius,z+dz/distance*radius
-        if fish.Physics then fish.Physics:Teleport(fx,0,fz)
-        else fish.Transform:SetPosition(fx,0,fz) end
-        -- During a manual reel this event advances the equipped rod's state.
-        local state=owner.sg and owner.sg.currentstate
-        if not state or state.name~="fishing_strain" then
-            owner:PushEvent("fishingcatch",{build=fish.build})
-        end
-        owner:PushEvent("fishingcollect",{fish=fish})
-        return true
+    if ocean and not target.components.oceanfishable then
+        local pos=target:GetPosition()
+        return Ocean.salvage(target,pos,ocean_destination(nil,pos,owner:GetPosition()))
     end
-    local pos=target:GetPosition()
-    local heading=(owner:GetPosition()-pos):GetNormalizedAndLength()
-    local dest=pos+heading*C.reel.max_distance
-    for i=0,C.reel.steps do
-        local point=pos+heading*(i*C.reel.step)
-        if TheWorld.Map:IsPassableAtPoint(point:Get()) then dest=point;break end
-    end
-    local fish=target.components.oceanfishable:MakeProjectile()
-    if not fish then return false end
-    if fish.components.weighable then fish.components.weighable:SetPlayerAsOwner(owner) end
-    if fish.components.complexprojectile then
-        local flight=fish.components.complexprojectile
-        fish.Transform:SetPosition(pos:Get())
-        flight:SetGravity(C.reel.gravity)
-        flight:SetLaunchOffset(Vector3(0,C.reel.launch_height,0));flight:SetTargetOffset(Vector3(0,C.reel.target_height,0))
-        flight:SetHorizontalSpeed(math.min(Limits.max_speed,math.max(C.reel.min_speed,flight:CalculateMinimumSpeedForDistance((dest-pos):Length()))))
-        local onland=flight.onhitfn
-        if onland then
-            flight:SetOnHit(function(item,attacker,hit)
-                item.Physics:Teleport(dest.x,0,dest.z)
-                flight:SetOnHit(onland);onland(item,attacker,hit)
-            end)
-        end
-        flight:Launch(dest,fish)
-    else
-        fish.Transform:SetPosition(dest:Get())
-    end
-    owner:PushEvent("fishcaught",{fish=fish})
-    return true
+    if not ocean and not (target.components.fishable:GetFishPercent()>0) then return false end
+
+    local prefab=ocean and "oceanfishingrod" or "fishingrod"
+    local rod=SpawnPrefab(prefab)
+    if not rod then return false end
+    rod.persists=false
+    rod:RemoveFromScene()
+    local settle=ocean and catch_ocean or collect_pond
+    local ok,result=pcall(settle,rod.components[prefab],owner,target,x,z)
+    if rod:IsValid() then rod:Remove() end
+    if not ok then error(result,0) end
+    return result
 end
 local function harvest(owner,e)
     local pt=e:GetPosition()

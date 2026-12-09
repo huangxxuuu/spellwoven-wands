@@ -51,7 +51,14 @@ function M.seek(s,f)
     local key=s.p and s.p.engraving
     local filter=impact.filters[key]
     local flags=Policy.flags(s.p)
-    local candidates=filter and TheSim:FindEntities(s.x,0,s.z,f.radius,{filter},{"INLIMBO","FX"}) or Effects.scan(s.x,s.z,f.radius,flags)
+    local candidates
+    if key=="oceanfishingrod" then
+        candidates=TheSim:FindEntities(s.x,0,s.z,f.radius,nil,Targeting.scan_exclude,require("nw/ocean_reel").target_tags)
+    elseif filter then
+        candidates=TheSim:FindEntities(s.x,0,s.z,f.radius,{filter},{"INLIMBO","FX"})
+    else
+        candidates=Effects.scan(s.x,s.z,f.radius,flags)
+    end
     for _,e in ipairs(candidates) do
         if e._nw_motion~=s and e._shot~=s
             and (e~=s.owner or flags.targets) and e:IsValid()

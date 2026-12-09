@@ -1,5 +1,5 @@
 return {
-    reel={direction_epsilon=.001,pond_radius=1.95,fish_radius=.1,padding=.15,max_distance=20,steps=80,step=.25,gravity=-30,launch_height=.5,target_height=.2,min_speed=12},
+    reel={direction_epsilon=.001,pond_radius=1.95,fish_radius=.1,padding=.15,max_distance=20,steps=80,step=.25,landing_padding=1,gravity=-30,launch_height=.5,target_height=.2,min_speed=12},
     harvest={inventory_range=8},
     trident={wet_radius=2,start_angle=-45,angle_variance=20,radius_factor=.65,spouts=4,angle_step=90,leak_offset=.5,boat_force=1},
     area_epsilon=.0001,

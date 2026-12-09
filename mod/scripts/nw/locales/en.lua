@@ -846,7 +846,7 @@ return {
     ["奏响此音，短程声波命中后留下 {duration} 秒标记，可用陶笛 C 引发回声。"]="Plays this note. A short-range sound wave marks its target for {duration} seconds; Ocarina C can trigger an echo.",
     ["沿抛物线向施法点投出旋转的打火机，吸收沿途半径 {absorb} 内的火焰；命中或落地时烤熟半径 {radius} 内的食物并点燃可燃物。"]="Lobs a spinning lighter toward the cast point, absorbing flames within radius {absorb} along its path. On impact or landing, cooks food and ignites flammable objects within radius {radius}.",
     ["沿抛物线向施法点投掷鱼食，接触地面或海面后撒下饵屑并消失。海面诱鱼，陆地只有视觉效果。施法间隔增加 {delay} 秒。"]="Lobs chum toward the cast point. On contact with ground or water it scatters crumbs and disappears. Attracts ocean fish; visual only on land. Minimum cast cooldown: {delay} seconds.",
-    ["投出鱼钩。将钩中的海鱼或漂浮物朝施法者方向抛向最近的岸或船，最远 {range} 单位。"]="Throws a hook and pulls a hooked ocean fish or floating item toward the caster, onto the nearest shore or boat. Maximum range: {range} units.",
+    ["投出鱼钩，将海鱼、海面漂浮物和可采海生植物的掉落物朝施法者方向抛向最近的岸或船，最远 {range} 单位。"]="Throws a hook that reels ocean fish, floating items, and harvests from pickable sea plants toward the caster, onto the nearest shore or boat. Maximum range: {range} units.",
     ["投出鲸角，在终点发动海上水柱效果，并浸湿周围 {radius} 单位的目标和农田。"]="Throws a water balloon. Bursts on landing, extinguishing fires and wetting targets and farmland within {radius} units.",
     ["发射旋转的扇叶，造成 {damage} 点基础伤害。"]="Fires a spinning blade that deals {damage} base damage.",
     ["盾牌在距离施法者 {radius} 单位处环绕。位于攻击范围内时，可在护甲结算前挡下合计 {armor} 点伤害。"]="A thrown shield orbits {radius} units from the caster. While in an attack's path, it blocks up to {armor} damage before breaking or flying away.",

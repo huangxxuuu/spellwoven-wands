@@ -7552,8 +7552,8 @@
       "tagIds": [
         "tool"
       ],
-      "effect": "Casts a hook that reels ocean fish or floating objects toward shore or a boat.",
-      "detailedEffect": "Throws a hook and pulls a hooked ocean fish or floating item toward the caster, onto the nearest shore or boat. Maximum range: 20 units.",
+      "effect": "Casts a hook that reels ocean fish, floating items, and sea plant harvests toward shore or a boat.",
+      "detailedEffect": "Throws a hook that reels ocean fish, floating items, and harvests from pickable sea plants toward the caster, onto the nearest shore or boat. Maximum range: 20 units.",
       "mana": 4,
       "delay": 0.1,
       "recharge": 0,
