@@ -1,6 +1,7 @@
 local Caps=require("nw/constants/limits")
 local C=require("nw/constants/native").engraved
 local Impact=require("nw/engraved_impact")
+local Trails=require("nw/elemental_trails")
 local M={}
 local native=C.native
 local skins=C.skins
@@ -103,7 +104,11 @@ function M.launch(inst,s)
         c:SetGravity(C.ballistic_gravity);c.velocity.x=s.speed;c.velocity.y=s.speed*C.ballistic_vertical_mult
         c:SetOnHit(function()
             local x,_,z=inst.Transform:GetWorldPosition()
-            if require("nw/world_bounds").clip(s.x,s.z,x,z) then inst:Remove();return end
+            local boundary=require("nw/world_bounds").clip(s.x,s.z,x,z)
+            if boundary then
+                if Trails.enabled(s.p.flags) then Trails.trail(inst,s,s.x,s.z,s.x+(x-s.x)*boundary,s.z+(z-s.z)*boundary) end
+                inst:Remove();return
+            end
             inst.Physics:Teleport(x,0,z)
             local success=Impact.finish(s,x,z)
             if key=="farm_hoe" and not success and s.remaining>0 then
@@ -114,6 +119,7 @@ function M.launch(inst,s)
                 inst.Physics:SetMotorVel(c.velocity.x,c.velocity.y,0)
                 inst:StartUpdatingComponent(c)
             else
+                if Trails.enabled(s.p.flags) then Trails.trail(inst,s,s.x,s.z,x,z) end
                 if key=="farm_hoe" and not success then Impact.fade(x,z) end
                 require("nw/projectile_triggers").finish(s,x,z)
                 inst:Remove()

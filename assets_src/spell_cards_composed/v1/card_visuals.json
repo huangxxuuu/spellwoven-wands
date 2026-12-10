@@ -758,5 +758,17 @@
   "dark": {
     "primary_class": "modifier",
     "mechanism_badge": null
+  },
+  "fire_trail": {
+    "primary_class": "modifier",
+    "mechanism_badge": null
+  },
+  "water_trail": {
+    "primary_class": "modifier",
+    "mechanism_badge": null
+  },
+  "lightning_trail": {
+    "primary_class": "modifier",
+    "mechanism_badge": null
   }
 }

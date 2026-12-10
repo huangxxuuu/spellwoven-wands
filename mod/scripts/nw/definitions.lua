@@ -79,6 +79,9 @@ for _,c in ipairs(require("nw/pitch_modifiers").cards) do add(c.id,c.kind,c.mana
 for _,c in ipairs(require("nw/arsenal").extra_notes) do add(c.id,c.kind,c.mana,c.delay,c) end
 card("dark","modifier")
 card("shrink_shot","modifier")
+card("fire_trail","modifier")
+card("water_trail","modifier")
+card("lightning_trail","modifier")
 M.spells.thrust.source_weapon="spear";M.spells.slash.source_weapon="glasscutter"
 M.spells.whirl.source_weapon="axe";M.spells.whirl.work={"CHOP"};M.spells.whirl.work_radius=M.spells.whirl.reach
 M.trajectory={sine=true,spiral=true,precision=true,homing=true,bounce=true,orbit=true}

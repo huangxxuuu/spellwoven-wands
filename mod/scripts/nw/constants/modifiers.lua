@@ -28,6 +28,9 @@ return {
         giant_shot={flag="giant",mana=16,delay=0.05},
         short_life={lifetime_mult=0.5,mana=6,delay=0},
         homing_rotate={flag="homing_rotate",radius=8,turn_rate=360,mana=8,delay=0.02},
+        fire_trail={flag="fire_trail",mana=12,delay=0,tier=2},
+        water_trail={flag="water_trail",mana=12,delay=0,tier=2},
+        lightning_trail={flag="lightning_trail",mana=12,delay=0,tier=2},
         dark={flag="dark",radius=2,duration_min=2,duration=4,mana=25,delay=0},
         shrink_shot={flag="shrink",mana=16,delay=0.05},
         wild_charge={recharge=-0.18,tier=1,spread_add=10,mana=4},
@@ -71,6 +74,12 @@ return {
         twin_arc={max_distance=3,scan_radius=2.5,hit_padding=.15,interval=.5},
         effect_interval=.15,
         explosion={work=10},
+        elemental_trails={
+            lifetime=2,
+            fire={damage=1,interval=1,ignition_delay=1.5},
+            water={balloon_divisor=10,interval=0.5},
+            lightning={interval=1},
+        },
     },
     selector={mana=2,delay=0,tier=1},
 }

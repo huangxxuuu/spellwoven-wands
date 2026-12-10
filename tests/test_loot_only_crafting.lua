@@ -54,7 +54,7 @@ for _,mode in ipairs({"balanced_loot","balanced","fun","balanced_loot"}) do
             assert(#Filter.class_options(prefab)>1 and #Filter.tags(prefab,"all")>0)
         end
     end
-    assert(counts.cards==154 and counts.blank==1 and counts.wands==4 and counts.other==10,
+    assert(counts.cards==157 and counts.blank==1 and counts.wands==4 and counts.other==10,
         "all cards (including note variants), blank, wands and material/core recipes must be checked")
     local crafted=Factory.build(0,"nw_starter",nil,42)
     assert(crafted.cards[1].spell_id=="spark","crafted starter must retain spark")
@@ -63,4 +63,4 @@ for _,mode in ipairs({"balanced_loot","balanced","fun","balanced_loot"}) do
 end
 assert(not Balance.configure("balanced_loot"),"same mode must not report a change")
 Balance.configure("fun")
-print("loot-only crafting: 154 card recipes, blank, four wands, materials/cores, live gates and mode restoration")
+print("loot-only crafting: 157 card recipes, blank, four wands, materials/cores, live gates and mode restoration")

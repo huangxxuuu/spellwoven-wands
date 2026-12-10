@@ -2,6 +2,7 @@ local C=require("nw/constants/native_effects").shield
 local Trigger=require("nw/constants/modifiers").trigger
 local M={}
 local Limits=require("nw/spell_limits")
+local Trails=require("nw/elemental_trails")
 local function position(owner,inst,index,count,initial)
     local x,_,z=owner.Transform:GetWorldPosition()
     local dt=FRAMES
@@ -13,6 +14,7 @@ local function position(owner,inst,index,count,initial)
     if dx*dx+dz*dz>C.teleport_distance^2 then
         inst.Physics:TeleportRespectingInterpolation(tx,0,tz)
         inst.Physics:Stop()
+        return true
     else
         inst.Transform:SetRotation(-math.atan2(dz,dx)/DEGREES)
         Limits.set_motor_velocity(inst,math.sqrt(dx*dx+dz*dz)/dt,0,0)
@@ -34,7 +36,8 @@ function M.add(inst,s)
 end
 function M.update(inst,s,now,timers)
     local list=s.owner._nw_shields
-    for i,shield in ipairs(list) do if shield==inst then position(s.owner,inst,i,#list);break end end
+    local teleported
+    for i,shield in ipairs(list) do if shield==inst then teleported=position(s.owner,inst,i,#list);break end end
     local elapsed=math.max(0,math.min(now-s.time,s.remaining))
     s.age=(s.age or 0)+elapsed;s.remaining=s.remaining-elapsed;s.time=now
     local x,_,z=inst.Transform:GetWorldPosition()
@@ -42,6 +45,7 @@ function M.update(inst,s,now,timers)
     if s.p.flags and s.p.flags.dark then
         require("nw/dark_fog").trail(inst,s,s.x or x,s.z or z,x,z)
     end
+    if not teleported and Trails.enabled(s.p.flags) then Trails.trail(inst,s,s.x or x,s.z or z,x,z) end
     s.x,s.z=x,z
     local triggers=require("nw/projectile_triggers")
     if s.p.event=="timer" and not s.timer_done and s.age+C.time_epsilon>=(s.p.time or Trigger.time) then triggers.timer(s,x,z,timers) end

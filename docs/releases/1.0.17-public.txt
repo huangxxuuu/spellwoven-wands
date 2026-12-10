@@ -1,0 +1,7 @@
+织法之杖 1.0.17
+
+新增火焰轨迹、清水轨迹和闪电轨迹三张法术卡。
+
+Spellwoven Wands 1.0.17
+
+Added three spell cards: Fire Trail, Water Trail, and Lightning Trail.

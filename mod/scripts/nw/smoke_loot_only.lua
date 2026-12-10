@@ -101,7 +101,7 @@ function M.run()
             built:Remove()
         end
     end
-    assert(denied==154 and crafted==15,"recipe coverage changed")
+    assert(denied==157 and crafted==15,"recipe coverage changed")
     assert(require("nw/wand_factory").build(0,"starter",nil,42).cards[1].spell_id=="spark","spawn gift lost spark")
     for _,mode in ipairs({"balanced","fun","balanced_loot"}) do
         Balance.configure(mode)
@@ -122,6 +122,6 @@ function M.run()
     for _,inst in pairs(stations) do inst:Remove() end
     player:Remove()
     Balance.configure(oldmode)
-    print("NW_LOOT_ONLY_PASS: 154 forbidden recipes reject forced DoBuild without consumption; 15 allowed recipes crafted including blank; starter spark retained; native station/builder catalogue and old-record rebuild")
+    print("NW_LOOT_ONLY_PASS: 157 forbidden recipes reject forced DoBuild without consumption; 15 allowed recipes crafted including blank; starter spark retained; native station/builder catalogue and old-record rebuild")
 end
 return M

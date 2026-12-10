@@ -22,7 +22,9 @@ end
 group("area",[[searing_halo twin_arc explosion end_beam spore_ball vital_ring crystal_mine sleep_crystal
     moon_fall bog_whip detonate rain_cloud deer_decoy shock_ring vortex gunpowder giant_shot shrink_shot
     edge_lighter edge_trident edge_voidcloth_scythe edge_staff_tornado edge_chum]])
-group("area","dark")
+group("area","dark fire_trail water_trail lightning_trail")
+group("element","fire_trail water_trail lightning_trail")
+group("control","lightning_trail")
 group("control","dark")
 group("melee","bog_whip melee_mark")
 group("recovery","vital_ring leech edge_batbat edge_yellowstaff edge_opalstaff")

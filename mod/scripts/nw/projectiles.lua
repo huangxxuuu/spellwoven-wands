@@ -7,6 +7,7 @@ local M={}
 local Size=require("nw/projectile_size")
 local Limits=require("nw/spell_limits")
 local Bounds=require("nw/world_bounds")
+local Trails=require("nw/elemental_trails")
 local Ocean=require("nw/ocean_reel")
 local TOOL_TARGETS={default=true}
 local CELL=C.cell
@@ -158,23 +159,32 @@ function M.step(inst,now,cache,timers)
     if boundary==0 then inst:Remove();return end
     if boundary then fraction=fraction*boundary end
     nx,nz=x+dx*fraction,z+dz*fraction
+    local elemental=Trails.enabled(flags)
     if not s.placement then
         local intercepted,contact=require("nw/guard_ring").intercept(inst,x,z,nx,nz)
         if intercepted then
             if flags.dark and contact then
                 require("nw/dark_fog").trail(inst,s,x,z,x+(nx-x)*contact,z+(nz-z)*contact)
             end
+            if elemental and contact then
+                Trails.trail(inst,s,x,z,x+(nx-x)*contact,z+(nz-z)*contact)
+            end
             return
         end
     end
-    if s.beam and boundary then inst:Remove();return end
+    if s.beam and boundary then
+        if elemental then Trails.trail(inst,s,x,z,nx,nz) end
+        inst:Remove();return
+    end
     local age=s.age or 0
     local elapsed=dt*fraction
     local deadline=p and p.event=="timer" and not s.timer_done and (p.time or C.timer_delay)
     local trail_t=0
     local function advance_trail(t)
-        if t>trail_t and flags.dark then
-            require("nw/dark_fog").trail(inst,s,x+(nx-x)*trail_t,z+(nz-z)*trail_t,x+(nx-x)*t,z+(nz-z)*t)
+        if t>trail_t and (flags.dark or elemental) then
+            local ax,az,bx,bz=x+(nx-x)*trail_t,z+(nz-z)*trail_t,x+(nx-x)*t,z+(nz-z)*t
+            if flags.dark then require("nw/dark_fog").trail(inst,s,ax,az,bx,bz) end
+            if elemental then Trails.trail(inst,s,ax,az,bx,bz) end
         end
         trail_t=math.max(trail_t,t)
     end

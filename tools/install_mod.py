@@ -24,7 +24,8 @@ def running_game_processes():
     if os.name != 'nt':
         return []
     result = subprocess.run(['tasklist', '/FO', 'CSV', '/NH'], capture_output=True,
-                            text=True, encoding='utf8', errors='replace', check=True)
+                            text=True, encoding='utf8', errors='replace', check=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
     found = []
     for row in csv.reader(io.StringIO(result.stdout)):
         if len(row) >= 2 and row[0].lower() in GAME_PROCESSES:

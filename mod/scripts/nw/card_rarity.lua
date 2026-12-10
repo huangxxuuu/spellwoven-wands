@@ -30,4 +30,7 @@ add("ocarina_g",C.tiers.ocarina_g)
 for _,c in ipairs(require("nw/pitch_modifiers").cards) do add(c.id,c.tier) end
 for _,c in ipairs(require("nw/arsenal").extra_notes) do add(c.id,c.tier) end
 add("dark",C.tiers.dark)
+for _,id in ipairs({"fire_trail","water_trail","lightning_trail"}) do
+    add(id,require("nw/definitions").spells[id].tier)
+end
 return M

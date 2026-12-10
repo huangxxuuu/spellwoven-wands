@@ -29,7 +29,7 @@ assert(not carrier.size_mult);near(plan.blocks[carrier.payload].projectiles[1].s
 local shot,plan=cast("repeat_2","shrink_shot","sleep_crystal")
 near(shot.radius,.72);assert(plan.blocks[1].copies==2 and D.spells.sleep_crystal.radius==1.8)
 local cards=require("nw/cards")
-assert(cards.order[#cards.order]=="shrink_shot" and cards.order[#cards.order-1]=="dark")
+assert(cards.codes.shrink_shot==225 and cards.codes.dark==224)
 assert(cards.decode(cards.encode({{spell_id="shrink_shot"}},1))[1]=="shrink_shot")
 assert(require("nw/card_rarity").tiers.shrink_shot==3)
 local recipe=assert(require("nw/acquisition").by_name.nw_inscribe_shrink_shot)

@@ -1,5 +1,6 @@
 local T=require("nw/locale").t
 local NativeFallback=require("nw/constants/description").native_fallbacks
+local Trail=require("nw/constants/modifiers").effects.elemental_trails
 local Cards=require("nw/cards")
 local Info=require("nw/spell_info")
 local Def=require("nw/definitions")
@@ -70,6 +71,19 @@ function M.card_details(id,brief)
     add(T("法力消耗"),d.mana)
     add(T("施放修正"),string.format(T("%+.2f 秒"),d.delay))
     add(T("充能修正"),string.format(T("%+.2f 秒"),d.recharge or 0))
+    if id=="fire_trail" or id=="water_trail" or id=="lightning_trail" then
+        add(T("轨迹寿命"),Trail.lifetime..T(" 秒"))
+        if id=="fire_trail" then
+            add(T("每次火伤"),Trail.fire.damage)
+            add(T("火伤间隔"),Trail.fire.interval..T(" 秒"))
+            add(T("点燃所需"),Trail.fire.ignition_delay..T(" 秒"))
+        elseif id=="water_trail" then
+            add(T("每次补水"),string.format(T("水球补水量的 %g%%"),100/Trail.water.balloon_divisor))
+            add(T("补水间隔"),Trail.water.interval..T(" 秒"))
+        else
+            add(T("电击间隔"),Trail.lightning.interval..T(" 秒"))
+        end
+    end
     if d.kind=="field" and id~="guard_ring" then add(T("基础移速"),T("0 / 秒")) end
     if d.speed then
         add(T("弹速"),d.speed..T(" / 秒"));add(T("寿命"),d.lifetime..T(" 秒"))

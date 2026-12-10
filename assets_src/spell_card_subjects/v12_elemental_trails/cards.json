@@ -1,0 +1,20 @@
+{
+  "runtime_registered": true,
+  "cards": [
+    {
+      "id": "fire_trail",
+      "name": "火焰轨迹",
+      "kind": "modifier"
+    },
+    {
+      "id": "water_trail",
+      "name": "清水轨迹",
+      "kind": "modifier"
+    },
+    {
+      "id": "lightning_trail",
+      "name": "闪电轨迹",
+      "kind": "modifier"
+    }
+  ]
+}

@@ -16261,6 +16261,338 @@
       "iconIndex": 223
     },
     {
+      "id": "fire_trail",
+      "name": "火焰轨迹",
+      "category": "法术修饰",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "精良",
+      "tags": [
+        "范围",
+        "元素"
+      ],
+      "tagIds": [
+        "area",
+        "element"
+      ],
+      "effect": "弹体沿途留下火迹，接触时造成火伤，持续接触会反复受伤，并点燃可燃目标。",
+      "detailedEffect": "弹体沿途留下火迹，接触时造成火伤，持续接触会反复受伤，并点燃可燃目标。",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_fire_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "空白法术卡",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "charcoal",
+              "count": 3,
+              "name": "木炭",
+              "icon": "assets/materials/charcoal.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E6%9C%A8%E7%82%AD&go=Go"
+            },
+            {
+              "prefab": "redgem",
+              "count": 1,
+              "name": "红宝石",
+              "icon": "assets/materials/redgem.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E7%BA%A2%E5%AE%9D%E7%9F%B3&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "法力消耗",
+          "12"
+        ],
+        [
+          "施放修正",
+          "+0.00 秒"
+        ],
+        [
+          "充能修正",
+          "+0.00 秒"
+        ],
+        [
+          "轨迹寿命",
+          "2 秒"
+        ],
+        [
+          "每次火伤",
+          "1"
+        ],
+        [
+          "火伤间隔",
+          "1 秒"
+        ],
+        [
+          "点燃所需",
+          "1.5 秒"
+        ]
+      ],
+      "sources": [
+        "奥术台刻写（爽快/平衡；掉落限定不可制作） · 空白法术卡 ×1 + 木炭 ×3 + 红宝石 ×1",
+        "材料关联掉落 · 木炭、红宝石。可击败龙蝇、火焰猎犬、克劳斯等生物尝试。",
+        "部分首领掉落的成品法杖有机会预装此卡，可带到奥术台拆下。",
+        "极稀有随机掉落 · 最大生命超过 200 的合资格生物，此次既无散卡也无携卡法杖时，从全卡池（道具招牌除外）等概率抽一张。默认掉率倍率下，爽快/平衡为 0.01%，平衡·掉落限定为 0.05%；实际概率再乘法术卡掉率倍率。"
+      ],
+      "station": "奥术台",
+      "iconIndex": 224
+    },
+    {
+      "id": "water_trail",
+      "name": "清水轨迹",
+      "category": "法术修饰",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "精良",
+      "tags": [
+        "范围",
+        "元素"
+      ],
+      "tagIds": [
+        "area",
+        "element"
+      ],
+      "effect": "弹体沿途留下水迹，接触时及持续覆盖期间为可受潮目标和农田补水。农田上同一弹体的重叠水迹只计一份，不同弹体可叠加浇灌。",
+      "detailedEffect": "弹体沿途留下水迹，接触时及持续覆盖期间为可受潮目标和农田补水。农田上同一弹体的重叠水迹只计一份，不同弹体可叠加浇灌。",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_water_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "空白法术卡",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "waterballoon",
+              "count": 3,
+              "name": "水球",
+              "icon": "assets/materials/waterballoon.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E6%B0%B4%E7%90%83&go=Go"
+            },
+            {
+              "prefab": "ice",
+              "count": 2,
+              "name": "冰",
+              "icon": "assets/materials/ice.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E5%86%B0&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "法力消耗",
+          "12"
+        ],
+        [
+          "施放修正",
+          "+0.00 秒"
+        ],
+        [
+          "充能修正",
+          "+0.00 秒"
+        ],
+        [
+          "轨迹寿命",
+          "2 秒"
+        ],
+        [
+          "每次补水",
+          "水球补水量的 10%"
+        ],
+        [
+          "补水间隔",
+          "0.5 秒"
+        ]
+      ],
+      "sources": [
+        "奥术台刻写（爽快/平衡；掉落限定不可制作） · 空白法术卡 ×1 + 水球 ×3 + 冰 ×2",
+        "材料关联掉落 · 冰",
+        "部分首领掉落的成品法杖有机会预装此卡，可带到奥术台拆下。",
+        "极稀有随机掉落 · 最大生命超过 200 的合资格生物，此次既无散卡也无携卡法杖时，从全卡池（道具招牌除外）等概率抽一张。默认掉率倍率下，爽快/平衡为 0.01%，平衡·掉落限定为 0.05%；实际概率再乘法术卡掉率倍率。"
+      ],
+      "station": "奥术台",
+      "iconIndex": 225
+    },
+    {
+      "id": "lightning_trail",
+      "name": "闪电轨迹",
+      "category": "法术修饰",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "精良",
+      "tags": [
+        "范围",
+        "元素",
+        "控场"
+      ],
+      "tagIds": [
+        "area",
+        "element",
+        "control"
+      ],
+      "effect": "弹体沿途留下电迹，接触时触发无伤电击，持续接触会反复触发。",
+      "detailedEffect": "弹体沿途留下电迹，接触时触发无伤电击，持续接触会反复触发。",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_lightning_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "空白法术卡",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "lightninggoathorn",
+              "count": 1,
+              "name": "伏特羊角",
+              "icon": "assets/materials/lightninggoathorn.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E4%BC%8F%E7%89%B9%E7%BE%8A%E8%A7%92&go=Go"
+            },
+            {
+              "prefab": "goldnugget",
+              "count": 2,
+              "name": "金块",
+              "icon": "assets/materials/goldnugget.webp",
+              "wiki": true,
+              "href": "https://dontstarve.huijiwiki.com/wiki/Special:Search?search=%E9%87%91%E5%9D%97&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "法力消耗",
+          "12"
+        ],
+        [
+          "施放修正",
+          "+0.00 秒"
+        ],
+        [
+          "充能修正",
+          "+0.00 秒"
+        ],
+        [
+          "轨迹寿命",
+          "2 秒"
+        ],
+        [
+          "电击间隔",
+          "1 秒"
+        ]
+      ],
+      "sources": [
+        "奥术台刻写（爽快/平衡；掉落限定不可制作） · 空白法术卡 ×1 + 伏特羊角 ×1 + 金块 ×2",
+        "材料关联掉落 · 金块、伏特羊角。可击败龙蝇、伏特羊等生物尝试。",
+        "部分首领掉落的成品法杖有机会预装此卡，可带到奥术台拆下。",
+        "极稀有随机掉落 · 最大生命超过 200 的合资格生物，此次既无散卡也无携卡法杖时，从全卡池（道具招牌除外）等概率抽一张。默认掉率倍率下，爽快/平衡为 0.01%，平衡·掉落限定为 0.05%；实际概率再乘法术卡掉率倍率。"
+      ],
+      "station": "奥术台",
+      "iconIndex": 226
+    },
+    {
       "id": "mana_reduce",
       "name": "蓝耗降低",
       "category": "法术修饰",

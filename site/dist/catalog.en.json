@@ -16261,6 +16261,338 @@
       "iconIndex": 223
     },
     {
+      "id": "fire_trail",
+      "name": "Fire Trail",
+      "category": "Spell Modifiers",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "Fine",
+      "tags": [
+        "Area",
+        "Element"
+      ],
+      "tagIds": [
+        "area",
+        "element"
+      ],
+      "effect": "Leaves a fire trail that deals fire damage on contact and repeatedly while targets stay in it. Flammable targets ignite after sustained contact.",
+      "detailedEffect": "Leaves a fire trail that deals fire damage on contact and repeatedly while targets stay in it. Flammable targets ignite after sustained contact.",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_fire_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "Blank Spell Card",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "charcoal",
+              "count": 3,
+              "name": "Charcoal",
+              "icon": "assets/materials/charcoal.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Charcoal&go=Go"
+            },
+            {
+              "prefab": "redgem",
+              "count": 1,
+              "name": "Red Gem",
+              "icon": "assets/materials/redgem.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Red+Gem&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Mana cost",
+          "12"
+        ],
+        [
+          "Cast modifier",
+          "+0.00 s"
+        ],
+        [
+          "Recharge modifier",
+          "+0.00 s"
+        ],
+        [
+          "Trail lifetime",
+          "2 s"
+        ],
+        [
+          "Fire damage per hit",
+          "1"
+        ],
+        [
+          "Fire damage interval",
+          "1 s"
+        ],
+        [
+          "Time to ignite",
+          "1.5 s"
+        ]
+      ],
+      "sources": [
+        "Arcane Workbench inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Charcoal ×3 + Red Gem ×1",
+        "Material-associated drops · Charcoal, Red Gem. Example creatures: Dragonfly, Fire Hound, Klaus.",
+        "May be installed in wands dropped by certain bosses. Remove it at an Arcane Workbench.",
+        "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
+      ],
+      "station": "Arcane Workbench",
+      "iconIndex": 224
+    },
+    {
+      "id": "water_trail",
+      "name": "Water Trail",
+      "category": "Spell Modifiers",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "Fine",
+      "tags": [
+        "Area",
+        "Element"
+      ],
+      "tagIds": [
+        "area",
+        "element"
+      ],
+      "effect": "Leaves a water trail that wets eligible targets and waters farm soil on contact and repeatedly while covered. Overlapping trails from the same projectile water soil once per interval. Watering from different projectiles stacks.",
+      "detailedEffect": "Leaves a water trail that wets eligible targets and waters farm soil on contact and repeatedly while covered. Overlapping trails from the same projectile water soil once per interval. Watering from different projectiles stacks.",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_water_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "Blank Spell Card",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "waterballoon",
+              "count": 3,
+              "name": "Waterballoon",
+              "icon": "assets/materials/waterballoon.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Waterballoon&go=Go"
+            },
+            {
+              "prefab": "ice",
+              "count": 2,
+              "name": "Ice",
+              "icon": "assets/materials/ice.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Ice&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Mana cost",
+          "12"
+        ],
+        [
+          "Cast modifier",
+          "+0.00 s"
+        ],
+        [
+          "Recharge modifier",
+          "+0.00 s"
+        ],
+        [
+          "Trail lifetime",
+          "2 s"
+        ],
+        [
+          "Moisture per pulse",
+          "10% of a water balloon"
+        ],
+        [
+          "Moisture interval",
+          "0.5 s"
+        ]
+      ],
+      "sources": [
+        "Arcane Workbench inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Waterballoon ×3 + Ice ×2",
+        "Material-associated drops · Ice",
+        "May be installed in wands dropped by certain bosses. Remove it at an Arcane Workbench.",
+        "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
+      ],
+      "station": "Arcane Workbench",
+      "iconIndex": 225
+    },
+    {
+      "id": "lightning_trail",
+      "name": "Lightning Trail",
+      "category": "Spell Modifiers",
+      "categoryId": "modifier",
+      "groupOrder": 2,
+      "rarity": "Fine",
+      "tags": [
+        "Area",
+        "Element",
+        "Control"
+      ],
+      "tagIds": [
+        "area",
+        "element",
+        "control"
+      ],
+      "effect": "Leaves an electric trail that shocks eligible targets without damage on contact and repeatedly while they stay in it.",
+      "detailedEffect": "Leaves an electric trail that shocks eligible targets without damage on contact and repeatedly while they stay in it.",
+      "mana": 12,
+      "delay": 0,
+      "recharge": 0,
+      "modeValues": {
+        "fun": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        },
+        "balanced_loot": {
+          "mana": 12,
+          "delay": 0,
+          "recharge": 0
+        }
+      },
+      "recipes": [
+        {
+          "name": "nw_inscribe_lightning_trail",
+          "station": "nw_workbench",
+          "product": "nw_spellcard",
+          "count": 1,
+          "ingredients": [
+            {
+              "prefab": "nw_blank",
+              "count": 1,
+              "name": "Blank Spell Card",
+              "icon": "assets/materials/nw_blank.webp",
+              "wiki": false,
+              "href": "index.html#blank-cards"
+            },
+            {
+              "prefab": "lightninggoathorn",
+              "count": 1,
+              "name": "Volt Goat Horn",
+              "icon": "assets/materials/lightninggoathorn.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Volt+Goat+Horn&go=Go"
+            },
+            {
+              "prefab": "goldnugget",
+              "count": 2,
+              "name": "Gold Nugget",
+              "icon": "assets/materials/goldnugget.webp",
+              "wiki": true,
+              "href": "https://dontstarve.fandom.com/wiki/Special:Search?search=Gold+Nugget&go=Go"
+            }
+          ],
+          "availableModes": [
+            "fun",
+            "balanced"
+          ]
+        }
+      ],
+      "fields": [
+        [
+          "Mana cost",
+          "12"
+        ],
+        [
+          "Cast modifier",
+          "+0.00 s"
+        ],
+        [
+          "Recharge modifier",
+          "+0.00 s"
+        ],
+        [
+          "Trail lifetime",
+          "2 s"
+        ],
+        [
+          "Shock interval",
+          "1 s"
+        ]
+      ],
+      "sources": [
+        "Arcane Workbench inscription (Fun/Balanced; unavailable in Loot Only) · Blank Spell Card ×1 + Volt Goat Horn ×1 + Gold Nugget ×2",
+        "Material-associated drops · Gold Nugget, Volt Goat Horn. Example creatures: Dragonfly, Volt Goat.",
+        "May be installed in wands dropped by certain bosses. Remove it at an Arcane Workbench.",
+        "Very rare random drop · Eligible creatures with over 200 maximum health can draw uniformly from all cards except Mini Sign when they drop neither a loose card nor a loaded wand. At the default drop-rate multiplier, the chance is 0.01% in Fun/Balanced and 0.05% in Balanced: Loot Only; the card drop-rate multiplier scales this chance."
+      ],
+      "station": "Arcane Workbench",
+      "iconIndex": 226
+    },
+    {
       "id": "mana_reduce",
       "name": "Mana Reduction",
       "category": "Spell Modifiers",

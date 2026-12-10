@@ -249,6 +249,7 @@ function M.blast(owner,x,z,p)
         end
     end
 end
+local Trails=require("nw/elemental_trails")
 function M.chain(owner,first,x,z,p,aim_x,aim_z,prefer_front,fire,onfinish)
     local seen={}
     local source_height=Chain.source_height
@@ -295,6 +296,7 @@ function M.chain(owner,first,x,z,p,aim_x,aim_z,prefer_front,fire,onfinish)
             fog.leave(owner,tx,tz,p)
             fog.trail(fog_path,{owner=owner,p=p},x,z,tx,tz,true)
         end
+        if Trails.enabled(p.flags) then Trails.trail(fog_path,hit,x,z,tx,tz,true) end
         if e then
             local loss=M.electric_attack(owner,e,p,(hop==1 and p.damage or p.jump_damage)*M.wet_mult(e,p.flags),fx,
                 {backfire=rain_backfire,attacker=fx,range=p.radius,source=Vector3(x,0,z)})

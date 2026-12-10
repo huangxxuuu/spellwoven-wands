@@ -9499,15 +9499,165 @@
       "album": "album/dark.png",
       "inventory": "inventory_64/dark.png",
       "ground": "ground/dark.png"
+    },
+    {
+      "id": "fire_trail",
+      "name": "火焰轨迹",
+      "primary_class": "modifier",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/v12_elemental_trails/fire_trail.png",
+      "source_sha256": "be1483338d8d98832f0386f9a495fc38ab9728300f819ece0101ef624dc57864",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          0,
+          0,
+          154,
+          210
+        ],
+        "position": [
+          266,
+          176
+        ],
+        "fitted_size": [
+          493,
+          672
+        ],
+        "uniform_scale": 3.1987765066964284,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          0,
+          0,
+          154,
+          210
+        ],
+        "position": [
+          251,
+          157
+        ],
+        "fitted_size": [
+          522,
+          711
+        ],
+        "uniform_scale": 3.386487165178571,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/fire_trail.png",
+      "inventory": "inventory_64/fire_trail.png",
+      "ground": "ground/fire_trail.png"
+    },
+    {
+      "id": "water_trail",
+      "name": "清水轨迹",
+      "primary_class": "modifier",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/v12_elemental_trails/water_trail.png",
+      "source_sha256": "462cbe548eff407a1f5051ea4773721c14fd6d8aea340e3ab2e296cb9fb51c6c",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          0,
+          0,
+          145,
+          147
+        ],
+        "position": [
+          232,
+          228
+        ],
+        "fitted_size": [
+          561,
+          569
+        ],
+        "uniform_scale": 3.871998565051021,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          0,
+          0,
+          145,
+          147
+        ],
+        "position": [
+          226,
+          222
+        ],
+        "fitted_size": [
+          573,
+          581
+        ],
+        "uniform_scale": 3.9532704878826537,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/water_trail.png",
+      "inventory": "inventory_64/water_trail.png",
+      "ground": "ground/water_trail.png"
+    },
+    {
+      "id": "lightning_trail",
+      "name": "闪电轨迹",
+      "primary_class": "modifier",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/v12_elemental_trails/lightning_trail.png",
+      "source_sha256": "d11d07faa564ba1241aaeabb84106dd70ffd5da840b9d5b2dbf60b3cfffe632d",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          0,
+          0,
+          251,
+          110
+        ],
+        "position": [
+          149,
+          353
+        ],
+        "fitted_size": [
+          727,
+          319
+        ],
+        "uniform_scale": 2.896089470244024,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          0,
+          0,
+          251,
+          110
+        ],
+        "position": [
+          105,
+          334
+        ],
+        "fitted_size": [
+          814,
+          357
+        ],
+        "uniform_scale": 3.2414587742778878,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/lightning_trail.png",
+      "inventory": "inventory_64/lightning_trail.png",
+      "ground": "ground/lightning_trail.png"
     }
   ],
   "counts": {
     "basic": 127,
     "control": 12,
-    "modifier": 51
+    "modifier": 54
   },
   "badges": {
-    "none": 176,
+    "none": 179,
     "hit": 6,
     "timer": 7,
     "break": 1

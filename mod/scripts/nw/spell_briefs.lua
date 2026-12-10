@@ -1,5 +1,8 @@
 local M={}
 local text={
+fire_trail={"弹体沿途留下火迹，接触时造成火伤，持续接触会反复受伤，并点燃可燃目标。","Leaves a fire trail that deals fire damage on contact and repeatedly while targets stay in it. Flammable targets ignite after sustained contact."},
+water_trail={"弹体沿途留下水迹，接触时及持续覆盖期间为可受潮目标和农田补水。农田上同一弹体的重叠水迹只计一份，不同弹体可叠加浇灌。","Leaves a water trail that wets eligible targets and waters farm soil on contact and repeatedly while covered. Overlapping trails from the same projectile water soil once per interval. Watering from different projectiles stacks."},
+lightning_trail={"弹体沿途留下电迹，接触时触发无伤电击，持续接触会反复触发。","Leaves an electric trail that shocks eligible targets without damage on contact and repeatedly while they stay in it."},
 dark={"沿途留下短暂黑雾，使生物恐惧或目盲；暗影生物加速，玩家不受影响。生物（含巨兽）脱离影响后短暂免疫。","Leaves brief fog that frightens or blinds creatures, speeds up shadow creatures, and does not affect players. Creatures, including bosses, gain brief immunity after the effects end."},
 pitch_octave_up={"将同组乐器音升高一个八度；升降先抵消，最终最多升降一个八度。","Raises this group's notes by an octave; shifts cancel before clamping to one octave up or down."},
 pitch_octave_down={"将同组乐器音降低一个八度；升降先抵消，最终最多升降一个八度。","Lowers this group's notes by an octave; shifts cancel before clamping to one octave up or down."},

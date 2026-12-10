@@ -63,6 +63,9 @@ for _,card in ipairs(require("nw/expansion")) do more[card.id]={card.name,card.n
 for _,c in ipairs(require("nw/arsenal").cards) do more[c.id]={c.name,c.name,c.effect} end
 for _,c in ipairs(require("nw/arsenal").extra_notes) do more[c.id]={c.name,c.name,c.effect} end
 for _,c in ipairs(require("nw/pitch_modifiers").cards) do more[c.id]={c.name,c.name,c.effect} end
+for id,name in pairs({fire_trail=T("火焰轨迹"),water_trail=T("清水轨迹"),lightning_trail=T("闪电轨迹")}) do
+    more[id]={name,name,require("nw/spell_briefs").get(id)}
+end
 for id,v in pairs(more) do M.names[id],M.short[id],M.effects[id]=v[1],v[2],v[3] end
 M.names.giant_shot=T("弹体巨化");M.short.giant_shot=T("巨化")
 M.names.shrink_shot=T("弹体缩小");M.short.shrink_shot=T("缩小")

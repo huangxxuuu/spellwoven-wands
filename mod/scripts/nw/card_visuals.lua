@@ -224,5 +224,8 @@ local M={page_size=48,cards={
     ["kantele_b"]={shape="R",primary_class="basic"},
     ["dark"]={shape="H",primary_class="modifier"},
     ["shrink_shot"]={shape="H",primary_class="modifier"},
+    ["fire_trail"]={shape="H",primary_class="modifier"},
+    ["water_trail"]={shape="H",primary_class="modifier"},
+    ["lightning_trail"]={shape="H",primary_class="modifier"},
 }}
 return M
