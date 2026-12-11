@@ -1,12 +1,12 @@
 # 织法之杖 · Spellwoven Wands
 
-**正式版 1.0.17 · 2026-12-10**
+**正式版 1.0.18 · 2026-12-11**
 
-[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.17)
+[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.18)
 
-收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。1.0.17 新增火焰轨迹、清水轨迹和闪电轨迹三张法术卡。[本版说明](docs/releases/1.0.17-public.txt) · [完整发布记录](docs/releases/1.0.17-commit.txt)
+收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。1.0.18 移除旧法杖图标和已停用的素材。[本版说明](docs/releases/1.0.18-public.txt) · [完整发布记录](docs/releases/1.0.18-commit.txt)
 
-Collect randomized wands and arrange spell cards to create your own attacks in Don't Starve Together. Inspired by Noita. Chinese and English are supported. Version 1.0.17 adds three spell cards: Fire Trail, Water Trail, and Lightning Trail.
+Collect randomized wands and arrange spell cards to create your own attacks in Don't Starve Together. Inspired by Noita. Chinese and English are supported. Version 1.0.18 removes the old wand icon and unused assets.
 
 ## 开发入口
 

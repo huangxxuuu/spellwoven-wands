@@ -57,6 +57,8 @@ def retired_assets(target, source):
     names += [f'images/cards/nw_card_album_{i}.{ext}' for i in range(4) for ext in ('xml', 'tex')]
     names += [f'images/inventoryimages/nw_wands{suffix}.{ext}'
               for suffix in ('', *('_'+str(i) for i in range(2, 10))) for ext in ('xml', 'tex')]
+    names += [f'{stem}.{ext}' for stem in ('images/nw_sections', 'images/nw_sections_en',
+              'images/inventoryimages/nw_card', 'images/inventoryimages/nw_wand') for ext in ('xml', 'tex')]
     result = []
     for name in names:
         path = target / name

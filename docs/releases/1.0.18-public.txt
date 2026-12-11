@@ -1,0 +1,7 @@
+织法之杖 1.0.18
+
+移除旧法杖图标和已停用的素材。
+
+Spellwoven Wands 1.0.18
+
+Removed the old wand icon and unused assets.

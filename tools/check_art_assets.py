@@ -51,7 +51,7 @@ for name in ['nw_parts','nw_objects']:
 assert (ROOT/'mod/images/inventoryimages/nw_icons.tex').read_bytes()[:4]==b'KTEX'
 with zipfile.ZipFile(ROOT/'mod/anim/nw_spell_world.zip') as z:
     assert z.testzip() is None
-    for name in (b'shieldofterror_standing',b'lighter_standing',b'dir_31'):
+    for name in (b'shieldofterror_standing',b'lighter_spin',b'dir_31'):
         assert name in z.read('anim.bin'), ('missing compiled weapon clip',name)
 # Check the actual compiled vertices. Frame w/h alone only move the pivot.
 with zipfile.ZipFile(ROOT/'mod/anim/nw_objects.zip') as z:
@@ -76,9 +76,10 @@ names={}
 for _ in range(unpack('I')[0]):
     key,=unpack('I')
     names[string()]=key
-start,count=ranges[names['workbench']]
+start,count=ranges[names['target_dummy']]
 xs,ys=zip(*verts[start:start+count])
-assert (min(xs),max(xs),min(ys),max(ys))==(-128,128,-216,40),'workbench footprint origin'
+# The 80x120 frame sets the top-left; the actual painted mesh is 128x192.
+assert (min(xs),max(xs),min(ys),max(ys))==(-40,88,-120,72),'target dummy compiled bounds'
 for name,w,h in [('blast_extent',256,256),('blast_burst',256,256)]:
     start,count=ranges[names[name]]
     xs,ys=zip(*verts[start:start+count])

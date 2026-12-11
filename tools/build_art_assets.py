@@ -411,10 +411,48 @@ def arsenal_art(arsenal):
         ImageDraw.Draw(im).text((155,156),note.label,font=font,anchor='rs',fill='#fff1b9',stroke_width=5,stroke_fill='#332325')
         im.save(ORIGINALS/f'{id}.png')
 
+def compile_object_effects(vm, build, animations, images, tools):
+    # Only the shared effects still played on the nw_objects bank. The sentry,
+    # staged fields, engraved weapons and most projectiles use their own banks.
+    clips = {'blast', 'heal', 'target_dummy', 'flight_spark', 'chord_note', 'field_boundary'}
+    staged = vm.eval('require("nw/constants/visuals/field_stages").profiles')
+    for card in vm.eval('require("nw/expansion")').values():
+        if card.kind == 'field' and not staged[card.id] and card.id != 'bog_whip':
+            clips.add('field_' + card.id)
+    for clip in list(animations):
+        if clip.get('name') not in clips:
+            animations.remove(clip)
+
+    # Lua also selects symbols directly, without playing a clip of that name.
+    symbols = {'nw_spell_spark', 'garden_thorn'}
+    drawn = vm.eval('require("nw/constants/visuals/flight_visual").drawn')
+    animated = vm.eval('require("nw/constants/native").elemental.profiles')
+    notes = vm.eval('require("nw/arsenal").notes')
+    for ident, card in vm.eval('require("nw/definitions").spells').items():
+        if card.kind == 'projectile' and not (card.base or card.engraving or notes[ident]
+                                               or animated[ident] or drawn[ident]):
+            symbols.add('nw_spell_' + ident)
+    symbols.update(el.get('name') for el in animations.iter('element'))
+    for symbol in list(build):
+        if symbol.get('name') not in symbols:
+            build.remove(symbol)
+    image_names = {frame.get('image') for frame in build.iter('Frame')}
+    if images is None:
+        images = {name: Image.open(RUNTIME/'nw_objects'/f'{name}.png').convert('RGBA')
+                  for name in image_names}
+    compile_bank('nw_objects', build, animations, {k: images[k] for k in sorted(image_names)}, tools)
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--tools',type=Path,default=Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools"));args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--tools',type=Path,default=Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools"))
+    parser.add_argument('--objects-only',action='store_true',help='Repack the shared effects bank from its existing art and animation sources.')
+    args=parser.parse_args()
     RUNTIME.mkdir(parents=True,exist_ok=True)
     vm=LuaRuntime(unpack_returned_tuples=True);vm.globals().package.path=str(ROOT/'mod/scripts/?.lua').replace('\\','/')+';'+vm.globals().package.path
+    if args.objects_only:
+        folder=RUNTIME/'nw_objects'
+        compile_object_effects(vm, ET.parse(folder/'build.xml').getroot(),
+                               ET.parse(folder/'animation.xml').getroot(), None, args.tools)
+        return
     ids=list(vm.eval('require("nw/cards").order').values())
     CARD_KINDS.update({id:c.kind for id,c in vm.eval('require("nw/definitions").spells').items()})
     manifest={'version':1,'purpose':'generated hand-inked art, compiled at game sizes','inventory_pixels':[64,64],'parts':{},'layouts':{}}
@@ -439,7 +477,7 @@ def main():
     reticle.save(ORIGINALS/'target_friendly.png')
     glyphs={id:icon(id) for id in ids}
     iconimages={id:card_face(glyphs[id],id=id) for id in ids}
-    iconimages['wand_icon']=resize('wand_icon',(64,64))
+    iconimages['wand_icon']=Image.open(RUNTIME/'icon_wand_icon.png').convert('RGBA')
     atlas=Image.new('RGBA',(1024,1024));xml=ET.Element('Atlas');ET.SubElement(xml,'Texture',filename='nw_icons.tex');elements=ET.SubElement(xml,'Elements')
     for i,(id,im) in enumerate(iconimages.items()):
         x,y=(i%16)*64,(i//16)*64;atlas.alpha_composite(im,(x,y));im.save(RUNTIME/f'icon_{id}.png')
@@ -525,7 +563,9 @@ def main():
             motion(anims,'field_'+card.id,'nw_spell_'+card.id,poses)
     motion(anims,'field_boundary','blast_extent',[(0,0,0,1,1)])
     garden_animations(build,anims,images,tiles)
-    compile_bank('nw_objects',build,anims,images,args.tools)
+    # The staged field builder derives its new animation from this source painting.
+    images['garden_ring'].save(RUNTIME/'nw_objects/garden_ring.png')
+    compile_object_effects(vm,build,anims,images,args.tools)
     (SOURCE/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     sheet=Image.new('RGB',(8*128,math.ceil(len(iconimages)/8)*120),(55,49,43));draw=ImageDraw.Draw(sheet)
     for i,(id,im) in enumerate(iconimages.items()):

@@ -57,7 +57,12 @@ def build(tools=DEFAULT_TOOLS, images=None, specs=None, layouts=None):
         ET.SubElement(elements,'Element',name=name+'.tex',u1=str(x/1024),u2=str((x+64)/1024),v1=str(1-(y+64)/1024),v2=str(1-y/1024))
     # A shared fallback serves third-party UIs that only read a flat image.
     # Native ItemTile and RecipeTile draw the three actual parts instead.
-    atlas.alpha_composite(Image.open(RUNTIME/'icon_wand_icon.png').convert('RGBA'),(0,0))
+    fallback=Image.new('RGBA',(64,64))
+    starter_layers=visual.icon_parts(visual.recipe_code(0),False)
+    for i in range(1,len(starter_layers)+1):
+        fallback.alpha_composite(tiles[Path(starter_layers[i]).stem])
+    fallback.save(RUNTIME/'icon_wand_icon.png')
+    atlas.alpha_composite(fallback,(0,0))
     for i,(key,tile) in enumerate(sorted(tiles.items()),1):
         x,y=i%16*64,i//16*64;atlas.alpha_composite(tile,(x,y));entry(key,x,y)
     for code in range(visual.count):

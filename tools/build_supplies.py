@@ -1,13 +1,17 @@
-"""Build material sprites and inventory icons for supplies, coffer and workbench."""
+"""Build the four crafting material sprites and their inventory atlas."""
+import argparse
 from io import BytesIO
 from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageOps
+from PIL import Image
 import resvg_py
-from build_art_assets import ROOT, anim, compile_bank, frame, resize
+from build_art_assets import ROOT, anim, compile_bank, frame
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--inventory-only", action="store_true")
+args = parser.parse_args()
 tools = Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools")
 build = ET.Element("Build", name="nw_supplies")
 animations = ET.Element("Anims")
@@ -32,27 +36,16 @@ for path in sorted((ROOT / "assets_src/supplies").glob("*.svg")):
     source.attrib.update(viewBox="0 0 64 64", width="128", height="128")
     encoded = resvg_py.svg_to_bytes(svg_string=ET.tostring(source, encoding="unicode"))
     inventory_images[path.stem] = Image.open(BytesIO(encoded)).convert("RGBA")
-compile_bank("nw_supplies",build,animations,images,tools)
-images = inventory_images
-images["nw_workbench"] = resize("workbench",(64,64))
-for name in ("nw_dustbox", "nw_dustbox_open"):
-    images[name] = Image.open(ROOT / "assets_src/dustbox" / (name+".png")).convert("RGBA")
-sheet = Image.new("RGBA",(1024,256))
+if not args.inventory_only:
+    compile_bank("nw_supplies",build,animations,images,tools)
+sheet = Image.new("RGBA",(len(inventory_images)*64,64))
 atlas = ET.Element("Atlas")
 ET.SubElement(atlas,"Texture",filename="nw_supplies.tex")
 entries = ET.SubElement(atlas,"Elements")
-for index, (name,sprite) in enumerate(images.items()):
+for index, (name,sprite) in enumerate(inventory_images.items()):
     sheet.alpha_composite(sprite.resize((64,64),Image.Resampling.LANCZOS),(index*64,0))
     ET.SubElement(entries,"Element",name=name+".tex",u1=str(index*64/sheet.width),
-                  u2=str((index+1)*64/sheet.width),v1="0.75",v2="1")
-# The native pinbar uses the atlas element's pixel size; the station filter
-# scales the same element to its button. Keep a tight inset for both.
-station=resize("workbench",(256,256))
-station=ImageOps.contain(station.crop(station.getchannel("A").getbbox()),(210,210),Image.Resampling.LANCZOS)
-x=len(images)*64
-sheet.alpha_composite(station,(x+(256-station.width)//2,(256-station.height)//2))
-ET.SubElement(entries,"Element",name="nw_workbench_station.tex",u1=str(x/sheet.width),
-              u2=str((x+256)/sheet.width),v1="0",v2="1")
+                  u2=str((index+1)*64/sheet.width),v1="0",v2="1")
 png = ROOT / "dist/intermediate/nw_supplies.png"
 sheet.save(png)
 dest = ROOT / "mod/images/inventoryimages"
