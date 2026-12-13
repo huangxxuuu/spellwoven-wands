@@ -770,5 +770,33 @@
   "lightning_trail": {
     "primary_class": "modifier",
     "mechanism_badge": null
+  },
+  "cursed_orb": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "swapper": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "freeze_field": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "death_cross": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "flashback": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "torch": {
+    "primary_class": "basic",
+    "mechanism_badge": null
+  },
+  "tiny_ghost": {
+    "primary_class": "basic",
+    "mechanism_badge": null
   }
 }

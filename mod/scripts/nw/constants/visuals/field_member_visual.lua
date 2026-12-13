@@ -26,13 +26,8 @@ return {
     pulse_alpha=.25,
     mote_alpha=.55,
     alpha_bob=.25,
-    guard_orbit_speed=2.2,
-    guard_height=.95,
-    guard_bob=.10,
-    guard_bob_rate=2.8,
     drift_depth=.75,
     drift_frequency=1.13,
     drift_phase=.37,
     pulse_height=.24,
-    guard_scale=2,
 }

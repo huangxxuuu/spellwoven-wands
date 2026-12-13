@@ -21,8 +21,8 @@ for _, r in ipairs(rules.recipes) do
         assert(#r.ingredients==2 and r.ingredients[2][1]=="goldnugget" and r.count==4)
     end
 end
-local unique=0;for _ in pairs(writable) do unique=unique+1 end;assert(unique==154)
-assert(counts.nw_wand==4 and counts.nw_dust==3 and counts.nw_spellcard==157 and counts.nw_overlord_core==3)
+local unique=0;for _ in pairs(writable) do unique=unique+1 end;assert(unique==161)
+assert(counts.nw_wand==4 and counts.nw_dust==3 and counts.nw_spellcard==164 and counts.nw_overlord_core==3)
 for _, id in ipairs({"fire_trail", "water_trail", "lightning_trail"}) do
     assert(writable[id], "missing trail card recipe: "..id)
 end

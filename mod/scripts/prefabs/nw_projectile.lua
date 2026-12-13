@@ -1,11 +1,13 @@
 local C=require("nw/constants/prefabs").projectile
 local Elemental=require("nw/constants/native").elemental
-local Halo=require("nw/constants/modifiers").effects.halo
-local Effects=require("nw/spell_effects")
 local Projectiles=require("nw/projectiles")
 local assets = { Asset("ANIM","anim/nw_spell_world.zip"), Asset("ANIM", "anim/nw_objects.zip"), Asset("ANIM", "anim/nw_spark_flight.zip"), Asset("ANIM", "anim/nw_elemental_flight.zip"), Asset("ANIM", "anim/nw_end_beam.zip") }
 assets[#assets+1]=Asset("ANIM","anim/nw_tool_flight.zip")
 assets[#assets+1]=Asset("ANIM","anim/nw_end_beam_head.zip")
+local SparkVFX=require("nw/constants/visuals/spark_vfx_trail")
+local spark_vfx_assets={Asset("IMAGE",SparkVFX.texture),Asset("SHADER",SparkVFX.shader)}
+local ArrowVFX=require("nw/constants/visuals/arrow_vfx")
+local arrow_assets={Asset("IMAGE",ArrowVFX.texture),Asset("SHADER",ArrowVFX.shader)}
 for _,bank in ipairs({"chum_pouch","oceanfishing_hook","fan_wheel","dumbbell","dumbbell_golden",
     "dumbbell_marble","dumbbell_gem","dumbbell_heat","dumbbell_redgem","dumbbell_bluegem"}) do
     assets[#assets+1]=Asset("ANIM","anim/"..bank..".zip")
@@ -13,6 +15,11 @@ end
 local Cards=require("nw/cards")
 local Size=require("nw/projectile_size")
 local AnimatedFlight=require("nw/elemental_flight")
+local VFX=require("nw/flight_vfx")
+local Stage=require("nw/flight_stage")
+assets[#assets+1]=Asset("ANIM","anim/nw_heavy_orb.zip")
+local heavy_assets={Asset("IMAGE","fx/smoke.tex"),Asset("IMAGE","fx/pixel.tex"),
+    Asset("SHADER","shaders/vfx_particle.ksh"),Asset("SHADER","shaders/vfx_particle_add.ksh")}
 local Muzzle=require("nw/muzzle")
 local function refresh(inst)
     if inst._beam_path then
@@ -22,7 +29,8 @@ local function refresh(inst)
     if not inst._visual then return end
     local id=Cards.bycode[inst._spell:value()]
     if not id then return end
-    if id=="land_hook" and inst._launch_heading:value()==0 then return end
+    -- The spell can arrive before the encoded heading on a remote client.
+    if (id=="land_hook" or id=="arrow" or VFX.by_id[id]) and inst._launch_heading:value()==0 then return end
     inst._visual.Transform:SetPosition(0,inst._height:value(),0)
     local function size() Size.visual(inst._visual,math.max(1,inst._size:value())) end
     if inst._visual_id==id then size();return end
@@ -31,6 +39,11 @@ local function refresh(inst)
     if descriptor and descriptor.engraving then
         require("nw/engraved_flight").visual(inst,descriptor.engraving);size();return
     end
+    if VFX.by_id[id] then
+        VFX.attach(inst,id)
+        size()
+        return
+    end
     require("nw/projectile_glow").attach(inst._visual)
     if id=="spark" then
         local anim=inst._visual.AnimState
@@ -38,7 +51,17 @@ local function refresh(inst)
         anim:SetBank("nw_spark_flight")
         anim:SetBuild("nw_spark_flight")
         anim:PlayAnimation("head",true)
-        require("nw/spark_trail").attach(inst)
+        require("nw/spark_vfx_trail").attach(inst)
+        size()
+        return
+    end
+    if id=="arrow" then
+        require("nw/arrow_vfx").attach(inst)
+        size()
+        return
+    end
+    if id=="heavy" then
+        require("nw/heavy_vfx").attach(inst)
         size()
         return
     end
@@ -52,7 +75,7 @@ local function refresh(inst)
     inst._visual.Transform:SetScale(scale,scale,scale)
     size()
 end
-local function fn(breakable,beam)
+local function fn(beam)
     local inst=CreateEntity()
     inst.entity:AddTransform()
     inst.entity:AddNetwork()
@@ -62,12 +85,14 @@ local function fn(breakable,beam)
     inst.Physics:SetRestitution(C.restitution)
     inst._nw_ground_mask=true
     inst.entity:SetCanSleep(false)
-    if breakable then inst:AddTag("nw_breakable") else inst:AddTag("FX");inst:AddTag("NOCLICK") end
+    inst:AddTag("FX")
+    inst:AddTag("NOCLICK")
     inst._spell=net_byte(inst.GUID,"nw_projectile.spell","nw_projectiledirty")
     inst._height=net_float(inst.GUID,"nw_projectile.height","nw_projectiledirty")
     inst._size=net_float(inst.GUID,"nw_projectile.size","nw_projectiledirty")
     inst._nw_trail_userid=net_string(inst.GUID,"nw_projectile.trail_userid","nw_trailownerdirty")
     inst._launch_heading=net_float(inst.GUID,"nw_projectile.launch_heading","nw_projectiledirty")
+    if not beam then inst._nw_fx_stage=net_byte(inst.GUID,"nw_projectile.fx_stage") end
     if beam then
         inst._beam_path=net_string(inst.GUID,"nw_beam.path","nw_beamdirty")
         inst._beam_ended=net_bool(inst.GUID,"nw_beam.ended","nw_beamdirty")
@@ -88,7 +113,6 @@ local function fn(breakable,beam)
         inst:ListenForEvent("nw_projectiledirty",refresh);inst:DoTaskInTime(0,refresh)
         return inst
     end
-    if breakable then require("nw/expanded_fields").attackable(inst) end
     if beam then
         inst._beam_head_fx={}
         function inst:StopBeamHead()
@@ -110,38 +134,26 @@ local function fn(breakable,beam)
         if require("nw/arsenal").notes[descriptor.id] then
             require("nw/expanded_fields").sound(owner,x,z,descriptor.id,descriptor.pitch,descriptor.beats)
         end
-        if breakable then
-            self._nw_owner=owner
-            self._nw_break=function()
-                if not self._shot then return end
-                self._nw_break=nil
-                local bx,_,bz=self.Transform:GetWorldPosition()
-                Projectiles.contact_fx(self._shot,bx,bz)
-                Effects.blast(owner,bx,bz,{damage=self._shot.damage,radius=Size.factor(self._shot.p),flags=self._shot.p.flags,quiet_burst=true,journal_id=self._shot.p.journal_id or self._shot.p.id,_nw_root=self._shot.p._nw_root})
-                require("nw/projectile_triggers").finish(self._shot,bx,bz)
-                self:Remove()
-            end
-        end
         self._launch_heading:set(math.atan2(dz,dx)+Elemental.launch_heading_offset)
-        self._spell:set(Cards.codes[descriptor.base or descriptor.id] or 1)
+        local visual_id=descriptor.base or descriptor.id
+        self._spell:set(Cards.codes[visual_id] or 1)
         height=height or Muzzle.default_height
         self._height:set(height)
         self._size:set(Size.factor(descriptor))
-        self._shot={owner=owner,damage=descriptor.damage,speed=descriptor.speed,
+        self._shot={inst=self,owner=owner,damage=descriptor.damage,speed=descriptor.speed,
             remaining=descriptor.lifetime,travelled=0,dx=dx,dz=dz,height=height,
             ignore_self=descriptor.flags.targets and descriptor.flags.targets.self,
             x=x,z=z,time=GetTime(),age=0,p=descriptor,hit={},
             bounces=descriptor.flags.bounce and descriptor.flags.bounce.bounces,
             hits_left=descriptor.flags.pierce_all and math.huge or descriptor.flags.pierce and descriptor.flags.pierce.hits}
+        if not beam and Stage.thresholds[visual_id] then
+            self._shot.fx_stages=visual_id
+            Stage.update(self,self._shot)
+        end
         require("nw/flight").reset(self._shot,dx,dz)
         if descriptor.flags.halo then
-            local ring=SpawnPrefab("nw_field_boundary")
-            ring.entity:SetParent(self.entity)
-            local scale=require("nw/fx_layout").blast_scale(Halo.radius*Size.factor(descriptor))
-            ring.AnimState:SetScale(scale,scale)
-            ring.AnimState:SetMultColour(unpack(C.halo_colour))
+            local ring=require("nw/searing_halo").attach(self,descriptor)
             if beam then self._beam_head_fx[#self._beam_head_fx+1]=ring end
-            self:ListenForEvent("onremove",function() if ring:IsValid() then ring:Remove() end end)
         end
         if descriptor.flags.light then
             local glow=SpawnPrefab("nw_flyinglight")
@@ -161,6 +173,18 @@ local function fn(breakable,beam)
     end
     return inst
 end
-return Prefab("nw_projectile",function() return fn(false) end,assets,{"lighterfire"}),
-    Prefab("nw_spore_ball_flight",function() return fn(true) end,assets),
-    Prefab("nw_end_beam",function() return fn(false,true) end,assets)
+local function spark_vfx_emitter_fn()
+    return require("nw/spark_vfx_trail").create_emitter()
+end
+local function arrow_emitter_fn()
+    return require("nw/arrow_vfx").create_emitter()
+end
+local dependencies={"nw_swap_ripple","nw_curse_mark","nw_return_anchor","lighterfire","nw_spark_vfx_emitter",ArrowVFX.prefab,"nw_heavy_emitter"}
+local flight_emitters=VFX.prefabs(assets,dependencies)
+return Prefab("nw_projectile",function() return fn(false) end,assets,dependencies),
+    Prefab("nw_spore_ball_flight",function() return fn(false) end,assets,{"nw_spore_ball_vfx_emitter"}),
+    Prefab("nw_end_beam",function() return fn(true) end,assets),
+    Prefab("nw_spark_vfx_emitter",spark_vfx_emitter_fn,spark_vfx_assets),
+    Prefab(ArrowVFX.prefab,arrow_emitter_fn,arrow_assets),
+    Prefab("nw_heavy_emitter",function() return require("nw/heavy_vfx").create_emitter() end,heavy_assets),
+    unpack(flight_emitters)

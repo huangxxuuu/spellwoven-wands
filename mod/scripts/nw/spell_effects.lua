@@ -30,17 +30,21 @@ function M.scan(x,z,r,flags,force_objects)
     end
     return cache[key]
 end
+local first_cos=math.cos(math.rad(Chain.first_spread_degrees))
+local function in_first_cone(dx,dz,ax,az)
+    local length=math.sqrt((dx*dx+dz*dz)*(ax*ax+az*az))
+    return dx*ax+dz*az+C.direction_epsilon>=length*first_cos
+end
 local function arc_target(owner,x,z,r,seen,aim_x,aim_z,flags)
-    local best,best_side,best_dist=nil,2,math.huge
+    local best,best_dist=nil,math.huge
     for _,e in ipairs(M.scan(x,z,r,flags)) do
         if not seen[e] and Target.accepts(owner,e,flags,{breakables=true}) then
             local ex,_,ez=e.Transform:GetWorldPosition()
             local dx,dz=ex-x,ez-z
             local distance=dx*dx+dz*dz
-            local side=aim_x and dx*aim_x+dz*aim_z<0 and 1 or 0
-            if distance<=r*r and (side<best_side or side==best_side and
-                (distance<best_dist or distance==best_dist and e.GUID<best.GUID)) then
-                best,best_side,best_dist=e,side,distance
+            if distance<=r*r and (not aim_x or in_first_cone(dx,dz,aim_x,aim_z)) and
+                (distance<best_dist or distance==best_dist and e.GUID<best.GUID) then
+                best,best_dist=e,distance
             end
         end
     end
@@ -73,18 +77,19 @@ end
 local function valid_hit(owner,e,flags)
     return Target.selected(owner,e,flags)
 end
+function M.fire_damage(e,n)
+    if e:HasTag("fireimmune") then return 0 end
+    return n*e.components.health:GetFireDamageScale()
+end
 local function deal(owner,e,n,flags,element,p)
     if not valid_hit(owner,e,flags) then return 0 end
     local h=e.components.health
     if not h then return 0 end
     n=n*M.wet_mult(e,flags)
-    if element=="fire" then
-        if e:HasTag("fireimmune") then return 0 end
-        n=n*h:GetFireDamageScale()
-    end
+    if element=="fire" then n=M.fire_damage(e,n) end
     if n<=0 then return 0 end
     local before=h.currenthealth
-    if e.components.combat then Damage.attack(p,owner,e,n,nil,element)
+    if e.components.combat then Damage.attack(p,p and p.combat_attacker or owner,e,n,nil,element)
     else Damage.delta(p,e,-n,nil,element or "nw_spell",nil,owner) end
     local loss=math.max(0,before-math.max(0,h.currenthealth))
     require("nw/journal_damage").record(owner,p,loss)
@@ -219,23 +224,31 @@ end
 local blast_targets={default_predicate=function(owner,e,flags)
     return e:HasTag("player") or Target.selected(owner,e,flags)
 end}
-function M.blast(owner,x,z,p)
+function M.blast(owner,x,z,p,spore_target)
     local crystal=p.id=="sleep_crystal" or p.id=="crystal_mine"
     if crystal then
         p=require("nw/util").copy(p)
         p.flags=Target.flags(p,"aftermath")
     end
-    local quiet=p.quiet_burst or p.id=="spore_ball" or p.id=="end_beam"
+    local quiet=p.quiet_burst or p.id=="end_beam"
     local fx=M.fx(crystal and "nw_crystal_burst_fx" or p.id=="moon_fall" and "nw_moon_impact_fx"
+        or (p.spore_burst or p.id=="spore_ball") and "nw_spore_burst_sound"
+        or p.beam_burst and "nw_end_beam_burst_fx"
         or quiet and "nw_soft_blast_fx" or "nw_blast_fx",x,z)
-    if fx then fx:SetRadius(p.radius) end
+    if fx then
+        if p.beam_burst then fx:SetRadius(p.radius,owner,p.beam_height) else fx:SetRadius(p.radius) end
+    end
     local nearby=crystal and TheSim:FindEntities(x,0,z,p.radius,nil,Target.scan_exclude)
         or M.scan(x,z,p.radius,p.flags)
-    for _,e in ipairs(nearby) do
+    -- Swept contact touches the target's hull, even if its centre falls
+    -- outside the blast query. Include that target once without changing
+    -- the shared scan cache or the splash radius.
+    local direct=p.spore_burst and spore_target or nil
+    local function apply_blast(e)
         local egg=Target.selectable_prop(owner,e,p.flags)
-        if egg and e:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius then
+        if egg then
             e._nw_break(owner)
-        elseif Target.accepts(owner,e,p.flags,blast_targets) and not (p.no_structures and Target.object(e)=="building") and e:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius then
+        elseif Target.accepts(owner,e,p.flags,blast_targets) and not (p.no_structures and Target.object(e)=="building") then
             local ex,_,ez=e.Transform:GetWorldPosition()
             local dx,dz=ex-x,ez-z
             local distance=math.max(C.direction_epsilon,math.sqrt(dx*dx+dz*dz))
@@ -248,9 +261,15 @@ function M.blast(owner,x,z,p)
             require("nw/explosions").hit(owner,p,ex,ez)
         end
     end
+    if direct and direct:IsValid() then apply_blast(direct) end
+    for _,e in ipairs(nearby) do
+        if e~=direct and e:IsValid() and e:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius then
+            apply_blast(e)
+        end
+    end
 end
 local Trails=require("nw/elemental_trails")
-function M.chain(owner,first,x,z,p,aim_x,aim_z,prefer_front,fire,onfinish)
+function M.chain(owner,first,x,z,p,aim_x,aim_z,_prefer_front,fire,onfinish)
     local seen={}
     local source_height=Chain.source_height
     p=require("nw/util").copy(p)
@@ -266,9 +285,11 @@ function M.chain(owner,first,x,z,p,aim_x,aim_z,prefer_front,fire,onfinish)
         local e
         if hop==1 and first and Target.accepts(owner,first,p.flags,{breakables=true}) and
             first:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius then
-            e=first
-        else
-            e=arc_target(owner,x,z,p.radius,seen,hop==1 and prefer_front and aim_x or nil,aim_z,p.flags)
+            local ex,_,ez=first.Transform:GetWorldPosition()
+            if in_first_cone(ex-x,ez-z,aim_x,aim_z) then e=first end
+        end
+        if not e then
+            e=arc_target(owner,x,z,p.radius,seen,hop==1 and aim_x or nil,aim_z,p.flags)
         end
         local rain_backfire=hop>1 and not seen[owner] and TheWorld.state and TheWorld.state.israining
             and owner.GetIsWet and owner:GetIsWet() and owner:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius
@@ -281,15 +302,15 @@ function M.chain(owner,first,x,z,p,aim_x,aim_z,prefer_front,fire,onfinish)
             tx,_,tz=e.Transform:GetWorldPosition()
             target_height=require("nw/electric_visual").target_height(e)
         else
-            local angle=math.atan2(aim_z,aim_x)+(math.random()*2-1)*Chain.empty_spread_degrees*DEGREES
+            local spread=hop==1 and Chain.first_spread_degrees or Chain.empty_spread_degrees
+            local angle=math.atan2(aim_z,aim_x)+(math.random()*2-1)*spread*DEGREES
             tx,tz=x+p.radius*math.cos(angle),z+p.radius*math.sin(angle)
-            M.fx("nw_ground_shock_fx",tx,tz)
         end
         local dx,dz=tx-x,tz-z
         local fx=M.fx("nw_arc_fx",x,z,source_height)
         if not fx then finish();return end
         Damage.tag(fx,p)
-        fx:SetSpan(dx,dz,e,target_height-source_height)
+        fx:SetSpan(dx,dz,e,target_height-source_height,nil,hop,p.size_mult,owner.userid,rain_backfire)
         if p.flags.dark then
             local fog=require("nw/dark_fog")
             fog.leave(owner,x,z,p)

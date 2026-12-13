@@ -1,7 +1,7 @@
 local D=require("nw/definitions")
 local I=require("nw/spell_info")
 local Cards=require("nw/cards")
-assert(#Cards.order==227 and Cards.codes.spark==1 and Cards.codes.precision==10)
+assert(#Cards.order==231 and Cards.codes.spark==1 and Cards.codes.precision==10)
 local seen={}
 for _,id in ipairs(Cards.order) do
     local d=D.spells[id];assert(d and I.names[id] and I.short[id] and I.effects[id])
@@ -11,4 +11,4 @@ for _,id in ipairs(Cards.order) do
     local icon=I.icon(id);assert(not seen[icon]);seen[icon]=true
 end
 assert(I.tooltip(nil)=="空法术槽")
-print("spell info: all 103 entries, distinct icons, live config values, explicit unsupported labels")
+print("spell info: all "..#Cards.order.." entries, distinct icons, live config values, explicit unsupported labels")

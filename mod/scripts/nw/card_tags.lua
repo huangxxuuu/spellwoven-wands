@@ -23,7 +23,13 @@ group("area",[[searing_halo twin_arc explosion end_beam spore_ball vital_ring cr
     moon_fall bog_whip detonate rain_cloud deer_decoy shock_ring vortex gunpowder giant_shot shrink_shot
     edge_lighter edge_trident edge_voidcloth_scythe edge_staff_tornado edge_chum]])
 group("area","dark fire_trail water_trail lightning_trail")
-group("element","fire_trail water_trail lightning_trail")
+group("area","freeze_field death_cross")
+group("movement","flashback swapper")
+group("control","swapper")
+group("light","torch")
+group("defense","tiny_ghost")
+group("element","cursed_orb")
+group("element","fire_trail water_trail lightning_trail searing_halo")
 group("control","lightning_trail")
 group("control","dark")
 group("melee","bog_whip melee_mark")
@@ -37,9 +43,9 @@ group("explosive","explosion crystal_mine sleep_crystal detonate gunpowder end_b
 group("control","slime knockback gust vortex deer_decoy chill_touch edge_icestaff edge_dumbbell_bluegem edge_whip")
 group("movement","land_hook edge_orangestaff")
 group("tool","edge_fishingrod edge_oceanfishingrod edge_trident edge_voidcloth_scythe edge_farm_hoe edge_staff_tornado explosion gunpowder")
-group("trajectory",[[reverse_path return_path phase_wall homing_rotate weak_homing near_homing side_embers
+group("trajectory",[[reverse_path return_path phase_wall homing_rotate near_homing side_embers
     edge_voidcloth_boomerang edge_shieldofterror edge_staff_lunarplant edge_staff_tornado]])
-group("homing","homing near_homing homing_rotate weak_homing")
+group("homing","homing near_homing homing_rotate")
 group("speed","accelerate")
 group("damage","wet_weak melee_mark harmless crit_rune")
 group("lifetime","orbit")

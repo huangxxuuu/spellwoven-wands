@@ -36,9 +36,12 @@ SpawnPrefab=function(name)
     fx.Transform={SetPosition=function(_,x,y,z) fx.x=x;fx.y=y;fx.z=z end}
     if name=="nw_arc_fx" then
         fx.components={weapon={SetDamage=function(_,d) fx.damage=d end}}
-        function fx:SetSpan(dx,dz,e,dy,lift) spans[#spans+1]={dx,dz,e,dy,lift,self.y} end
+        function fx:SetSpan(dx,dz,e,dy,lift,hop)
+            spans[#spans+1]={dx,dz,e,dy,lift,self.y}
+            if hop and not e then landings[#landings+1]={x=self.x+dx,z=self.z+dz} end
+        end
     elseif name=="nw_ground_shock_fx" then
-        landings[#landings+1]=fx
+        error("an empty hop must not play a native electrocution")
     elseif name=="nw_blast_fx" then
         function fx:SetRadius(r) assert(r==3);blasts[#blasts+1]={self.x,self.z} end
     else
@@ -63,28 +66,28 @@ end
 target(-1,0)
 for x=6,30,6 do target(x,0) end
 local plan=cast({"chain","arrow"},0,0)
-assert(plan.mana_spent==14 and plan.projectile_count==1 and #carriers==0 and #arcs==4)
+assert(plan.mana_spent==24 and plan.projectile_count==1 and #carriers==0 and #arcs==4)
 for i,arc in ipairs(arcs) do
-    assert(arc[1]==i+1 and arc[2]==(i==1 and 15 or 10) and arc[3]==6*(i-1))
+    assert(arc[1]==i+1 and arc[2]==(i==1 and 19 or 12) and arc[3]==6*(i-1))
 end
 targets={};arcs={}
 local random=math.random
 math.random=function() return .5 end
 landings={}
 local distant=target(6.01,0);cast({"chain"},0,0)
-assert(#arcs==1 and arcs[1][2]==10 and distant.components.health.currenthealth==190)
+assert(#arcs==1 and arcs[1][2]==12 and distant.components.health.currenthealth==188)
 assert(#landings==3 and landings[1].x==6 and Executor.stats()==0)
 targets={};arcs={};landings={};spans={}
 math.random=function() return 1 end
 cast({"chain"},0,0)
 assert(#landings==4 and #spans==4)
-for _,span in ipairs(spans) do
-    assert(math.abs(math.atan2(span[2],span[1])/DEGREES-85)<.001)
+for hop,span in ipairs(spans) do
+    assert(math.abs(math.atan2(span[2],span[1])/DEGREES-(hop==1 and 45 or 85))<.001)
     assert(math.abs(span[1]^2+span[2]^2-36)<.001 and span[3]==nil)
 end
 math.random=random
 targets={};local single=target(1,0);cast({"chain"},0,0)
-assert(#arcs==1 and single.components.health.currenthealth==185)
+assert(#arcs==1 and single.components.health.currenthealth==181)
 targets={};arcs={};local closest=target(11,0);local hit=target(12,0)
 cast({"pierce","arrow_hit","chain"},0,0)
 local carrier=carriers[1]

@@ -48,8 +48,12 @@ function M.card_details(id,brief)
     local names={}
     for _,tag in ipairs(tags.options(tags.for_card(id))) do names[#names+1]=tag.text end
     local subtitle=table.concat(names," · ")
-    if d.jump_damage then add(T("首击 / 后续"),d.damage.." / "..d.jump_damage)
-    elseif d.kind=="instant" or d.kind=="melee" then add(T("范围伤害"),d.damage..T(" / 目标"))
+    if d.kind=="passive" then
+        add(T("被动条件"),id=="torch" and T("完好杖手持、落地或漂浮") or T("手持完好法杖"))
+        if d.damage then add(T("每次反击"),d.damage) end
+    elseif id=="freeze_field" then add(T("每次寒冷值"),d.freeze)
+    elseif d.jump_damage then add(T("首击 / 后续"),d.damage.." / "..d.jump_damage)
+    elseif d.kind=="melee" or id=="death_cross" then add(T("范围伤害"),d.damage..T(" / 目标"))
     elseif d.kind=="projectile" and d.heal then add(T("命中治疗"),d.heal)
     elseif d.damage then add(T("单弹伤害"),d.count and d.count>1 and d.damage.." × "..d.count or d.damage)
     elseif d.explosion_damage then add(T("范围伤害"),d.explosion_damage..T(" / 目标"))
@@ -96,7 +100,7 @@ function M.card_details(id,brief)
     if d.reach then add(d.width and T("攻击距离") or T("范围半径"),d.reach) end
     if d.radius then
         local label=d.jump_damage and T("跳跃距离") or d.flag=="orbit" and T("轨道半径")
-            or d.flag=="homing" and T("搜索半径") or d.flag=="light" and T("照明半径") or T("作用半径")
+            or d.flag=="homing" and T("搜索半径") or (d.flag=="light" or id=="torch") and T("照明半径") or T("作用半径")
         add(label,d.radius)
     end
     if d.work and #d.work>0 then add(T("工作半径"),d.work_radius);add(T("工作效率"),T("原工具 ×0.75")) end

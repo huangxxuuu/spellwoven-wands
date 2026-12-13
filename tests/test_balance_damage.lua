@@ -121,9 +121,9 @@ local plan=assert(C.compile(wand))
 local carrier=plan.blocks[1].projectiles[1]
 local payload=plan.blocks[carrier.payload]
 local child=payload.projectiles[1]
-assert(carrier.count==3 and carrier.damage==9 and child.damage==29)
+assert(carrier.count==3 and carrier.damage==12 and child.damage==32)
 assert(carrier.count*payload.copies*child.count==18 and plan.projectile_count==21)
-local expected={399.0298168417636,421.28905841416093,441.412985437495}
+local expected={446.0356599633253,468.29490153572266,488.4188285590568}
 for order=1,3 do
     local t,_,h=target()
     local cast={_nw_root=D.root()}
@@ -134,7 +134,7 @@ for order=1,3 do
     if order==1 then hit(carrier.damage,3);hit(child.damage,36)
     elseif order==2 then for _=1,3 do hit(carrier.damage,1);hit(child.damage,12) end
     else hit(child.damage,36);hit(carrier.damage,3) end
-    assert(original==1071 and t._nw_balance_hits[cast._nw_root].count==39)
+    assert(original==1188 and t._nw_balance_hits[cast._nw_root].count==39)
     close(100000-h.currenthealth,expected[order])
 end
 print("balance damage: gentle early falloff, ~40% over 39 equal hits, 20% floor, per-root/target timeout, native+planar, nesting, fun parity")

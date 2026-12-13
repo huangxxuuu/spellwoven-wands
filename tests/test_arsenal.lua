@@ -17,6 +17,22 @@ for id,note in pairs(A.notes) do
     tones[id]=true
 end
 local total=0;for _ in pairs(tones) do total=total+1 end;assert(total==16)
+-- Pitch never changes the gameplay role or cost of a note. The C answer
+-- deliberately has a different price from notes that only place a mark.
+local defs=require("nw/definitions").spells
+for id,note in pairs(A.notes) do
+    local c=defs[id]
+    local plan=cast({"pitch_octave_up","pitch_semitone_down",id})
+    local same=defs[note.instrument=="kantele" and "chord_d" or "note_a"]
+    if id=="note_c" then
+        assert(c.echo_damage>0 and c.mana>same.mana and c.delay>same.delay)
+    else
+        assert(c.mana==same.mana and c.delay==same.delay and c.radius==same.radius,id)
+    end
+    assert(plan.mana_spent==c.mana and plan.blocks[1].delay==c.delay and plan.blocks[1].projectiles[1].pitch==11,id)
+end
+assert(defs.thrust.mana<defs.whirl.mana and defs.whirl.mana<defs.slash.mana)
+assert(defs.thrust.recharge<0 and defs.slash.recharge>defs.whirl.recharge)
 local scale=cast({"speed_up","speed_up","speed_down","note_c"})
 assert((scale.blocks[1].projectiles[1].pitch or 0)==0)
 local outer=cast({"target_nature","target_building","arrow_hit","whirl"})

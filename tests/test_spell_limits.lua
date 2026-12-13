@@ -3,7 +3,7 @@ local L=require("nw/spell_limits")
 local function wand(depth)
     local w=require("nw/generator").starter()
     w.stats.mana_max=10000;w.cards={}
-    for i=1,depth do w.cards[i]={spell_id="trigger_hit",card_uid=tostring(i)} end
+    for i=1,depth do w.cards[i]={spell_id="spark_hit",card_uid=tostring(i)} end
     w.cards[depth+1]={spell_id="spark",card_uid=tostring(depth+1)}
     w.runtime=C.initial(w.cards,w.stats,1)
     return w

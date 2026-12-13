@@ -1,6 +1,7 @@
 local C=require("nw/constants/projectile_runtime").collision
 local Geometry=require("nw/geometry")
 local Targeting=require("nw/targeting")
+local Position=require("nw/position_spells")
 local Policy=require("nw/target_policy")
 local Perf=require("nw/perf")
 local M={}
@@ -31,9 +32,10 @@ function M.candidates(cache,x,z,nx,nz,find,flags,hit_radius,force_objects)
     local pad=math.ceil(math.sqrt(dx*dx+dz*dz)/2+math.max(0,(hit_radius or C.default_hit_radius)-C.default_hit_radius))
     local selected=flags and (flags.targets or flags._nw_target_bypass)
     local ocean=force_objects=="oceanfishable"
-    local tags=ocean and (selected and ocean_selected_tags or ocean_object_tags) or Targeting.scan_tags(flags,force_objects)
+    local swap=force_objects=="swapper"
+    local tags=swap and Position.swap_tags or ocean and (selected and ocean_selected_tags or ocean_object_tags) or Targeting.scan_tags(flags,force_objects)
     local objects=tags~=Targeting.scan_tags()
-    local key=cx..":"..cz..":"..pad..(selected and ":selected" or objects and ":objects" or "")..(ocean and ":ocean" or "")
+    local key=cx..":"..cz..":"..pad..(swap and ":swapper" or selected and ":selected" or objects and ":objects" or "")..(ocean and ":ocean" or "")
     local list=cache[key]
     if not list then
         list=find((cx+.5)*CELL,0,(cz+.5)*CELL,RADIUS+CELL/math.sqrt(2)+pad,nil,Targeting.scan_exclude,tags)
@@ -51,6 +53,7 @@ local Effects=require("nw/spell_effects")
 local Engraving=require("nw/engraved_impact")
 local Flight=require("nw/flight")
 local AnimatedFlight=require("nw/elemental_flight")
+local Stage=require("nw/flight_stage")
 local Triggers=require("nw/projectile_triggers")
 local Beam=require("nw/end_beam")
 local timer=Triggers.timer
@@ -59,16 +62,38 @@ local function active(inst,s)
     if not Effects.live(s.owner) then inst:Remove();return false end
     return true
 end
-function M.contact_fx(s,x,z)
+function M.contact_fx(s,x,z,detail)
     local id=AnimatedFlight.resolve(s.p and (s.p.base or s.p.id))
+    -- A terminal spore blast can strike the same breakable pod while its
+    -- finish callback is still running. Publish only one visual for this shot.
+    if id=="spore_ball" and s.spore_visual_sent then return end
     if id then
         local fx=Effects.fx("nw_elemental_hit_fx",x,z)
-        if fx then fx:SetImpact(id,s.height or require("nw/muzzle").default_height,Size.factor(s.p),math.atan2(s.dz,s.dx)) end
+        if fx then
+            if id=="spore_ball" then s.spore_visual_sent=true end
+            fx:SetImpact(id,s.height or require("nw/muzzle").default_height,Size.factor(s.p),
+                math.atan2(s.dz,s.dx),detail or Stage.at(id,s.age))
+        end
     end
 end
-local function impact(s,target,x,z)
-    M.contact_fx(s,x,z)
+local function impact(s,target,x,z,detail,healed)
+    -- A bouncing pod is still intact. Its shell opens only alongside the blast.
+    if healed then
+        -- Only the local animation is centred on the recipient. Payloads use
+        -- the swept contact below, as do all contacts that did not heal.
+        M.contact_fx(s,healed.tx,healed.tz,1)
+    elseif not s.p or s.p.id~="spore_ball" then M.contact_fx(s,x,z,detail) end
+    if target and s.p and (s.p.id=="cursed_orb" or target._nw_curses) then
+        require("nw/curse").contact(s,target,x,z)
+    end
     Triggers.hit(s,target,x,z)
+end
+-- Contact is published before the hit counter is decremented. Only a hit
+-- which consumes one of several remaining passes leaves the projectile intact.
+-- Walls, ally heals and expiry have their own termination paths.
+local function pierce_detail(s)
+    local id=s.p and (s.p.base or s.p.id)
+    if (id=="frost" or id=="glass_disc") and s.hits_left and s.hits_left>1 then return 1 end
 end
 local function beam_candidates(cache,x,z,nx,nz,flags,radius)
     return M.candidates(cache,x,z,nx,nz,find,flags,radius)
@@ -85,7 +110,7 @@ local function beam_hit(inst,s,target,x,z,kind)
         impact(s,target,x,z)
     end
 end
-local function finish(inst,s,x,z,natural)
+local function finish(inst,s,x,z,natural,spore_target)
     if s.p and s.p.flags and s.p.flags.dark then
         require("nw/dark_fog").leave(s.owner,x,z,s.p)
     end
@@ -95,7 +120,11 @@ local function finish(inst,s,x,z,natural)
     local natural_effects=p and (natural or p.engraving=="orangestaff")
     if natural_effects then
         if p.engraving and not p.ballistic then Engraving.finish(s,x,z) end
-        if p.id=="spore_ball" then Effects.blast(s.owner,x,z,{damage=s.damage,radius=Size.factor(p),flags=s.p.flags,quiet_burst=true,journal_id=p.journal_id or p.id,_nw_root=p._nw_root}) end
+        if p.id=="spore_ball" then
+            M.contact_fx(s,x,z)
+            local damage=p.flags.harmless and 0 or Stage.stage_damage(s.damage,p.growth_damage,Stage.at(p.id,s.age))
+            Effects.blast(s.owner,x,z,{damage=damage,radius=Size.factor(p),flags=s.p.flags,quiet_burst=true,spore_burst=true,journal_id=p.journal_id or p.id,_nw_root=p._nw_root},spore_target)
+        end
     end
     if p and (natural_effects or s.beam) and (p.end_damage or p.id=="land_hook") then require("nw/expanded_hits").finish(s,x,z) end
     if natural_effects and p.flags.light then Effects.afterlight(s.owner,x,z) end
@@ -199,9 +228,10 @@ function M.step(inst,now,cache,timers)
         advance_trail(t)
     end
     s.time=now;s.age=age+elapsed;s.remaining=s.remaining-elapsed
+    if s.fx_stages then Stage.update(inst,s) end
     s.x,s.z=nx,nz;s.travelled=s.travelled+length*fraction
     if Perf.sample then Perf.sample.steps=Perf.sample.steps+1 end
-    if not s.placement and (flags.side_embers or flags.halo or s.partner) then require("nw/expanded_hits").step(s,now) end
+    if not s.placement and (flags.side_embers or flags.halo or s.arc_batch) then require("nw/expanded_hits").step(s,now) end
     if s.ignore_self then
         local ox,_,oz=s.owner.Transform:GetWorldPosition()
         local radius=s.owner:GetPhysicsRadius(C.target_radius)+Size.radius(p,s.age)
@@ -210,11 +240,13 @@ function M.step(inst,now,cache,timers)
     if s.beam and not Beam.step(inst,s,now,cache,beam_candidates,beam_hit) then return end
     local contacts
     local filter=Engraving.filters[key]
+    local swap=p and p.id=="swapper"
+    local select_target=swap and Position.swap_target or Targeting.selected
     local skip_contacts=key=="staff_tornado" or key=="farm_hoe" or key=="chum"
     local hit_radius=Size.radius(p,s.age)
     local proximity=s.placement and inst._nw_proximity
     local query_radius=proximity and math.max(hit_radius,proximity.radius) or hit_radius
-    for _,e in ipairs(not skip_contacts and M.candidates(cache,x,z,nx,nz,find,flags,query_radius,filter) or {}) do
+    for _,e in ipairs(not skip_contacts and M.candidates(cache,x,z,nx,nz,find,flags,query_radius,swap and "swapper" or filter) or {}) do
         if Perf.sample then Perf.sample.visits=Perf.sample.visits+1 end
         if e~=inst and not (s.ignore_walls and e:HasTag("wall")) and (e~=s.owner or flags.targets and flags.targets.self and not s.ignore_self) and e:IsValid()
             and (proximity or not s.hit or not s.hit[e] or s.age+C.time_epsilon>=s.hit[e] or s.beam and (e:HasTag("wall") or e._nw_break)) then
@@ -224,9 +256,9 @@ function M.step(inst,now,cache,timers)
             if t then
                 local wall=e:HasTag("wall") and e.components.health and not e.components.health:IsDead()
                 local ally=not s.placement and not (p and p.heal) and flags.heal_ally and Effects.ally(s.owner,e,flags) and not s.group.healed[e]
-                local prop=Targeting.selectable_prop(s.owner,e,flags)
+                local prop=not swap and Targeting.selectable_prop(s.owner,e,flags)
                 if p and p.id=="gust" and e._nw_stored and e._nw_stored.p.id~="payload_egg" then prop=false end
-                local selected=not (wall and flags.phase_wall) and Targeting.selected(s.owner,e,flags)
+                local selected=not (wall and flags.phase_wall) and select_target(s.owner,e,flags)
                 local specific=filter and Engraving.accepts(key,e) and Targeting.accepts(s.owner,e,flags,TOOL_TARGETS)
                 if specific or not filter and (prop or selected or (wall and not flags.targets and not flags.phase_wall and not (s.lastwall==e and t==0 and dx*(x-tx)+dz*(z-tz)>0))
                     or not wall and ally) then
@@ -287,9 +319,9 @@ function M.step(inst,now,cache,timers)
             advance_timer(c.t)
             if not active(inst,s) then return end
             if c.e:IsValid() and not (c.e.components.health and c.e.components.health:IsDead()) then
-                c.prop=Targeting.selectable_prop(s.owner,c.e,flags)
+                c.prop=not swap and Targeting.selectable_prop(s.owner,c.e,flags)
                 if p and p.id=="gust" and c.e._nw_stored and c.e._nw_stored.p.id~="payload_egg" then c.prop=false end
-                c.selected=not (c.wall and flags.phase_wall) and Targeting.selected(s.owner,c.e,flags)
+                c.selected=not (c.wall and flags.phase_wall) and select_target(s.owner,c.e,flags)
                 c.specific=filter and Engraving.accepts(key,c.e) and Targeting.accepts(s.owner,c.e,flags,TOOL_TARGETS)
                 local admitted=c.specific or not filter and (c.prop or c.selected or c.wall and not flags.targets and not flags.phase_wall)
                     or c.ally and Effects.ally(s.owner,c.e,flags)
@@ -314,7 +346,7 @@ function M.step(inst,now,cache,timers)
                     elseif p and p.id=="gust" and c.prop and c.e._nw_stored and c.e._nw_stored.p.id=="payload_egg" then
                         local speed=s.motor_speed or s.speed
                         require("nw/field_motion").push_egg(c.e,s.owner,s.dx,s.dz,speed*C.egg_impulse_mult)
-                        impact(s,c.e,ix,iz);if active(inst,s) then finish(inst,s,ix,iz,true) end;return
+                        impact(s,c.e,ix,iz,1);if active(inst,s) then finish(inst,s,ix,iz,true) end;return
                     elseif key and (not c.wall or c.selected or key=="orangestaff" or p.ballistic or filter or not s.bounces or s.bounces<=0) and (c.specific or c.wall or c.prop or Targeting.selected(s.owner,c.e,flags)) then
                         local invalid=filter and not Engraving.accepts(key,c.e)
                         local handled=Engraving.hit(s,c.e,ix,iz)
@@ -331,7 +363,7 @@ function M.step(inst,now,cache,timers)
                         c.e._nw_break(s.owner)
                         if not inst:IsValid() then return end
                         if not Effects.live(s.owner) then inst:Remove();return end
-                        impact(s,c.e,ix,iz)
+                        impact(s,c.e,ix,iz,pierce_detail(s))
                         if not inst:IsValid() then return end
                         if not Effects.live(s.owner) then inst:Remove();return end
                         if s.hits_left then
@@ -349,15 +381,21 @@ function M.step(inst,now,cache,timers)
                         M.heal_fx(c.tx,c.tz)
                         M.contact_fx(s,ix,iz)
                         finish(inst,s,ix,iz,false);return
-                    elseif c.e:IsValid() and (c.prop and p and p.heal or Targeting.selected(s.owner,c.e,flags)) then
-                        if p and p.heal then
+                    elseif c.e:IsValid() and (c.prop and p and p.heal or c.selected) then
+                        local healed
+                        if swap then
+                            Position.swap(s,c.e)
+                        elseif p and p.heal then
                             local health=c.e.components.health
                             if health and not health:IsDead() then
                                 health:DoDelta(p.heal,false,"nw_heal")
-                                M.heal_fx(c.tx,c.tz)
+                                if (p.base or p.id)=="heal_bolt" then healed=c
+                                else M.heal_fx(c.tx,c.tz) end
                             end
                         elseif p and p.id=="spore_ball" then
-                            impact(s,c.e,ix,iz);if active(inst,s) then finish(inst,s,ix,iz,true) end;return
+                            impact(s,c.e,ix,iz)
+                            if active(inst,s) then finish(inst,s,ix,iz,true,c.e) end
+                            return
                         elseif p and (p.name or flags.wet_weak or flags.crit or flags.chill_touch or flags.melee_mark) then
                             require("nw/expanded_hits").impact(s,c.e,ix,iz)
                         elseif p and (p.burn_damage or p.freeze or flags.leech or flags.knockback) then
@@ -366,7 +404,7 @@ function M.step(inst,now,cache,timers)
                         if not s.hits_left or s.hits_left<=1 then
                             if not (p and p.heal and c.e.components.health) then Engraving.fade(ix,iz) end
                         end
-                        impact(s,c.e,ix,iz)
+                        impact(s,c.e,ix,iz,pierce_detail(s),healed)
                         if not active(inst,s) then return end
                         if s.hits_left then
                             s.hit[c.e]=s.age+C.hit_interval;s.hits_left=s.hits_left-1
@@ -388,7 +426,15 @@ function M.step(inst,now,cache,timers)
         return
     end
     if s.remaining<=C.time_epsilon or s.travelled>=range-C.time_epsilon then finish(inst,s,nx,nz,true)
-    elseif p and not Flight.steer(inst,s,dt) then finish(inst,s,nx,nz,key~=nil) end
+    elseif p then
+        local reversed=s.reversed
+        if not Flight.steer(inst,s,dt) then finish(inst,s,nx,nz,key~=nil)
+        elseif not reversed and s.reversed and (p.base or p.id)=="glass_disc" then
+            -- Replicate the actual turning point. No damage, hit trigger or
+            -- payload is dispatched for this cosmetic marker.
+            M.contact_fx(s,nx,nz,2)
+        end
+    end
 end
 function M.heal_fx(x,z) Effects.fx("nw_heal_fx",x,z) end
 local function tick(world)

@@ -1,0 +1,572 @@
+{
+  "bank": "nw_shock_ring_layers",
+  "source": "assets_src/projectiles/split_atlases_eleven_spells_20261213/shock_ring-split-atlas-01-clean.png",
+  "sha256": "9fce1a4d66ef01e84bbadcf967189a56e5d4ece2a577665877efb4189fa534e3",
+  "parts": {
+    "arc_ring_1": {
+      "source": "assets_src/projectiles/shock_ring_hd_20261213/arc_ring_1_hd-clean.png",
+      "sha256": "07458d010d2a1c4badc8205963298ab2daf7217a7fb432d6ac8112f1ac381071",
+      "box": [
+        4,
+        4,
+        1020,
+        1020
+      ],
+      "pivot": [
+        499.4,
+        502.6
+      ],
+      "ink": [
+        34,
+        45,
+        974,
+        970
+      ],
+      "basis": [
+        785.9,
+        734.8
+      ]
+    },
+    "arc_ring_2": {
+      "source": "assets_src/projectiles/shock_ring_hd_20261213/arc_ring_2_hd-clean.png",
+      "sha256": "6e3b1669cf47aaeb1aacf04ec16759dc6cf019767f8a81a7605a5828a9d8c5e3",
+      "box": [
+        4,
+        4,
+        1020,
+        1020
+      ],
+      "pivot": [
+        505.5,
+        502.8
+      ],
+      "ink": [
+        16,
+        22,
+        998,
+        995
+      ],
+      "basis": [
+        793.1,
+        758.4
+      ]
+    },
+    "arc_ring_3": {
+      "source": "assets_src/projectiles/shock_ring_hd_20261213/arc_ring_3_hd-clean.png",
+      "sha256": "a5bf434ca89db945d5d2c1d8f92685c198cdea798e42bc94f1df0657cc65fa6f",
+      "box": [
+        4,
+        4,
+        1020,
+        1020
+      ],
+      "pivot": [
+        496.5,
+        500.2
+      ],
+      "ink": [
+        18,
+        19,
+        996,
+        982
+      ],
+      "basis": [
+        801.1,
+        737.9
+      ]
+    },
+    "etch_ring_a": {
+      "source": "assets_src/projectiles/shock_ring_hd_20261213/etch_ring_hd-01-clean.png",
+      "sha256": "9bdbe78f535e28f427b0620b3a98ddd6f62510b5135652794c1e8964e041349b",
+      "box": [
+        4,
+        4,
+        1020,
+        1020
+      ],
+      "pivot": [
+        505.1,
+        505.3
+      ],
+      "ink": [
+        40,
+        60,
+        980,
+        957
+      ],
+      "basis": [
+        730.1,
+        696.4
+      ]
+    },
+    "pulse_ring": {
+      "source": "assets_src/projectiles/shock_ring_hd_20261213/pulse_ring_hd-01-clean.png",
+      "sha256": "0ccd73a835d1c78c4ce7eb9b1f8acfc96a7a7235e7891c06b5b6325737f4fb00",
+      "box": [
+        4,
+        4,
+        1020,
+        1020
+      ],
+      "pivot": [
+        500.9,
+        504.8
+      ],
+      "ink": [
+        13,
+        30,
+        1001,
+        994
+      ],
+      "basis": [
+        759.3,
+        735.0
+      ]
+    },
+    "inner_bolt": {
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1152,
+        341,
+        1536,
+        683
+      ],
+      "ink": [
+        77,
+        56,
+        311,
+        280
+      ],
+      "pivot": [
+        194.0,
+        168.0
+      ],
+      "basis": [
+        234,
+        234
+      ]
+    },
+    "crackle_1": {
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        0,
+        683,
+        384,
+        1024
+      ],
+      "ink": [
+        51,
+        126,
+        341,
+        230
+      ],
+      "pivot": [
+        198,
+        216
+      ],
+      "basis": [
+        290,
+        290
+      ]
+    },
+    "crackle_2": {
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        384,
+        683,
+        768,
+        1024
+      ],
+      "ink": [
+        45,
+        123,
+        338,
+        226
+      ],
+      "pivot": [
+        192,
+        213
+      ],
+      "basis": [
+        293,
+        293
+      ]
+    },
+    "sparks": {
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        768,
+        683,
+        1152,
+        1024
+      ],
+      "ink": [
+        82,
+        64,
+        309,
+        254
+      ],
+      "pivot": [
+        195.5,
+        159.0
+      ],
+      "basis": [
+        227,
+        227
+      ]
+    },
+    "motes": {
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1152,
+        683,
+        1536,
+        1024
+      ],
+      "ink": [
+        85,
+        83,
+        286,
+        236
+      ],
+      "pivot": [
+        185.5,
+        159.5
+      ],
+      "basis": [
+        201,
+        201
+      ]
+    },
+    "bolt_1": {
+      "parent": "inner_bolt",
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1334,
+        388,
+        1473,
+        513
+      ],
+      "ink": [
+        9,
+        9,
+        129,
+        117
+      ],
+      "pivot": [
+        117.6,
+        20.2
+      ],
+      "basis": [
+        120,
+        120
+      ]
+    },
+    "bolt_2": {
+      "parent": "inner_bolt",
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1220,
+        512,
+        1347,
+        628
+      ],
+      "ink": [
+        9,
+        9,
+        121,
+        109
+      ],
+      "pivot": [
+        96,
+        18
+      ],
+      "basis": [
+        112,
+        112
+      ]
+    },
+    "spark_1": {
+      "parent": "sparks",
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        840,
+        787,
+        911,
+        834
+      ],
+      "ink": [
+        10,
+        8,
+        63,
+        39
+      ],
+      "pivot": [
+        35.5,
+        23.4
+      ],
+      "basis": [
+        53,
+        53
+      ]
+    },
+    "spark_2": {
+      "parent": "sparks",
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        864,
+        869,
+        929,
+        916
+      ],
+      "ink": [
+        7,
+        8,
+        57,
+        41
+      ],
+      "pivot": [
+        33.2,
+        23.3
+      ],
+      "basis": [
+        50,
+        50
+      ]
+    },
+    "spark_3": {
+      "parent": "sparks",
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        958,
+        740,
+        997,
+        806
+      ],
+      "ink": [
+        7,
+        7,
+        33,
+        59
+      ],
+      "pivot": [
+        19.8,
+        33.8
+      ],
+      "basis": [
+        26,
+        26
+      ]
+    },
+    "spark_4": {
+      "parent": "sparks",
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        1022,
+        810,
+        1084,
+        855
+      ],
+      "ink": [
+        6,
+        7,
+        55,
+        38
+      ],
+      "pivot": [
+        30.3,
+        22.6
+      ],
+      "basis": [
+        49,
+        49
+      ]
+    },
+    "spark_5": {
+      "parent": "sparks",
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        998,
+        886,
+        1050,
+        945
+      ],
+      "ink": [
+        8,
+        9,
+        44,
+        51
+      ],
+      "pivot": [
+        25.2,
+        30.4
+      ],
+      "basis": [
+        36,
+        36
+      ]
+    },
+    "mote_1": {
+      "parent": "motes",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1377,
+        759,
+        1445,
+        830
+      ],
+      "ink": [
+        8,
+        7,
+        61,
+        62
+      ],
+      "pivot": [
+        34.5,
+        34.3
+      ],
+      "basis": [
+        53,
+        53
+      ]
+    },
+    "mote_2": {
+      "parent": "motes",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1231,
+        845,
+        1294,
+        907
+      ],
+      "ink": [
+        6,
+        5,
+        56,
+        56
+      ],
+      "pivot": [
+        30.5,
+        29.9
+      ],
+      "basis": [
+        50,
+        50
+      ]
+    },
+    "mote_3": {
+      "parent": "motes",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1286,
+        792,
+        1330,
+        837
+      ],
+      "ink": [
+        7,
+        7,
+        38,
+        38
+      ],
+      "pivot": [
+        21.7,
+        22.1
+      ],
+      "basis": [
+        31,
+        31
+      ]
+    },
+    "mote_4": {
+      "parent": "motes",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1395,
+        883,
+        1438,
+        925
+      ],
+      "ink": [
+        7,
+        7,
+        36,
+        36
+      ],
+      "pivot": [
+        21.1,
+        20.8
+      ],
+      "basis": [
+        29,
+        29
+      ]
+    }
+  },
+  "fps": 30,
+  "units_per_world_unit": 150,
+  "spin": [
+    "spark_1",
+    "spark_2",
+    "spark_3",
+    "spark_4",
+    "spark_5"
+  ],
+  "round": [
+    "arc_ring_1",
+    "arc_ring_2",
+    "arc_ring_3",
+    "etch_ring_a",
+    "pulse_ring"
+  ],
+  "angle_steps": 32,
+  "clips": 23
+}

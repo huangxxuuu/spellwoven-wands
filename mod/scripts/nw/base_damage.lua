@@ -5,7 +5,7 @@ local allowed=C.damage_multipliers
 local originals={}
 for id,d in pairs(D.spells) do
     local base={}
-    for _,key in ipairs({"damage","burn_damage","jump_damage","end_damage","planar",
+    for _,key in ipairs({"damage","burn_damage","jump_damage","end_damage","growth_damage","planar",
         "explosion_damage","echo_damage","effect_damage"}) do
         if d[key]~=nil then base[key]=d[key] end
     end

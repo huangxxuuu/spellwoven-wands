@@ -93,7 +93,7 @@ for _,id in ipairs({"payload_egg","sleep_crystal"}) do
     prop._nw_stored={p={id=id}};prop._nw_break=function() error("seeking cannot activate a prop") end
     for _,scope in ipairs({false,{friendly=true},{neutral=true},{building=true},
         {friendly=true,neutral=true,building=true}}) do
-        for _,card in ipairs({D.homing,D.near_homing,D.weak_homing,D.homing_rotate}) do
+        for _,card in ipairs({D.homing,D.near_homing,D.homing_rotate}) do
             TheWorld._nw_scans=nil;candidates={prop}
             local guided=velocity({[card.flag]=Copy(card),targets=scope or nil},6,FRAMES,1)
             if scope and not scope.building then

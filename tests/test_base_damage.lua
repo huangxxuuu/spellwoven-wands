@@ -14,7 +14,7 @@ local function cast(...)
     return assert(C.compile(w))
 end
 local function shot(...) return cast(...).blocks[1].projectiles[1] end
-local damage_fields={"damage","burn_damage","jump_damage","end_damage","planar",
+local damage_fields={"damage","burn_damage","growth_damage","jump_damage","end_damage","planar",
     "explosion_damage","echo_damage","effect_damage"}
 local unchanged={"native_base_damage","damage_add","damage_mult","copy_damage","heal",
     "mana","delay","recharge","speed","lifetime","radius","freeze","burn_ticks","count"}
@@ -32,47 +32,47 @@ for _,rate in ipairs({.5,.75,1,1.25,1.5,.75,1}) do
     near(shot("spark").damage,18*rate)
     -- Adjust the card's base before the ordinary fixed and multiplicative modifiers.
     near(shot("light_shot","damage_up","spark").damage,(18*rate+10)*.75)
-    near(shot("heavy_shot","spark").damage,18*rate+12)
-    near(shot("damage_up","star_vortex").damage,6*rate+10/4)
+    near(shot("heavy_shot","spark").damage,18*rate+18)
+    near(shot("damage_up","star_vortex").damage,11*rate+10/4)
     local chain=shot("damage_up","chain")
-    near(chain.damage,15*rate+10);near(chain.jump_damage,10*rate+10)
+    near(chain.damage,19*rate+10);near(chain.jump_damage,12*rate+10)
     local plan=cast("spark_hit","fire")
     local carrier=plan.blocks[1].projectiles[1]
     local payload=plan.blocks[carrier.payload].projectiles[1]
-    near(carrier.damage,18*rate);near(payload.damage,9*rate);near(payload.burn_damage,3.6*rate)
+    near(carrier.damage,18*rate);near(payload.damage,10*rate);near(payload.burn_damage,5*rate)
     near(shot("edge_hambat").damage,59.5*rate)
     near(shot("edge_sword_lunarplant").planar,24*rate)
-    assert(shot("heal_bolt").heal==8 and shot("heal_bolt").damage==0)
+    assert(shot("heal_bolt").heal==10 and shot("heal_bolt").damage==0)
     assert(shot("damage_up","edge_farm_hoe").damage==0)
     local beam=shot("repeat_4","end_beam")
     local copy=require("nw/cast_templates").resolver()(beam,.45,false)
-    near(copy.damage,12*rate*.45);near(copy.end_damage,16*rate*.45)
+    near(copy.damage,10*rate*.45);near(copy.end_damage,25*rate*.45)
     near(shot("searing_halo","spark").flags.halo.effect_damage,3*rate)
     near(shot("explosion","spark").flags.explosive_hit.explosion_damage,25*rate)
     near(shot("note_c").echo_damage,8*rate)
     near(H.card("spark").fields[1][2],18*rate)
-    assert(H.card_details("chain").fields[1][2]==tostring(15*rate).." / "..tostring(10*rate))
+    assert(H.card_details("chain").fields[1][2]==tostring(19*rate).." / "..tostring(12*rate))
     assert(I.detailed_tooltip("spark"):find(string.format("单弹伤害 %g",18*rate),1,true))
     assert(H.card_details("gunpowder").fields[1][2]==tostring(200*rate).." / 目标")
-    assert(I.effect("fire"):find(string.format("每秒 %g 点火伤",3.6*rate),1,true))
-    assert(I.effect("chain"):find(string.format("首跳 %g、后续 %g",15*rate,10*rate),1,true))
-    assert(I.effect("grow_orb"):find(string.format("%g→%g 伤",12*rate,26*rate),1,true))
+    assert(I.effect("fire"):find(string.format("每秒 %g 点火伤",5*rate),1,true))
+    assert(I.effect("chain"):find(string.format("首跳 %g、后续 %g",19*rate,12*rate),1,true))
+    assert(I.effect("grow_orb"):find(string.format("初始 %g 伤，飞满 0.5 秒增至 %g 伤，满 1 秒增至 %g 伤",15*rate,30*rate,46*rate),1,true))
     assert(I.effect("note_c"):find(string.format("一次 %g 伤回声",8*rate),1,true))
     assert(I.effect("edge_sword_lunarplant"):find(string.format("位面伤害 %g",24*rate),1,true))
     for _,id in ipairs({"fire_hit","fire_timer"}) do
-        assert(I.effect(id):find(string.format("每秒 %g 点火伤",3.6*rate),1,true))
+        assert(I.effect(id):find(string.format("每秒 %g 点火伤",5*rate),1,true))
         assert(I.effect(id):find("\n",1,true),"carrier details must retain payload instructions")
     end
-    assert(I.effects.fire:find("每秒 3.6 点火伤",1,true),"reference text must not inherit world settings")
+    assert(I.effects.fire:find("每秒 5 点火伤",1,true),"reference text must not inherit world settings")
 end
 -- Existing compiled payloads own their values, not a pointer to world definitions.
 B.configure(.5)
 local plan=cast("payload_egg","fire")
 local saved=require("nw/cast_templates").snapshot(plan.blocks,2,1,false,1)
 B.configure(1.5)
-near(saved.blocks[1].projectiles[1].damage,4.5)
-near(saved.blocks[1].projectiles[1].burn_damage,1.8)
-near(shot("fire").damage,13.5)
+near(saved.blocks[1].projectiles[1].damage,5)
+near(saved.blocks[1].projectiles[1].burn_damage,2.5)
+near(shot("fire").damage,15)
 B.configure(1.5);near(D.spells.spark.damage,27)
 for _,invalid in ipairs({false,0,-1,2,"1.5",math.huge}) do
     B.configure(invalid);assert(B.multiplier==1 and D.spells.spark.damage==18)

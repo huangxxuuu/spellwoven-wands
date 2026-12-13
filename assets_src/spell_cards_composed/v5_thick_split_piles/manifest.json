@@ -1,0 +1,8411 @@
+{
+  "version": 5,
+  "approved_plan": "plan_b",
+  "runtime_compiled": true,
+  "handoff_status": "piles_compiled",
+  "anchor_256": [
+    128,
+    136
+  ],
+  "paper_assets": 12,
+  "shadow_assets": 15,
+  "total_shared_assets": 27,
+  "layout_count": 201,
+  "face_quad_changed": false,
+  "parameters": {
+    "name": "plan_b_thick_magic_tile",
+    "quad_256": [
+      [
+        72,
+        88
+      ],
+      [
+        184,
+        88
+      ],
+      [
+        213,
+        184
+      ],
+      [
+        43,
+        184
+      ]
+    ],
+    "anchor_256": [
+      128,
+      136
+    ],
+    "single_depth_256": 6.5,
+    "pile_depth_256": 4.0,
+    "steps_256": {
+      "small_le_3": 6.5,
+      "medium_4_to_6": 5.2,
+      "large_ge_7": 4.4
+    },
+    "hex_shift_256": {
+      "dx": 8.0,
+      "dy": 9.0
+    },
+    "side_bright": 1.04,
+    "bottom_ink_px_256": {
+      "single": 1.35,
+      "pile": 1.15
+    },
+    "side_palette_rgb": {
+      "top_core": [
+        224,
+        208,
+        178
+      ],
+      "mid_core": [
+        196,
+        176,
+        144
+      ],
+      "low_core": [
+        154,
+        134,
+        105
+      ],
+      "bottom_ink": [
+        46,
+        36,
+        28
+      ]
+    },
+    "base_progressive_ao": {
+      "start_index": 3,
+      "step_alpha": 0.025,
+      "max_alpha": 0.16,
+      "rgb": [
+        32,
+        24,
+        16
+      ]
+    },
+    "shadows": {
+      "single": {
+        "ao_blur": 1.7,
+        "ao_dy": 6.6,
+        "ao_alpha": 0.6,
+        "cast_blur": 4.5,
+        "cast_dx": 3.2,
+        "cast_dy": 8.5,
+        "cast_alpha": 0.32
+      },
+      "two": {
+        "ao_blur": 1.9,
+        "ao_dy": 5.2,
+        "ao_alpha": 0.62,
+        "cast_blur": 5.5,
+        "cast_dx": 4.8,
+        "cast_dy": 9.2,
+        "cast_alpha": 0.36
+      },
+      "three": {
+        "ao_blur": 2.0,
+        "ao_dy": 5.2,
+        "ao_alpha": 0.64,
+        "cast_blur": 6.4,
+        "cast_dx": 6.2,
+        "cast_dy": 10.2,
+        "cast_alpha": 0.4
+      },
+      "medium": {
+        "ao_blur": 2.2,
+        "ao_dy": 5.2,
+        "ao_alpha": 0.66,
+        "cast_blur": 7.8,
+        "cast_dx": 8.4,
+        "cast_dy": 12.2,
+        "cast_alpha": 0.46
+      },
+      "large": {
+        "ao_blur": 2.4,
+        "ao_dy": 5.2,
+        "ao_alpha": 0.68,
+        "cast_blur": 9.4,
+        "cast_dx": 10.8,
+        "cast_dy": 14.2,
+        "cast_alpha": 0.52
+      }
+    }
+  },
+  "materials": {
+    "paper_R": {
+      "master_768": "master_768/paper_R.png",
+      "runtime_256": "runtime_256/paper_R.png",
+      "sha256_768": "6be82d9a1f1133a63b0bfdac40754dcaeb02b1d344be8b20f27370ce8dbd0b83",
+      "sha256_256": "790a2d206dcc8e11e4e4c274b8fa526b48cbfe36591fd7a93c8d539d842a26f1",
+      "bbox_768": [
+        137,
+        264,
+        631,
+        564
+      ],
+      "bbox_256": [
+        43,
+        85,
+        213,
+        191
+      ],
+      "cropped_size_256": [
+        170,
+        106
+      ],
+      "build_pivot_256": [
+        0.0,
+        2.0
+      ]
+    },
+    "paper_H": {
+      "master_768": "master_768/paper_H.png",
+      "runtime_256": "runtime_256/paper_H.png",
+      "sha256_768": "994d687b30d2d78eb0d4dd8153b33f2c9bc645177fcf0db625850e2174e1cf9e",
+      "sha256_256": "78d698f0da588065915b0232b124fbea4dce744d37261222ab5ad499890d64c3",
+      "bbox_768": [
+        154,
+        264,
+        615,
+        564
+      ],
+      "bbox_256": [
+        49,
+        85,
+        207,
+        190
+      ],
+      "cropped_size_256": [
+        158,
+        105
+      ],
+      "build_pivot_256": [
+        0.0,
+        1.5
+      ]
+    },
+    "paper_N": {
+      "master_768": "master_768/paper_N.png",
+      "runtime_256": "runtime_256/paper_N.png",
+      "sha256_768": "3180f13614c1f3839b013dbf3fc0b82e4e0961fd3e123bd255a2ea4a9115d0e3",
+      "sha256_256": "3c2294a5d71860a7e117bd55b080fe2db83814ec49d35e2b1126489b2336778d",
+      "bbox_768": [
+        136,
+        264,
+        632,
+        565
+      ],
+      "bbox_256": [
+        43,
+        85,
+        213,
+        191
+      ],
+      "cropped_size_256": [
+        170,
+        106
+      ],
+      "build_pivot_256": [
+        0.0,
+        2.0
+      ]
+    },
+    "single_paper_R": {
+      "master_768": "master_768/single_paper_R.png",
+      "runtime_256": "runtime_256/single_paper_R.png",
+      "sha256_768": "8fe49852d4f8f8970309fc29aa4c471008bc066d5a55877c5423820086777083",
+      "sha256_256": "b1268eaa67d7cbd0a034ffa9dc673c1c90639f9b400a243d12db2eb73b68482e",
+      "bbox_768": [
+        137,
+        264,
+        631,
+        572
+      ],
+      "bbox_256": [
+        43,
+        85,
+        213,
+        193
+      ],
+      "cropped_size_256": [
+        170,
+        108
+      ],
+      "build_pivot_256": [
+        0.0,
+        3.0
+      ]
+    },
+    "single_paper_H": {
+      "master_768": "master_768/single_paper_H.png",
+      "runtime_256": "runtime_256/single_paper_H.png",
+      "sha256_768": "bc735a80611fe3b6a45a9062ac7e1eb20f6da90847f68bc30a01c682519d2f5f",
+      "sha256_256": "f58a5cc1c16130272746d532f868d5c4638f0df30ec635bdd921f0f87e08492c",
+      "bbox_768": [
+        154,
+        264,
+        615,
+        572
+      ],
+      "bbox_256": [
+        49,
+        85,
+        207,
+        193
+      ],
+      "cropped_size_256": [
+        158,
+        108
+      ],
+      "build_pivot_256": [
+        0.0,
+        3.0
+      ]
+    },
+    "single_paper_N": {
+      "master_768": "master_768/single_paper_N.png",
+      "runtime_256": "runtime_256/single_paper_N.png",
+      "sha256_768": "7dc7bea73452885fea9753783ec9ad260b05044e32803954389613022e1d587f",
+      "sha256_256": "9a04eea7c859fafe406e9cfbdcae78e490dfbd66f9f6fb10f58b1cdee14e7d23",
+      "bbox_768": [
+        136,
+        264,
+        632,
+        573
+      ],
+      "bbox_256": [
+        43,
+        85,
+        213,
+        193
+      ],
+      "cropped_size_256": [
+        170,
+        108
+      ],
+      "build_pivot_256": [
+        0.0,
+        3.0
+      ]
+    },
+    "base_medium_plain": {
+      "master_768": "master_768/base_medium_plain.png",
+      "runtime_256": "runtime_256/base_medium_plain.png",
+      "sha256_768": "d3fd344e5f920e90062db3688e0378b6d38f067de535c0b6275ed664a72221b6",
+      "sha256_256": "a5684615b3b6f9ac97121c8907ca539fdc986c46623815a6f4c980f0da4c2087",
+      "bbox_768": [
+        137,
+        232,
+        631,
+        564
+      ],
+      "bbox_256": [
+        43,
+        75,
+        213,
+        191
+      ],
+      "cropped_size_256": [
+        170,
+        116
+      ],
+      "build_pivot_256": [
+        0.0,
+        -3.0
+      ]
+    },
+    "base_medium_hex": {
+      "master_768": "master_768/base_medium_hex.png",
+      "runtime_256": "runtime_256/base_medium_hex.png",
+      "sha256_768": "ded4bb2009805ff0a5d8b13f514ccdf66bdfd7669454082b72fa4b40a1d5c38e",
+      "sha256_256": "d9676ab37d900518099e0e8c11f5d825c7899bcfe330b006fc5cb8e88b80b611",
+      "bbox_768": [
+        130,
+        232,
+        631,
+        576
+      ],
+      "bbox_256": [
+        41,
+        75,
+        213,
+        194
+      ],
+      "cropped_size_256": [
+        172,
+        119
+      ],
+      "build_pivot_256": [
+        -1.0,
+        -1.5
+      ]
+    },
+    "base_large_plain": {
+      "master_768": "master_768/base_large_plain.png",
+      "runtime_256": "runtime_256/base_large_plain.png",
+      "sha256_768": "91aadeb5d0d7c573ae2f5d1f4635154db381e85449c55f770f1a5e22a977be1a",
+      "sha256_256": "80ecfa4fd373ea7c67620c99b708189c534b7f67bd091f798b1d770a44f446c8",
+      "bbox_768": [
+        137,
+        198,
+        631,
+        564
+      ],
+      "bbox_256": [
+        43,
+        63,
+        213,
+        191
+      ],
+      "cropped_size_256": [
+        170,
+        128
+      ],
+      "build_pivot_256": [
+        0.0,
+        -9.0
+      ]
+    },
+    "base_large_one_hex": {
+      "master_768": "master_768/base_large_one_hex.png",
+      "runtime_256": "runtime_256/base_large_one_hex.png",
+      "sha256_768": "d005efe3645498d4b1e195c2fb4fdeeac42c39d6832799a086cb44d22d80eab0",
+      "sha256_256": "db57074f43efe6c2e36b1b6c535a6970a5e5aac68f019af36520d57c7f1788ea",
+      "bbox_768": [
+        137,
+        198,
+        639,
+        564
+      ],
+      "bbox_256": [
+        43,
+        63,
+        215,
+        191
+      ],
+      "cropped_size_256": [
+        172,
+        128
+      ],
+      "build_pivot_256": [
+        1.0,
+        -9.0
+      ]
+    },
+    "base_large_hex_adjacent": {
+      "master_768": "master_768/base_large_hex_adjacent.png",
+      "runtime_256": "runtime_256/base_large_hex_adjacent.png",
+      "sha256_768": "e1ad5db3f03e22050e87acd91350a5a542246d9e3688425440b56c2d8a569d0e",
+      "sha256_256": "0d71feb53c89986c577c6ed8d004fc5eb27e637fb5b2b39fd0ef4455d3c4eac0",
+      "bbox_768": [
+        130,
+        198,
+        631,
+        564
+      ],
+      "bbox_256": [
+        41,
+        63,
+        213,
+        191
+      ],
+      "cropped_size_256": [
+        172,
+        128
+      ],
+      "build_pivot_256": [
+        -1.0,
+        -9.0
+      ]
+    },
+    "base_large_hex_separated": {
+      "master_768": "master_768/base_large_hex_separated.png",
+      "runtime_256": "runtime_256/base_large_hex_separated.png",
+      "sha256_768": "2f4135c7ad9f4aac96ab7ae5b6d6db215c722f8ee5c189674cc0ed90f86a1687",
+      "sha256_256": "4db9d44a17bf2901412769fdefb31eda7d94d9c58dbce295cb49e77c0bb2de0a",
+      "bbox_768": [
+        154,
+        184,
+        663,
+        564
+      ],
+      "bbox_256": [
+        49,
+        59,
+        223,
+        191
+      ],
+      "cropped_size_256": [
+        174,
+        132
+      ],
+      "build_pivot_256": [
+        8.0,
+        -11.0
+      ]
+    },
+    "shadow_single_R": {
+      "master_768": "master_768/shadow_single_R.png",
+      "runtime_256": "runtime_256/shadow_single_R.png",
+      "sha256_768": "f7e83c2f305862316f1a2abbbd648afd5bd82016147fde18c8d54c8fc0882fc3",
+      "sha256_256": "771f099d34a5e9e6a8505b3fdaea221d44810517bf50fcbe3990a7b64ed2d9f6",
+      "bbox_768": [
+        124,
+        262,
+        664,
+        605
+      ],
+      "bbox_256": [
+        41,
+        87,
+        221,
+        202
+      ],
+      "cropped_size_256": [
+        180,
+        115
+      ],
+      "build_pivot_256": [
+        3.0,
+        8.5
+      ]
+    },
+    "shadow_single_H": {
+      "master_768": "master_768/shadow_single_H.png",
+      "runtime_256": "runtime_256/shadow_single_H.png",
+      "sha256_768": "98d12324aec1db3ad04b3faebb048540ce469403e42a62f0cd40c827045d312b",
+      "sha256_256": "a549c1cb0b0225ee1be46939865a04250b05a9899fbecd847121b92a6462b78f",
+      "bbox_768": [
+        141,
+        264,
+        646,
+        601
+      ],
+      "bbox_256": [
+        47,
+        88,
+        215,
+        201
+      ],
+      "cropped_size_256": [
+        168,
+        113
+      ],
+      "build_pivot_256": [
+        3.0,
+        8.5
+      ]
+    },
+    "shadow_single_N": {
+      "master_768": "master_768/shadow_single_N.png",
+      "runtime_256": "runtime_256/shadow_single_N.png",
+      "sha256_768": "9e82a246d8070dbd13372f3bed531d163995811cc84b407b49e670a597a3d586",
+      "sha256_256": "377eb0429e0bae111ff0048e363364130320d8f4e1a9ce216c7dd4cdb8c935f6",
+      "bbox_768": [
+        123,
+        262,
+        664,
+        605
+      ],
+      "bbox_256": [
+        41,
+        87,
+        221,
+        202
+      ],
+      "cropped_size_256": [
+        180,
+        115
+      ],
+      "build_pivot_256": [
+        3.0,
+        8.5
+      ]
+    },
+    "shadow_two_R": {
+      "master_768": "master_768/shadow_two_R.png",
+      "runtime_256": "runtime_256/shadow_two_R.png",
+      "sha256_768": "94a86a02e907981072a3d795d42c085167e5f605561c895d86d99bcd504ca509",
+      "sha256_256": "9639c5c88763da5d7054c4fafc6513a3abe5c611b9f2f969594be0ae87a809c4",
+      "bbox_768": [
+        124,
+        258,
+        674,
+        613
+      ],
+      "bbox_256": [
+        41,
+        86,
+        225,
+        204
+      ],
+      "cropped_size_256": [
+        184,
+        118
+      ],
+      "build_pivot_256": [
+        5.0,
+        9.0
+      ]
+    },
+    "shadow_two_H": {
+      "master_768": "master_768/shadow_two_H.png",
+      "runtime_256": "runtime_256/shadow_two_H.png",
+      "sha256_768": "8bd3aad5fca11288c41201ccac2705a702200e5fdd08bd360afacf7f7d0e1c29",
+      "sha256_256": "84d9a80559665d812cc10b396e540674edb812a5357e9853bb3b160ee7c01fd9",
+      "bbox_768": [
+        141,
+        261,
+        656,
+        609
+      ],
+      "bbox_256": [
+        47,
+        87,
+        219,
+        203
+      ],
+      "cropped_size_256": [
+        172,
+        116
+      ],
+      "build_pivot_256": [
+        5.0,
+        9.0
+      ]
+    },
+    "shadow_two_N": {
+      "master_768": "master_768/shadow_two_N.png",
+      "runtime_256": "runtime_256/shadow_two_N.png",
+      "sha256_768": "bec84ff0c1ec7e641e3e61443fab73afe460eea1b263e5b2746cc0e5dff377b2",
+      "sha256_256": "2d8d8298fdd7fb79be3486595e9839bb3b2f4f8006939bb8e0ca833e606a81d5",
+      "bbox_768": [
+        122,
+        258,
+        675,
+        613
+      ],
+      "bbox_256": [
+        41,
+        86,
+        225,
+        204
+      ],
+      "cropped_size_256": [
+        184,
+        118
+      ],
+      "build_pivot_256": [
+        5.0,
+        9.0
+      ]
+    },
+    "shadow_three_R": {
+      "master_768": "master_768/shadow_three_R.png",
+      "runtime_256": "runtime_256/shadow_three_R.png",
+      "sha256_768": "99ef7573646406f0a3885800305ea886993f9b5db1ae3b24a3d2e53459cbdf4a",
+      "sha256_256": "2081cbd69e9f177c2cf7ba88bb918d9250ca47ab92df5ce16d23f700051a7e45",
+      "bbox_768": [
+        121,
+        254,
+        684,
+        623
+      ],
+      "bbox_256": [
+        40,
+        84,
+        228,
+        208
+      ],
+      "cropped_size_256": [
+        188,
+        124
+      ],
+      "build_pivot_256": [
+        6.0,
+        10.0
+      ]
+    },
+    "shadow_three_H": {
+      "master_768": "master_768/shadow_three_H.png",
+      "runtime_256": "runtime_256/shadow_three_H.png",
+      "sha256_768": "77f095b0291877c07d1c4e81f6d967c1b95900aea3206316f93d33d5e8eefc4c",
+      "sha256_256": "23701cf15fd65247f7091fc617a97b7c59595c21955db94695c7b4f180425d7e",
+      "bbox_768": [
+        139,
+        257,
+        667,
+        618
+      ],
+      "bbox_256": [
+        46,
+        85,
+        223,
+        206
+      ],
+      "cropped_size_256": [
+        177,
+        121
+      ],
+      "build_pivot_256": [
+        6.5,
+        9.5
+      ]
+    },
+    "shadow_three_N": {
+      "master_768": "master_768/shadow_three_N.png",
+      "runtime_256": "runtime_256/shadow_three_N.png",
+      "sha256_768": "ab81ff63eae6e5ab936990db6a8679f0a36a6dfb0be3aabe8ce508b34dc76491",
+      "sha256_256": "3793b83c8b9e9ac407ac479304519cbab9e88d54d9c8fc60f69c5b1c3878c623",
+      "bbox_768": [
+        120,
+        254,
+        685,
+        623
+      ],
+      "bbox_256": [
+        40,
+        84,
+        229,
+        208
+      ],
+      "cropped_size_256": [
+        189,
+        124
+      ],
+      "build_pivot_256": [
+        6.5,
+        10.0
+      ]
+    },
+    "shadow_medium_R": {
+      "master_768": "master_768/shadow_medium_R.png",
+      "runtime_256": "runtime_256/shadow_medium_R.png",
+      "sha256_768": "4dcffdec7a5a11bb6315edeb897d4c2866d42866d1236c4ffd26524365777580",
+      "sha256_256": "c05e9cfa40ccbaf3b9e04e2b016afba50bc877857493394c6cbd4de126e07a85",
+      "bbox_768": [
+        121,
+        251,
+        699,
+        638
+      ],
+      "bbox_256": [
+        40,
+        83,
+        233,
+        213
+      ],
+      "cropped_size_256": [
+        193,
+        130
+      ],
+      "build_pivot_256": [
+        8.5,
+        12.0
+      ]
+    },
+    "shadow_medium_H": {
+      "master_768": "master_768/shadow_medium_H.png",
+      "runtime_256": "runtime_256/shadow_medium_H.png",
+      "sha256_768": "68c2ca593e376e469721fdc8e43951567c2e180aed3d6057a807f3e204ce2e73",
+      "sha256_256": "1213f1dcf510233de8fce33d8b2c3f4a69d79e177a9b29169e7f455db5ca475d",
+      "bbox_768": [
+        138,
+        255,
+        681,
+        632
+      ],
+      "bbox_256": [
+        46,
+        85,
+        227,
+        211
+      ],
+      "cropped_size_256": [
+        181,
+        126
+      ],
+      "build_pivot_256": [
+        8.5,
+        12.0
+      ]
+    },
+    "shadow_medium_N": {
+      "master_768": "master_768/shadow_medium_N.png",
+      "runtime_256": "runtime_256/shadow_medium_N.png",
+      "sha256_768": "2e055cd23470b9cf510839cc59ac018f3fd788b1af52f83b5870bbb50c962999",
+      "sha256_256": "e67c3449c33162e196db78ff9daf58e6d7326f2bcbaf67249ec370df0977f571",
+      "bbox_768": [
+        119,
+        251,
+        700,
+        638
+      ],
+      "bbox_256": [
+        39,
+        83,
+        234,
+        213
+      ],
+      "cropped_size_256": [
+        195,
+        130
+      ],
+      "build_pivot_256": [
+        8.5,
+        12.0
+      ]
+    },
+    "shadow_large_R": {
+      "master_768": "master_768/shadow_large_R.png",
+      "runtime_256": "runtime_256/shadow_large_R.png",
+      "sha256_768": "6e6b65a1ece474391cb520a4e2ba7dc0e2cad775b01a6956b02398b76bce71b3",
+      "sha256_256": "903d5dbaafdb1dbc865e78c619e6141911597d240c4141a75ea340be79555986",
+      "bbox_768": [
+        116,
+        244,
+        717,
+        657
+      ],
+      "bbox_256": [
+        38,
+        81,
+        239,
+        219
+      ],
+      "cropped_size_256": [
+        201,
+        138
+      ],
+      "build_pivot_256": [
+        10.5,
+        14.0
+      ]
+    },
+    "shadow_large_H": {
+      "master_768": "master_768/shadow_large_H.png",
+      "runtime_256": "runtime_256/shadow_large_H.png",
+      "sha256_768": "66b44024825d9384cfc8371fd7c953c3aeed0e0ca58c512af6f6f6e3dbd5a819",
+      "sha256_256": "a15068fd70bb3ee5c83593fc41491b3a44fc346413d130e83b94f7b4a4610cda",
+      "bbox_768": [
+        134,
+        249,
+        699,
+        650
+      ],
+      "bbox_256": [
+        44,
+        83,
+        233,
+        217
+      ],
+      "cropped_size_256": [
+        189,
+        134
+      ],
+      "build_pivot_256": [
+        10.5,
+        14.0
+      ]
+    },
+    "shadow_large_N": {
+      "master_768": "master_768/shadow_large_N.png",
+      "runtime_256": "runtime_256/shadow_large_N.png",
+      "sha256_768": "d130c7171b8067e09ddca641a771d0ef0afe2a9962a9f96fcb4afa0bea1f6f20",
+      "sha256_256": "7016b1a662cef053a66324098aa5b71a8fc788ea507a81cd1b03747854e844b7",
+      "bbox_768": [
+        115,
+        245,
+        718,
+        657
+      ],
+      "bbox_256": [
+        38,
+        81,
+        240,
+        219
+      ],
+      "cropped_size_256": [
+        202,
+        138
+      ],
+      "build_pivot_256": [
+        11.0,
+        14.0
+      ]
+    }
+  },
+  "layouts": [
+    {
+      "key": "single_R",
+      "tier": "single",
+      "prefix": "R",
+      "style": "exact",
+      "sequence": "R",
+      "elements": [
+        [
+          "face",
+          0,
+          0.0
+        ],
+        [
+          "single_paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_single_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "single_H",
+      "tier": "single",
+      "prefix": "H",
+      "style": "exact",
+      "sequence": "H",
+      "elements": [
+        [
+          "face",
+          0,
+          0.0
+        ],
+        [
+          "single_paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_single_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "single_N",
+      "tier": "single",
+      "prefix": "N",
+      "style": "exact",
+      "sequence": "N",
+      "elements": [
+        [
+          "face",
+          0,
+          0.0
+        ],
+        [
+          "single_paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_single_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_RR",
+      "tier": "two",
+      "prefix": "RR",
+      "style": "exact",
+      "sequence": "RR",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_RH",
+      "tier": "two",
+      "prefix": "RH",
+      "style": "exact",
+      "sequence": "RH",
+      "elements": [
+        [
+          "face",
+          -8,
+          -15.5
+        ],
+        [
+          "paper_R",
+          -8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_RN",
+      "tier": "two",
+      "prefix": "RN",
+      "style": "exact",
+      "sequence": "RN",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_HR",
+      "tier": "two",
+      "prefix": "HR",
+      "style": "exact",
+      "sequence": "HR",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_H",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_HH",
+      "tier": "two",
+      "prefix": "HH",
+      "style": "exact",
+      "sequence": "HH",
+      "elements": [
+        [
+          "face",
+          0,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_HN",
+      "tier": "two",
+      "prefix": "HN",
+      "style": "exact",
+      "sequence": "HN",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_H",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_NR",
+      "tier": "two",
+      "prefix": "NR",
+      "style": "exact",
+      "sequence": "NR",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_NH",
+      "tier": "two",
+      "prefix": "NH",
+      "style": "exact",
+      "sequence": "NH",
+      "elements": [
+        [
+          "face",
+          -8,
+          -15.5
+        ],
+        [
+          "paper_N",
+          -8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "two_NN",
+      "tier": "two",
+      "prefix": "NN",
+      "style": "exact",
+      "sequence": "NN",
+      "elements": [
+        [
+          "face",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_two_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RRR",
+      "tier": "three",
+      "prefix": "RRR",
+      "style": "exact",
+      "sequence": "RRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RRH",
+      "tier": "three",
+      "prefix": "RRH",
+      "style": "exact",
+      "sequence": "RRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RRN",
+      "tier": "three",
+      "prefix": "RRN",
+      "style": "exact",
+      "sequence": "RRN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RHR",
+      "tier": "three",
+      "prefix": "RHR",
+      "style": "exact",
+      "sequence": "RHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          8,
+          2.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RHH",
+      "tier": "three",
+      "prefix": "RHH",
+      "style": "exact",
+      "sequence": "RHH",
+      "elements": [
+        [
+          "face",
+          -8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          -8,
+          -22.0
+        ],
+        [
+          "paper_H",
+          0,
+          -6.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RHN",
+      "tier": "three",
+      "prefix": "RHN",
+      "style": "exact",
+      "sequence": "RHN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          8,
+          2.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RNR",
+      "tier": "three",
+      "prefix": "RNR",
+      "style": "exact",
+      "sequence": "RNR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RNH",
+      "tier": "three",
+      "prefix": "RNH",
+      "style": "exact",
+      "sequence": "RNH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_RNN",
+      "tier": "three",
+      "prefix": "RNN",
+      "style": "exact",
+      "sequence": "RNN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HRR",
+      "tier": "three",
+      "prefix": "HRR",
+      "style": "exact",
+      "sequence": "HRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HRH",
+      "tier": "three",
+      "prefix": "HRH",
+      "style": "exact",
+      "sequence": "HRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_H",
+          8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HRN",
+      "tier": "three",
+      "prefix": "HRN",
+      "style": "exact",
+      "sequence": "HRN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HHR",
+      "tier": "three",
+      "prefix": "HHR",
+      "style": "exact",
+      "sequence": "HHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          2.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HHH",
+      "tier": "three",
+      "prefix": "HHH",
+      "style": "exact",
+      "sequence": "HHH",
+      "elements": [
+        [
+          "face",
+          0,
+          -22.0
+        ],
+        [
+          "paper_H",
+          0,
+          -22.0
+        ],
+        [
+          "paper_H",
+          0,
+          -6.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HHN",
+      "tier": "three",
+      "prefix": "HHN",
+      "style": "exact",
+      "sequence": "HHN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          2.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HNR",
+      "tier": "three",
+      "prefix": "HNR",
+      "style": "exact",
+      "sequence": "HNR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HNH",
+      "tier": "three",
+      "prefix": "HNH",
+      "style": "exact",
+      "sequence": "HNH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_H",
+          8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_HNN",
+      "tier": "three",
+      "prefix": "HNN",
+      "style": "exact",
+      "sequence": "HNN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NRR",
+      "tier": "three",
+      "prefix": "NRR",
+      "style": "exact",
+      "sequence": "NRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NRH",
+      "tier": "three",
+      "prefix": "NRH",
+      "style": "exact",
+      "sequence": "NRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          8,
+          -22.0
+        ],
+        [
+          "paper_R",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NRN",
+      "tier": "three",
+      "prefix": "NRN",
+      "style": "exact",
+      "sequence": "NRN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_R",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NHR",
+      "tier": "three",
+      "prefix": "NHR",
+      "style": "exact",
+      "sequence": "NHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          8,
+          2.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NHH",
+      "tier": "three",
+      "prefix": "NHH",
+      "style": "exact",
+      "sequence": "NHH",
+      "elements": [
+        [
+          "face",
+          -8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          -8,
+          -22.0
+        ],
+        [
+          "paper_H",
+          0,
+          -6.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NHN",
+      "tier": "three",
+      "prefix": "NHN",
+      "style": "exact",
+      "sequence": "NHN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_H",
+          8,
+          2.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NNR",
+      "tier": "three",
+      "prefix": "NNR",
+      "style": "exact",
+      "sequence": "NNR",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_R",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NNH",
+      "tier": "three",
+      "prefix": "NNH",
+      "style": "exact",
+      "sequence": "NNH",
+      "elements": [
+        [
+          "face",
+          8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          8,
+          -22.0
+        ],
+        [
+          "paper_N",
+          8,
+          -15.5
+        ],
+        [
+          "paper_H",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "three_NNN",
+      "tier": "three",
+      "prefix": "NNN",
+      "style": "exact",
+      "sequence": "NNN",
+      "elements": [
+        [
+          "face",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -13.0
+        ],
+        [
+          "paper_N",
+          0,
+          -6.5
+        ],
+        [
+          "paper_N",
+          0,
+          0.0
+        ],
+        [
+          "shadow_three_N",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRR_plain",
+      "tier": "medium",
+      "prefix": "RRR",
+      "style": "plain",
+      "sequence": "RRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRR_hex",
+      "tier": "medium",
+      "prefix": "RRR",
+      "style": "hex",
+      "sequence": "RRRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRH_plain",
+      "tier": "medium",
+      "prefix": "RRH",
+      "style": "plain",
+      "sequence": "RRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRH_hex",
+      "tier": "medium",
+      "prefix": "RRH",
+      "style": "hex",
+      "sequence": "RRHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRN_plain",
+      "tier": "medium",
+      "prefix": "RRN",
+      "style": "plain",
+      "sequence": "RRNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RRN_hex",
+      "tier": "medium",
+      "prefix": "RRN",
+      "style": "hex",
+      "sequence": "RRNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHR_plain",
+      "tier": "medium",
+      "prefix": "RHR",
+      "style": "plain",
+      "sequence": "RHRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHR_hex",
+      "tier": "medium",
+      "prefix": "RHR",
+      "style": "hex",
+      "sequence": "RHRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHH_plain",
+      "tier": "medium",
+      "prefix": "RHH",
+      "style": "plain",
+      "sequence": "RHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_H",
+          8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHH_hex",
+      "tier": "medium",
+      "prefix": "RHH",
+      "style": "hex",
+      "sequence": "RHHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_H",
+          8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHN_plain",
+      "tier": "medium",
+      "prefix": "RHN",
+      "style": "plain",
+      "sequence": "RHNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RHN_hex",
+      "tier": "medium",
+      "prefix": "RHN",
+      "style": "hex",
+      "sequence": "RHNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNR_plain",
+      "tier": "medium",
+      "prefix": "RNR",
+      "style": "plain",
+      "sequence": "RNRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNR_hex",
+      "tier": "medium",
+      "prefix": "RNR",
+      "style": "hex",
+      "sequence": "RNRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNH_plain",
+      "tier": "medium",
+      "prefix": "RNH",
+      "style": "plain",
+      "sequence": "RNHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNH_hex",
+      "tier": "medium",
+      "prefix": "RNH",
+      "style": "hex",
+      "sequence": "RNHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNN_plain",
+      "tier": "medium",
+      "prefix": "RNN",
+      "style": "plain",
+      "sequence": "RNNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_RNN_hex",
+      "tier": "medium",
+      "prefix": "RNN",
+      "style": "hex",
+      "sequence": "RNNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRR_plain",
+      "tier": "medium",
+      "prefix": "HRR",
+      "style": "plain",
+      "sequence": "HRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRR_hex",
+      "tier": "medium",
+      "prefix": "HRR",
+      "style": "hex",
+      "sequence": "HRRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRH_plain",
+      "tier": "medium",
+      "prefix": "HRH",
+      "style": "plain",
+      "sequence": "HRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRH_hex",
+      "tier": "medium",
+      "prefix": "HRH",
+      "style": "hex",
+      "sequence": "HRHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRN_plain",
+      "tier": "medium",
+      "prefix": "HRN",
+      "style": "plain",
+      "sequence": "HRNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HRN_hex",
+      "tier": "medium",
+      "prefix": "HRN",
+      "style": "hex",
+      "sequence": "HRNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHR_plain",
+      "tier": "medium",
+      "prefix": "HHR",
+      "style": "plain",
+      "sequence": "HHRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHR_hex",
+      "tier": "medium",
+      "prefix": "HHR",
+      "style": "hex",
+      "sequence": "HHRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHH_plain",
+      "tier": "medium",
+      "prefix": "HHH",
+      "style": "plain",
+      "sequence": "HHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_H",
+          0,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHH_hex",
+      "tier": "medium",
+      "prefix": "HHH",
+      "style": "hex",
+      "sequence": "HHHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_H",
+          0,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHN_plain",
+      "tier": "medium",
+      "prefix": "HHN",
+      "style": "plain",
+      "sequence": "HHNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HHN_hex",
+      "tier": "medium",
+      "prefix": "HHN",
+      "style": "hex",
+      "sequence": "HHNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNR_plain",
+      "tier": "medium",
+      "prefix": "HNR",
+      "style": "plain",
+      "sequence": "HNRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNR_hex",
+      "tier": "medium",
+      "prefix": "HNR",
+      "style": "hex",
+      "sequence": "HNRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNH_plain",
+      "tier": "medium",
+      "prefix": "HNH",
+      "style": "plain",
+      "sequence": "HNHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNH_hex",
+      "tier": "medium",
+      "prefix": "HNH",
+      "style": "hex",
+      "sequence": "HNHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNN_plain",
+      "tier": "medium",
+      "prefix": "HNN",
+      "style": "plain",
+      "sequence": "HNNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_HNN_hex",
+      "tier": "medium",
+      "prefix": "HNN",
+      "style": "hex",
+      "sequence": "HNNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRR_plain",
+      "tier": "medium",
+      "prefix": "NRR",
+      "style": "plain",
+      "sequence": "NRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRR_hex",
+      "tier": "medium",
+      "prefix": "NRR",
+      "style": "hex",
+      "sequence": "NRRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRH_plain",
+      "tier": "medium",
+      "prefix": "NRH",
+      "style": "plain",
+      "sequence": "NRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRH_hex",
+      "tier": "medium",
+      "prefix": "NRH",
+      "style": "hex",
+      "sequence": "NRHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRN_plain",
+      "tier": "medium",
+      "prefix": "NRN",
+      "style": "plain",
+      "sequence": "NRNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NRN_hex",
+      "tier": "medium",
+      "prefix": "NRN",
+      "style": "hex",
+      "sequence": "NRNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_R",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHR_plain",
+      "tier": "medium",
+      "prefix": "NHR",
+      "style": "plain",
+      "sequence": "NHRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHR_hex",
+      "tier": "medium",
+      "prefix": "NHR",
+      "style": "hex",
+      "sequence": "NHRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHH_plain",
+      "tier": "medium",
+      "prefix": "NHH",
+      "style": "plain",
+      "sequence": "NHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_H",
+          8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHH_hex",
+      "tier": "medium",
+      "prefix": "NHH",
+      "style": "hex",
+      "sequence": "NHHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_H",
+          8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHN_plain",
+      "tier": "medium",
+      "prefix": "NHN",
+      "style": "plain",
+      "sequence": "NHNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NHN_hex",
+      "tier": "medium",
+      "prefix": "NHN",
+      "style": "hex",
+      "sequence": "NHNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_H",
+          8,
+          -11.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNR_plain",
+      "tier": "medium",
+      "prefix": "NNR",
+      "style": "plain",
+      "sequence": "NNRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNR_hex",
+      "tier": "medium",
+      "prefix": "NNR",
+      "style": "hex",
+      "sequence": "NNRRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_R",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNH_plain",
+      "tier": "medium",
+      "prefix": "NNH",
+      "style": "plain",
+      "sequence": "NNHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNH_hex",
+      "tier": "medium",
+      "prefix": "NNH",
+      "style": "hex",
+      "sequence": "NNHRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -6.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNN_plain",
+      "tier": "medium",
+      "prefix": "NNN",
+      "style": "plain",
+      "sequence": "NNNRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "medium_NNN_hex",
+      "tier": "medium",
+      "prefix": "NNN",
+      "style": "hex",
+      "sequence": "NNNRHR",
+      "elements": [
+        [
+          "face",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -26.0
+        ],
+        [
+          "paper_N",
+          0,
+          -20.8
+        ],
+        [
+          "paper_N",
+          0,
+          -15.6
+        ],
+        [
+          "base_medium_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_medium_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRR_plain",
+      "tier": "large",
+      "prefix": "RRR",
+      "style": "plain",
+      "sequence": "RRRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRR_one_hex",
+      "tier": "large",
+      "prefix": "RRR",
+      "style": "one_hex",
+      "sequence": "RRRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRR_hex_adjacent",
+      "tier": "large",
+      "prefix": "RRR",
+      "style": "hex_adjacent",
+      "sequence": "RRRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRR_hex_separated",
+      "tier": "large",
+      "prefix": "RRR",
+      "style": "hex_separated",
+      "sequence": "RRRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRH_plain",
+      "tier": "large",
+      "prefix": "RRH",
+      "style": "plain",
+      "sequence": "RRHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRH_one_hex",
+      "tier": "large",
+      "prefix": "RRH",
+      "style": "one_hex",
+      "sequence": "RRHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRH_hex_adjacent",
+      "tier": "large",
+      "prefix": "RRH",
+      "style": "hex_adjacent",
+      "sequence": "RRHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRH_hex_separated",
+      "tier": "large",
+      "prefix": "RRH",
+      "style": "hex_separated",
+      "sequence": "RRHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRN_plain",
+      "tier": "large",
+      "prefix": "RRN",
+      "style": "plain",
+      "sequence": "RRNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRN_one_hex",
+      "tier": "large",
+      "prefix": "RRN",
+      "style": "one_hex",
+      "sequence": "RRNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRN_hex_adjacent",
+      "tier": "large",
+      "prefix": "RRN",
+      "style": "hex_adjacent",
+      "sequence": "RRNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RRN_hex_separated",
+      "tier": "large",
+      "prefix": "RRN",
+      "style": "hex_separated",
+      "sequence": "RRNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHR_plain",
+      "tier": "large",
+      "prefix": "RHR",
+      "style": "plain",
+      "sequence": "RHRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHR_one_hex",
+      "tier": "large",
+      "prefix": "RHR",
+      "style": "one_hex",
+      "sequence": "RHRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHR_hex_adjacent",
+      "tier": "large",
+      "prefix": "RHR",
+      "style": "hex_adjacent",
+      "sequence": "RHRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHR_hex_separated",
+      "tier": "large",
+      "prefix": "RHR",
+      "style": "hex_separated",
+      "sequence": "RHRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHH_plain",
+      "tier": "large",
+      "prefix": "RHH",
+      "style": "plain",
+      "sequence": "RHHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHH_one_hex",
+      "tier": "large",
+      "prefix": "RHH",
+      "style": "one_hex",
+      "sequence": "RHHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHH_hex_adjacent",
+      "tier": "large",
+      "prefix": "RHH",
+      "style": "hex_adjacent",
+      "sequence": "RHHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHH_hex_separated",
+      "tier": "large",
+      "prefix": "RHH",
+      "style": "hex_separated",
+      "sequence": "RHHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_H",
+          16,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHN_plain",
+      "tier": "large",
+      "prefix": "RHN",
+      "style": "plain",
+      "sequence": "RHNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHN_one_hex",
+      "tier": "large",
+      "prefix": "RHN",
+      "style": "one_hex",
+      "sequence": "RHNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHN_hex_adjacent",
+      "tier": "large",
+      "prefix": "RHN",
+      "style": "hex_adjacent",
+      "sequence": "RHNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RHN_hex_separated",
+      "tier": "large",
+      "prefix": "RHN",
+      "style": "hex_separated",
+      "sequence": "RHNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNR_plain",
+      "tier": "large",
+      "prefix": "RNR",
+      "style": "plain",
+      "sequence": "RNRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNR_one_hex",
+      "tier": "large",
+      "prefix": "RNR",
+      "style": "one_hex",
+      "sequence": "RNRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNR_hex_adjacent",
+      "tier": "large",
+      "prefix": "RNR",
+      "style": "hex_adjacent",
+      "sequence": "RNRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNR_hex_separated",
+      "tier": "large",
+      "prefix": "RNR",
+      "style": "hex_separated",
+      "sequence": "RNRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNH_plain",
+      "tier": "large",
+      "prefix": "RNH",
+      "style": "plain",
+      "sequence": "RNHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNH_one_hex",
+      "tier": "large",
+      "prefix": "RNH",
+      "style": "one_hex",
+      "sequence": "RNHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNH_hex_adjacent",
+      "tier": "large",
+      "prefix": "RNH",
+      "style": "hex_adjacent",
+      "sequence": "RNHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNH_hex_separated",
+      "tier": "large",
+      "prefix": "RNH",
+      "style": "hex_separated",
+      "sequence": "RNHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNN_plain",
+      "tier": "large",
+      "prefix": "RNN",
+      "style": "plain",
+      "sequence": "RNNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNN_one_hex",
+      "tier": "large",
+      "prefix": "RNN",
+      "style": "one_hex",
+      "sequence": "RNNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNN_hex_adjacent",
+      "tier": "large",
+      "prefix": "RNN",
+      "style": "hex_adjacent",
+      "sequence": "RNNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_RNN_hex_separated",
+      "tier": "large",
+      "prefix": "RNN",
+      "style": "hex_separated",
+      "sequence": "RNNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRR_plain",
+      "tier": "large",
+      "prefix": "HRR",
+      "style": "plain",
+      "sequence": "HRRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRR_one_hex",
+      "tier": "large",
+      "prefix": "HRR",
+      "style": "one_hex",
+      "sequence": "HRRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRR_hex_adjacent",
+      "tier": "large",
+      "prefix": "HRR",
+      "style": "hex_adjacent",
+      "sequence": "HRRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRR_hex_separated",
+      "tier": "large",
+      "prefix": "HRR",
+      "style": "hex_separated",
+      "sequence": "HRRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRH_plain",
+      "tier": "large",
+      "prefix": "HRH",
+      "style": "plain",
+      "sequence": "HRHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRH_one_hex",
+      "tier": "large",
+      "prefix": "HRH",
+      "style": "one_hex",
+      "sequence": "HRHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRH_hex_adjacent",
+      "tier": "large",
+      "prefix": "HRH",
+      "style": "hex_adjacent",
+      "sequence": "HRHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRH_hex_separated",
+      "tier": "large",
+      "prefix": "HRH",
+      "style": "hex_separated",
+      "sequence": "HRHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRN_plain",
+      "tier": "large",
+      "prefix": "HRN",
+      "style": "plain",
+      "sequence": "HRNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRN_one_hex",
+      "tier": "large",
+      "prefix": "HRN",
+      "style": "one_hex",
+      "sequence": "HRNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRN_hex_adjacent",
+      "tier": "large",
+      "prefix": "HRN",
+      "style": "hex_adjacent",
+      "sequence": "HRNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HRN_hex_separated",
+      "tier": "large",
+      "prefix": "HRN",
+      "style": "hex_separated",
+      "sequence": "HRNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHR_plain",
+      "tier": "large",
+      "prefix": "HHR",
+      "style": "plain",
+      "sequence": "HHRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHR_one_hex",
+      "tier": "large",
+      "prefix": "HHR",
+      "style": "one_hex",
+      "sequence": "HHRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHR_hex_adjacent",
+      "tier": "large",
+      "prefix": "HHR",
+      "style": "hex_adjacent",
+      "sequence": "HHRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHR_hex_separated",
+      "tier": "large",
+      "prefix": "HHR",
+      "style": "hex_separated",
+      "sequence": "HHRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -30.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHH_plain",
+      "tier": "large",
+      "prefix": "HHH",
+      "style": "plain",
+      "sequence": "HHHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_H",
+          0,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHH_one_hex",
+      "tier": "large",
+      "prefix": "HHH",
+      "style": "one_hex",
+      "sequence": "HHHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_H",
+          0,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHH_hex_adjacent",
+      "tier": "large",
+      "prefix": "HHH",
+      "style": "hex_adjacent",
+      "sequence": "HHHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_H",
+          0,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHH_hex_separated",
+      "tier": "large",
+      "prefix": "HHH",
+      "style": "hex_separated",
+      "sequence": "HHHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -30.8
+        ],
+        [
+          "paper_H",
+          8,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHN_plain",
+      "tier": "large",
+      "prefix": "HHN",
+      "style": "plain",
+      "sequence": "HHNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHN_one_hex",
+      "tier": "large",
+      "prefix": "HHN",
+      "style": "one_hex",
+      "sequence": "HHNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHN_hex_adjacent",
+      "tier": "large",
+      "prefix": "HHN",
+      "style": "hex_adjacent",
+      "sequence": "HHNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HHN_hex_separated",
+      "tier": "large",
+      "prefix": "HHN",
+      "style": "hex_separated",
+      "sequence": "HHNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -30.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNR_plain",
+      "tier": "large",
+      "prefix": "HNR",
+      "style": "plain",
+      "sequence": "HNRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNR_one_hex",
+      "tier": "large",
+      "prefix": "HNR",
+      "style": "one_hex",
+      "sequence": "HNRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNR_hex_adjacent",
+      "tier": "large",
+      "prefix": "HNR",
+      "style": "hex_adjacent",
+      "sequence": "HNRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNR_hex_separated",
+      "tier": "large",
+      "prefix": "HNR",
+      "style": "hex_separated",
+      "sequence": "HNRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNH_plain",
+      "tier": "large",
+      "prefix": "HNH",
+      "style": "plain",
+      "sequence": "HNHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNH_one_hex",
+      "tier": "large",
+      "prefix": "HNH",
+      "style": "one_hex",
+      "sequence": "HNHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNH_hex_adjacent",
+      "tier": "large",
+      "prefix": "HNH",
+      "style": "hex_adjacent",
+      "sequence": "HNHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNH_hex_separated",
+      "tier": "large",
+      "prefix": "HNH",
+      "style": "hex_separated",
+      "sequence": "HNHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNN_plain",
+      "tier": "large",
+      "prefix": "HNN",
+      "style": "plain",
+      "sequence": "HNNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNN_one_hex",
+      "tier": "large",
+      "prefix": "HNN",
+      "style": "one_hex",
+      "sequence": "HNNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNN_hex_adjacent",
+      "tier": "large",
+      "prefix": "HNN",
+      "style": "hex_adjacent",
+      "sequence": "HNNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_HNN_hex_separated",
+      "tier": "large",
+      "prefix": "HNN",
+      "style": "hex_separated",
+      "sequence": "HNNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRR_plain",
+      "tier": "large",
+      "prefix": "NRR",
+      "style": "plain",
+      "sequence": "NRRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRR_one_hex",
+      "tier": "large",
+      "prefix": "NRR",
+      "style": "one_hex",
+      "sequence": "NRRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRR_hex_adjacent",
+      "tier": "large",
+      "prefix": "NRR",
+      "style": "hex_adjacent",
+      "sequence": "NRRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRR_hex_separated",
+      "tier": "large",
+      "prefix": "NRR",
+      "style": "hex_separated",
+      "sequence": "NRRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRH_plain",
+      "tier": "large",
+      "prefix": "NRH",
+      "style": "plain",
+      "sequence": "NRHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRH_one_hex",
+      "tier": "large",
+      "prefix": "NRH",
+      "style": "one_hex",
+      "sequence": "NRHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRH_hex_adjacent",
+      "tier": "large",
+      "prefix": "NRH",
+      "style": "hex_adjacent",
+      "sequence": "NRHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRH_hex_separated",
+      "tier": "large",
+      "prefix": "NRH",
+      "style": "hex_separated",
+      "sequence": "NRHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRN_plain",
+      "tier": "large",
+      "prefix": "NRN",
+      "style": "plain",
+      "sequence": "NRNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRN_one_hex",
+      "tier": "large",
+      "prefix": "NRN",
+      "style": "one_hex",
+      "sequence": "NRNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRN_hex_adjacent",
+      "tier": "large",
+      "prefix": "NRN",
+      "style": "hex_adjacent",
+      "sequence": "NRNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_R",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NRN_hex_separated",
+      "tier": "large",
+      "prefix": "NRN",
+      "style": "hex_separated",
+      "sequence": "NRNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_R",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHR_plain",
+      "tier": "large",
+      "prefix": "NHR",
+      "style": "plain",
+      "sequence": "NHRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHR_one_hex",
+      "tier": "large",
+      "prefix": "NHR",
+      "style": "one_hex",
+      "sequence": "NHRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHR_hex_adjacent",
+      "tier": "large",
+      "prefix": "NHR",
+      "style": "hex_adjacent",
+      "sequence": "NHRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHR_hex_separated",
+      "tier": "large",
+      "prefix": "NHR",
+      "style": "hex_separated",
+      "sequence": "NHRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHH_plain",
+      "tier": "large",
+      "prefix": "NHH",
+      "style": "plain",
+      "sequence": "NHHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHH_one_hex",
+      "tier": "large",
+      "prefix": "NHH",
+      "style": "one_hex",
+      "sequence": "NHHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHH_hex_adjacent",
+      "tier": "large",
+      "prefix": "NHH",
+      "style": "hex_adjacent",
+      "sequence": "NHHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_H",
+          8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHH_hex_separated",
+      "tier": "large",
+      "prefix": "NHH",
+      "style": "hex_separated",
+      "sequence": "NHHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_H",
+          16,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHN_plain",
+      "tier": "large",
+      "prefix": "NHN",
+      "style": "plain",
+      "sequence": "NHNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHN_one_hex",
+      "tier": "large",
+      "prefix": "NHN",
+      "style": "one_hex",
+      "sequence": "NHNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHN_hex_adjacent",
+      "tier": "large",
+      "prefix": "NHN",
+      "style": "hex_adjacent",
+      "sequence": "NHNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_H",
+          8,
+          -21.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NHN_hex_separated",
+      "tier": "large",
+      "prefix": "NHN",
+      "style": "hex_separated",
+      "sequence": "NHNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_H",
+          16,
+          -30.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNR_plain",
+      "tier": "large",
+      "prefix": "NNR",
+      "style": "plain",
+      "sequence": "NNRRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNR_one_hex",
+      "tier": "large",
+      "prefix": "NNR",
+      "style": "one_hex",
+      "sequence": "NNRRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNR_hex_adjacent",
+      "tier": "large",
+      "prefix": "NNR",
+      "style": "hex_adjacent",
+      "sequence": "NNRRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_R",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNR_hex_separated",
+      "tier": "large",
+      "prefix": "NNR",
+      "style": "hex_separated",
+      "sequence": "NNRHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_R",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNH_plain",
+      "tier": "large",
+      "prefix": "NNH",
+      "style": "plain",
+      "sequence": "NNHRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNH_one_hex",
+      "tier": "large",
+      "prefix": "NNH",
+      "style": "one_hex",
+      "sequence": "NNHRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNH_hex_adjacent",
+      "tier": "large",
+      "prefix": "NNH",
+      "style": "hex_adjacent",
+      "sequence": "NNHRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_H",
+          -8,
+          -17.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNH_hex_separated",
+      "tier": "large",
+      "prefix": "NNH",
+      "style": "hex_separated",
+      "sequence": "NNHHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_H",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNN_plain",
+      "tier": "large",
+      "prefix": "NNN",
+      "style": "plain",
+      "sequence": "NNNRRRRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_plain",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNN_one_hex",
+      "tier": "large",
+      "prefix": "NNN",
+      "style": "one_hex",
+      "sequence": "NNNRRHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_one_hex",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNN_hex_adjacent",
+      "tier": "large",
+      "prefix": "NNN",
+      "style": "hex_adjacent",
+      "sequence": "NNNRHHRRR",
+      "elements": [
+        [
+          "face",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -35.2
+        ],
+        [
+          "paper_N",
+          0,
+          -30.8
+        ],
+        [
+          "paper_N",
+          0,
+          -26.4
+        ],
+        [
+          "base_large_hex_adjacent",
+          0,
+          0
+        ],
+        [
+          "shadow_large_R",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "key": "large_NNN_hex_separated",
+      "tier": "large",
+      "prefix": "NNN",
+      "style": "hex_separated",
+      "sequence": "NNNHRRRRH",
+      "elements": [
+        [
+          "face",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -44.2
+        ],
+        [
+          "paper_N",
+          8,
+          -39.8
+        ],
+        [
+          "paper_N",
+          8,
+          -35.4
+        ],
+        [
+          "base_large_hex_separated",
+          0,
+          0
+        ],
+        [
+          "shadow_large_H",
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "notes": "Plan B approved thick ground card/pile shared art. Face perspective quad is unchanged; existing nw_card_faces_* stay compatible."
+}

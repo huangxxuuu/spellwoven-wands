@@ -59,18 +59,30 @@ function Wand:Sync()
     end
     local look = require("nw/visual").from_data(self.data)
     local broken=self.data.broken==true
+    local loaded=false
+    if not broken then
+        for _,card in pairs(self.data.cards) do
+            if card and card.spell_id=="torch" then loaded=true;break end
+        end
+    end
+    local glow_changed=self.inst:SetWandGlow(loaded)
     if broken then self.inst:AddTag("nw_broken") else self.inst:RemoveTag("nw_broken") end
     if self.inst._nw_look then
-        if not self.inst._nw_ready:value() or self.inst._nw_look:value() ~= look or self.inst._nw_broken and self.inst._nw_broken:value()~=broken then
+        local look_changed=not self.inst._nw_ready:value() or self.inst._nw_look:value()~=look
+            or self.inst._nw_broken:value()~=broken
+        if look_changed then
             if self.inst._nw_broken then self.inst._nw_broken:set(broken) end
             self.inst._nw_look:set(look)
             self.inst.components.inventoryitem.atlasname=require("nw/visual").atlas(look)
             self.inst.components.inventoryitem:ChangeImageName(require("nw/visual").icon(look,broken))
-            if self.inst._held_visual then self.inst._held_visual._look:set(look);self.inst._held_visual._broken:set(broken) end
+            if self.inst._held_visual and self.inst._held_visual:IsValid() then self.inst._held_visual:SetLook(look,broken) end
+        end
+        if glow_changed or look_changed then
             require("nw/visual").apply_dropped(self.inst, look)
         end
     end
     self.inst._nw_ready:set(true)
+    if self.inst._nw_passives then require("nw/passives").sync(self.inst) end
 end
 function Wand:InitializeNew(tier, source, theme, seed)
     if self.data then return end
@@ -229,8 +241,10 @@ function Wand:OnLoad(saved)
         end
     end
     self.data = U.copy(d)
+    local Cards=require("nw/cards")
+    if self.data.always_cast then self.data.always_cast=Cards.migrate_id(self.data.always_cast) end
     for _,card in ipairs(self.data.cards) do
-        if card then card.spell_id=require("nw/cards").migrate_id(card.spell_id) end
+        if card then card.spell_id=Cards.migrate_id(card.spell_id) end
     end
     if not U.finite(s.sanity_conversion) or s.sanity_conversion<=0 then
         self.data.stats.sanity_conversion=Generator.sanity_conversion
@@ -239,7 +253,9 @@ function Wand:OnLoad(saved)
         or self.data.config_revision~=math.floor(self.data.config_revision) then self.data.config_revision=1 end
     require("nw/card_identity").repair(self.data)
     ids={}
-    for _,card in ipairs(self.data.cards) do if card then ids[card.card_uid]=true end end
+    for _,card in ipairs(self.data.cards) do
+        if card and not Compiler.is_passive(card) then ids[card.card_uid]=true end
+    end
     r = self.data.runtime
     r.mana = math.max(0, math.min(s.mana_max, r.mana))
     r.remaining_cast = math.max(0, r.remaining_cast)

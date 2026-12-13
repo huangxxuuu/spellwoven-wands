@@ -33,4 +33,5 @@ add("dark",C.tiers.dark)
 for _,id in ipairs({"fire_trail","water_trail","lightning_trail"}) do
     add(id,require("nw/definitions").spells[id].tier)
 end
+for _,card in ipairs(require("nw/additional_spells")) do add(card.id,card.tier) end
 return M

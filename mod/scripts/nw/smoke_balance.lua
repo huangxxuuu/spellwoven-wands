@@ -49,9 +49,9 @@ function M.run()
     end
     local before_health=health.currenthealth
     prepare(1,10);cast()
-    near(sanity.current,0,"SAN exhausted first");near(hunger.current,9.6,"hunger covers SAN deficit")
+    near(sanity.current,0,"SAN exhausted first");near(hunger.current,9.4,"hunger covers SAN deficit")
     prepare(10,10);cast()
-    near(sanity.current,8.2,"sufficient SAN fee");near(hunger.current,10,"sufficient SAN preserves hunger")
+    near(sanity.current,7.8,"sufficient SAN fee");near(hunger.current,10,"sufficient SAN preserves hunger")
     prepare(0,.1);cast();near(hunger.current,0,"hunger clamps to zero")
     prepare(0,0);cast()
     near(health.currenthealth,before_health,"no immediate health fee")

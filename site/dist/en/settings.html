@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f2e6"><title>Mod Settings · Spellwoven Wands</title><link rel="icon" href="../assets/sigil.svg"><link rel="stylesheet" href="../style.css?v=cards-20261214"><script src="../language.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="top wrap"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">✧</span> Spellwoven Wands</a><span class="version-badge"><span data-mod-version>Local build v1.0.19</span></span><nav aria-label="Main navigation"><a href="index.html">Field guide</a><a href="wands.html">Wands</a><a href="materials.html">New Stuff</a><a href="spells.html">Spell archive</a><a href="combos.html">Spell Builds</a><a href="settings.html" aria-current="page">Mod Settings</a><a href="updates.html">Updates</a></nav></div></header><main id="main" class="wrap"><section class="pagehead"><div class="eyebrow"><i></i> SETTINGS　/　REFERENCE</div><h1>Mod Settings</h1>
+<p>Choose gameplay rules in the mod configuration when creating a world. In game, equip a wand and open the field guide for personal preferences. Administrators can also change global performance settings.</p></section>
+<div class="settings-layout"><aside class="settings-index" aria-label="Settings index"><a class="index-heading" href="#world">Mod configuration</a><a href="#general">General</a><a href="#drops">Drop rates</a><a href="#compatibility">Compatibility</a><a href="#performance">Performance</a><a href="#developer">Developer settings</a><a class="index-heading" href="#personal">In-game settings</a><a href="#preferences">Personal settings</a><a href="#global">Global performance</a></aside><div class="settings-content"><section class="chapter" id="world">
+<h2>Mod configuration</h2>
+<p>Open Spellwoven Wands in the mod settings when creating or managing a world. Restart the affected world to apply rule changes. Language, crafting filters and the client trail limit are local. Rejoin after changing them.</p>
+<h3 id="general">General</h3>
+<dl class="settings-list">
+<dt>Language / 语言</dt>
+<dd><p>Auto by default. Choose Auto, Chinese or English. Auto uses Chinese for Chinese game locales and English for all others.</p></dd>
+<dt>Base damage multiplier</dt>
+<dd><p>Defaults to 1×. Choose 0.5×, 0.75×, 1×, 1.25× or 1.5×. Scales spell cards’ base damage, including burn, explosion and planar damage. In-game values reflect the multiplier.</p></dd>
+<dt>World difficulty</dt>
+<dd><p>Fun is the default and keeps the original damage, mental cost, recharge and crafting rules. You can also choose Balanced or Balanced: Loot Only. The surface and caves can use different difficulties.</p><p>On both Balanced difficulties, repeated hits from one cast and its payloads deal 100%, 92%, 84.8% and so on, approaching 20%. The sequence resets after 10 seconds without a hit on that target. Each cast and target has its own sequence.</p><p>Balanced rules halve the mental conversion rate. If sanity runs short, 1 hunger covers 2 sanity. You can still cast when both run out. Mana Reduction supplies 20 mana instead of 30. New wands take 1.5× as long to recharge at base. Existing wands keep their values, and cards can still reduce recharge to zero. Refine both cores from boss loot at the Arcane Workbench, as bosses no longer drop them directly.</p><p>Balanced keeps card crafting. Balanced: Loot Only disables all spell card recipes, including engravings, notes and pitch modifiers. Wand, blank card, dust and core refining recipes remain available. Starter Wands still come with Spark Bolt. The base fallback card chance is five times higher.</p></dd>
+<dt>Instant casting</dt>
+<dd><p>Off by default. Turn it on to cast immediately without an attack animation. Hold to repeat, move to pause and stop to resume. Mana, cast delay and recharge still apply, with at most one cast per simulation tick.</p></dd>
+<dt>Default cast key</dt>
+<dd><p>Defaults to the right mouse button. The middle mouse button is also available. This binding is independent of base game controls. Players can override it in the guide’s personal settings, and the choice is saved with the character.</p></dd>
+<dt>Starting wand</dt>
+<dd><p>On by default. Each player gets a two-slot Starter Wand with Spark Bolt on first entering the world. Rejoining does not grant another. Turn it off to skip this gift.</p></dd>
+</dl>
+<h3 id="drops">Drop rates</h3>
+<p>All three settings offer 0×, 0.5×, 1×, 2×, 3×, 5× and 10×. Choose 0× to disable the corresponding drop. Multipliers change the chance of a drop, not its quantity.</p>
+<dl class="settings-list">
+<dt>Spell card drop rate</dt>
+<dd><p>Defaults to 1×. Scales creature drops of loose cards, including targeted, material-linked and fallback drops. The first boss reward is separate. Only eligible creatures with over 200 max health qualify for a fallback roll when neither a loose card nor a wand with cards dropped. The base chance is 0.01% on Fun and Balanced or 0.05% on Balanced: Loot Only, before this multiplier.</p></dd>
+<dt>Gathering and work spell card drop rate</dt>
+<dd><p>Uses the spell card drop rate by default. You can choose a separate multiplier from the list above. Applies to engraving card drops from picking, mining, harvesting barnacles and converting a staff at the Moon Stone.</p></dd>
+<dt>Regular boss wand drop rate</dt>
+<dd><p>Defaults to 1×. Scales the chance of a finished wand from regular bosses, capped at 100%. Bosses with a guaranteed Epic wand still drop it even at 0×.</p></dd>
+</dl>
+<h3 id="compatibility">Compatibility</h3>
+<dl class="settings-list">
+<dt>Disable crafting classes and tags</dt>
+<dd><p>Off by default, so the mod’s crafting filters are available. Turn it on to disable local class and tag filters if the interface conflicts with another mod. Balanced: Loot Only disables these filters automatically.</p></dd>
+<dt>Disable Dark Fog effects</dt>
+<dd><p>Off by default, so Dark Fog remains active. Turn it on to disable Dark Fog’s control effects on creatures and bosses if another mod conflicts with their behavior.</p></dd>
+</dl>
+<h3 id="performance">Performance</h3>
+<dl class="settings-list">
+<dt>Client trail segment limit</dt>
+<dd><p>Defaults to 1,700 segments. Choose Unlimited or 100, 500, 900, 1,300, 1,700, 2,100, 2,500, 2,900 or 3,300 segments. A personal choice saved in the guide takes priority over this initial value.</p><p>All trails displayed on this device share the limit. At 75%, new segments from other players and unowned casts are skipped. At 100%, your own new segments are skipped too. Existing segments fade naturally. Projectiles and damage are unaffected.</p></dd>
+<dt>Live projectiles per world</dt>
+<dd><p>Defaults to 600. Choose Unlimited or 25, 50, 100, 200, 300, 400, 500, 600, 700 or 800. The next two entity limits offer the same choices.</p><p>The surface and caves count separately. All players and unowned casts in a world share the limit. Only live projectiles and melee attacks count. Pending payloads reserve no space. New entities are skipped at capacity, but casting still spends mana and starts cooldowns.</p></dd>
+<dt>Timed spell entities per player</dt>
+<dd><p>Defaults to 200 per player. Choose Unlimited or one of the counts above. Each player’s sentries, storm clouds, lingering lights, stars and other timed spells share a limit. At capacity, new placements are skipped and existing ones expire normally.</p></dd>
+<dt>Permanent spell entities per world</dt>
+<dd><p>Defaults to 100. Choose Unlimited or one of the counts above. Crystals and payload eggs share a limit, counted separately on the surface and in caves. Once a cast and its payloads have created that many entities in total, further placements from the cast are skipped.</p><p>If the cast has room but the world is full, the oldest placement in that world is removed before the new one appears. This triggers neither a detonation nor a payload. Saves preserve creation order.</p></dd>
+<dt>Projectile travel limit</dt>
+<dd><p>Unlimited by default, so speed and lifetime determine travel. Choose 60, 120, 240, 480 or 960 world units to cap the total path length of each projectile. Payload projectiles count separately. Permanent fields and stars are exempt.</p></dd>
+<dt>Payload nesting limit</dt>
+<dd><p>Defaults to 5 levels. Choose any depth from 1 to 30 or turn the limit off. The root spell does not count. Only payloads beyond the limit are skipped when triggered. The root cast and existing projectiles continue.</p></dd>
+<dt>Out-of-bounds cleanup</dt>
+<dd><p>On by default. Only this mod’s spells are removed, either on reaching a natural boundary wall or 5 units beyond valid land or ocean where no wall exists. Removal triggers no payload or final effect. Turn it off to disable boundary cleanup.</p></dd>
+<dt>Permanent motion cleanup</dt>
+<dd><p>On by default. When a shard has more than 20 permanently moving crystals and payload eggs combined, those asleep for 16 continuous minutes are removed. Static traps and finite-lived stars are excluded. Turn it off to disable this cleanup.</p><p>Each entity follows the game’s active and sleeping regions independently. Sleep time accumulates even below the threshold, up to 20 minutes. Returning to an active region resets the timer.</p></dd>
+<dt>Sync performance across worlds</dt>
+<dd><p>On by default. Each world can opt out. Participating worlds share new in-game changes to entity limits, range, payload depth and cleanup switches. A world that opts out neither sends nor applies these changes.</p><p>Personal trails, difficulty and drop rates are excluded. Restarting restores the mod configuration without replaying previous temporary changes.</p></dd>
+</dl>
+<h3 id="developer">Developer settings</h3>
+<dl class="settings-list">
+<dt>Developer options</dt>
+<dd><p>Off by default. When enabled, administrators can temporarily adjust global performance settings in the guide or enter nw_help() in the remote console to view developer commands.</p></dd>
+<dt>Development load check</dt>
+<dd><p>Off by default. Choose On to run the general wand loading and casting check at startup. Alternatively, choose Boundary check only, Sleep cleanup check only or Balance check only to run just that check at startup.</p></dd>
+</dl>
+</section>
+<section class="chapter" id="personal">
+<h2>In-game settings</h2>
+<p>Select Guide on the wand panel. The first tab introduces the Arcane Workbench, Weapon Engraving Table and Arcane Recycler. The next tabs are Personal settings and Global performance.</p>
+<h3 id="preferences">Personal settings</h3>
+<p>These four preferences affect only you. The cast key is saved with your character. The other three settings are stored on this device.</p>
+<dl class="settings-list">
+<dt>Cast Direction</dt>
+<dd>Target Selection is the default. Aim at a boss’s head and the spell targets its feet. With nothing selected, you aim at the ground under the cursor. Mouse Direction always uses that ground point, so tree canopies do not affect aim, but pointing at a target’s upper body can miss. Changes apply one second after the last switch.</dd>
+<dt>Client trail segment limit</dt>
+<dd>Default 1700. Choose Unlimited, 100, 500, 900, 1300, 1700, 2100, 2500, 2900 or 3300. All players share one local trail budget. At 75% usage, new segments from other players stop appearing. At 100%, yours stop too. Existing segments fade naturally. Changes apply immediately.</dd>
+<dt>Character speech on spell limits</dt>
+<dd>On by default. Turn this off to silence limit warnings. Characters speak only when an entity count or payload depth limit takes effect, at most once per player every 30 seconds.</dd>
+<dt>Cast key</dt>
+<dd>Follows the host’s binding by default, initially the right mouse button. Select Change, press an eligible mouse button or keyboard key, then release it to save. Esc cancels recording. Left-click and wheel scrolling cannot be bound. Restore host default clears your override.</dd>
+</dl>
+<h3 id="global">Global performance</h3>
+<p>This tab shows the current world’s live values. Everyone can view them. Editing requires administrator access and developer options. Changes last until the world restarts, when the mod configuration takes effect again. Only worlds that opt into synchronization receive shared changes.</p>
+<p>The first three limits share the same choices: Unlimited, 25, 50, 100, 200, 300, 400, 500, 600, 700 or 800. The surface and caves keep separate counts.</p>
+<dl class="settings-list">
+<dt>Live projectiles per world</dt>
+<dd>Default 600. All casts in this world share the limit. Each projectile is checked just before it spawns. At capacity, new projectiles are skipped while other effects can continue. Payload projectiles count only when emitted.</dd>
+<dt>Timed spell entities per player</dt>
+<dd>Default 200 per player. Sentries, storm clouds, lingering lights, stars and other timed effects share the caster’s allowance. New spawns are skipped at capacity. Existing effects expire normally.</dd>
+<dt>Permanent spell entities per world</dt>
+<dd>Default 100. Crystals and payload eggs share a world limit. Each cast and its payloads also stop spawning them after creating that many in total. If only the world is full, new placements replace the oldest without detonation or payload release. Saves preserve their order.</dd>
+<dt>Projectile travel limit</dt>
+<dd>Unlimited by default. Choose 60, 120, 240, 480 or 960 world units. Each projectile tracks its own path length, including each payload projectile. Permanent fields and stars are exempt. Over-limit projectiles end normally on their next update. A legacy value of 30 becomes 60.</dd>
+<dt>Payload nesting limit</dt>
+<dd>Default 5 levels. Choose Unlimited or 1–30 levels. The initial spell does not count. Only payloads beyond the limit are skipped when triggered. Existing projectiles continue.</dd>
+<dt>Out-of-bounds cleanup</dt>
+<dd>On by default. Enabling this also checks existing spell entities from this mod. They are removed on reaching a natural boundary wall or, without a wall, 5 units beyond valid land or ocean. Cleanup skips payloads and final effects. Turn it off to disable boundary cleanup.</dd>
+<dt>Permanent motion cleanup</dt>
+<dd>On by default. When a world has more than 20 moving permanent crystals and payload eggs combined, those asleep for 16 consecutive minutes are removed. Sleep time accumulates even below the threshold, caps at 20 minutes and resets on waking. Static traps and finite-lived stars are excluded. Turning this off stops monitoring.</dd>
+</dl>
+</section></div></div></main><footer><div class="wrap foot"><span>✧ Spellwoven Wands / Survivor's Field Guide</span><span>A Don't Starve Together mod · <span data-mod-version>Local build v1.0.19</span></span></div><div class="wrap foot"><a href="https://github.com/huangxxuuu/spellwoven-wands" target="_blank" rel="noopener noreferrer">GitHub · Source and feedback</a></div></footer></body></html>

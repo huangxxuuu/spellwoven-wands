@@ -68,7 +68,7 @@ for _,inst in ipairs({"ocarina","kantele"}) do
         if new then
             local harp=inst=="kantele"
             add({id=id,name=prefix.." "..label,kind=harp and "note" or "projectile",tier=Instruments[inst].tier,mana=Instruments[inst].mana,
-                delay=Instruments.delay,damage=not harp and 0 or nil,speed=not harp and Instruments.ocarina.speed or nil,lifetime=not harp and Instruments.ocarina.lifetime or nil,
+                delay=Instruments[inst].delay,damage=not harp and 0 or nil,speed=not harp and Instruments.ocarina.speed or nil,lifetime=not harp and Instruments.ocarina.lifetime or nil,
                 halfangle=not harp and Instruments.ocarina.halfangle or nil,radius=harp and Instruments.kantele.radius or nil,
                 effect=harp and P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Garden.chord.sanity,interval=Garden.chord.cooldown})
                     or P.format("奏响此音，短程声波命中后留下 {duration} 秒标记，可用陶笛 C 引发回声。",{duration=Timing.mark_duration})})
@@ -85,7 +85,7 @@ M.notes.ocarina_g={instrument="ocarina",pitch=Instruments.ocarina_g_pitch,label=
 for _,row in ipairs(Instruments.extra_notes) do
     local id,label,pitch=unpack(row)
     M.notes[id]={instrument="kantele",pitch=pitch,label=label}
-    M.extra_notes[#M.extra_notes+1]={id=id,name=T("弦琴").." "..label,kind="note",tier=Instruments.kantele.tier,mana=Instruments.kantele.mana,delay=Instruments.delay,radius=Instruments.kantele.radius,
+    M.extra_notes[#M.extra_notes+1]={id=id,name=T("弦琴").." "..label,kind="note",tier=Instruments.kantele.tier,mana=Instruments.kantele.mana,delay=Instruments.kantele.delay,radius=Instruments.kantele.radius,
         effect=P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Garden.chord.sanity,interval=Garden.chord.cooldown})}
 end
 function M.resolve_tone(id,shift,beats)

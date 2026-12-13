@@ -4,6 +4,10 @@ local LIFE=6*FRAME
 local now,tick,created,removed,started,cancelled,tail_plays=0,nil,0,0,0,0,0
 local dedicated=false
 local heads={}
+EmitterManager={AddEmitter=function(_,v,_,fn) v.post=fn end}
+local function post()
+    for _,s in ipairs(heads) do if s.valid and s._visual.post then s._visual.post() end end
+end
 local noop=function() end
 ANIM_ORIENTATION={BillBoard=2}
 TheCamera={heading=0,pitch=35}
@@ -38,6 +42,9 @@ local function sprite()
         assert(age>=0 and age<clip+.00001)
         fx.times[#fx.times+1]=age;fx.age=age
     end
+    fx.Transform.SetRotation=noop
+    fx.AnimState.SetMultColour=noop
+    fx.AnimState.SetScale,fx.AnimState.SetFinalOffset,fx.AnimState.Pause=noop,noop,noop
     fx.AddTag=noop
     fx.IsValid=function() return fx.valid end
     fx.Remove=function() assert(fx.valid);fx.valid=false;removed=removed+1 end
@@ -49,6 +56,7 @@ local function shot(id,guid,scale,heading)
     s.Transform={GetWorldPosition=function() return s.x,0,s.z end,GetRotation=function() return s.rotation end}
     s.Physics={GetVelocity=function() return s.vx,0,s.vz end}
     s._visual=sprite()
+    s._visual.Transform.GetWorldPosition=function() return s.x,1.6,s.z end
     s._height={value=function() return 1.6 end}
     s._size={value=function() return s.scale end}
     if heading then s._launch_heading={value=function() return heading+4 end} end
@@ -67,7 +75,7 @@ local function advance(motions,dt)
         if dx~=0 or dz~=0 then s.rotation=-math.atan2(dz,dx)*180/math.pi end
     end
     now=now+dt
-    if tick then tick(TheWorld) end
+    if tick then tick(TheWorld);post() end
 end
 local function retire()
     for _,s in ipairs(heads) do s.valid=false end
@@ -276,7 +284,7 @@ for camera=0,3 do
         arrow.x,arrow.z=arrow.x+dx,arrow.z+dz
         arrow.vx,arrow.vz=dx/FRAME,dz/FRAME
         arrow.rotation=-heading*180/math.pi-45 -- next motor direction differs
-        now=now+FRAME;tick(TheWorld)
+        now=now+FRAME;tick(TheWorld);post()
         local fresh=connected(arrow,heading)
         local head=tonumber(arrow._visual.anim:match("_dir_(%d+)$"))
         local tail=tonumber(fresh.fx.anim:match("_dir_(%d+)$"))
@@ -402,9 +410,11 @@ for _,kind in ipairs(specials) do
     local ordinary=Flight.trail_timing(1,kind)
     local slots=kind=="flint_lance" and 128 or math.ceil(life/interval-.000001)
     assert(life>ordinary and state.slots==slots)
-    for _=1,15 do
+    -- Slime emits discrete drops. At 2.5x scale three 5-frame gaps
+    -- leave the oldest drop a fraction short of its final third on tick 15.
+    for _=1,(kind=="slime" and 16 or 15) do
         s.x=s.x+26*FRAME;s.vx=26;s.vz=0;s.rotation=90
-        now=now+FRAME;tick(TheWorld)
+        now=now+FRAME;tick(TheWorld);post()
         assert(s._visual.anim==kind.."_dir_"..Flight.direction(0,kind),"special head must follow actual motion")
     end
     local parts=ordered_parts(s)
@@ -415,7 +425,7 @@ for _,kind in ipairs(specials) do
         near(part.lifetime,life);near(part.fx.scale,2.5)
         ages[math.floor((now-part.born)/life*3+.000001)]=true
     end
-    assert(ages[0] and ages[1] and ages[2],"special trails must show young, middle and fading fragments together")
+    assert(ages[0] and ages[1] and ages[2],kind.." trails must show young, middle and fading fragments together")
     local count=(kind=="flint_lance" or kind=="end_beam") and 128 or 32
     assert(Flight.direction_count(kind)==count)
     if kind=="tri_electric" then

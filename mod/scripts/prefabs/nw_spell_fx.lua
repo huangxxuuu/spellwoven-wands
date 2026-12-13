@@ -1,7 +1,7 @@
 local C=require("nw/constants/prefabs").spell_fx
 local Light=require("nw/constants/modifiers").cards.light
 local assets={Asset("ANIM","anim/shock_fx.zip"),Asset("ANIM","anim/nw_electric_arc.zip"),Asset("ANIM","anim/nw_objects.zip"),Asset("ANIM","anim/explode.zip"),Asset("ANIM","anim/swap_spear.zip"),
-    Asset("ANIM","anim/swap_glasscutter.zip"),Asset("ANIM","anim/swap_axe.zip")}
+    Asset("ANIM","anim/swap_glasscutter.zip"),Asset("ANIM","anim/swap_axe.zip"),Asset("ANIM","anim/nw_chain_arc.zip")}
 local layout=require("nw/fx_layout")
 local function setup_arc(inst)
     inst._dx=net_float(inst.GUID,"nw_arc.dx","nw_arcdirty")
@@ -10,12 +10,36 @@ local function setup_arc(inst)
     inst._lift=net_float(inst.GUID,"nw_arc.lift","nw_arcdirty")
     inst._contact=net_entity(inst.GUID,"nw_arc.contact","nw_arcdirty")
     inst._shockanim=net_string(inst.GUID,"nw_arc.shockanim","nw_arcdirty")
+    inst._chain_step=net_float(inst.GUID,"nw_arc.chain_step","nw_arcdirty")
+    inst._chain_size=net_float(inst.GUID,"nw_arc.chain_size","nw_arcdirty")
+    inst._nw_trail_userid=net_string(inst.GUID,"nw_arc.trail_userid","nw_arcdirty")
+    inst._twin_source=net_entity(inst.GUID,"nw_arc.twin_source","nw_arcdirty")
     local refresh=require("nw/electric_visual").attach(inst)
     if TheWorld.ismastersim then
-        inst.SetSpan=function(_,dx,dz,target,dy,source_visual_lift)
+        inst.SetTwinArc=function(_,mode,dx,dz,target,dy,size,userid,source)
+            inst._dx:set(dx);inst._dy:set(dy or 0);inst._dz:set(dz)
+            inst._lift:set(0)
+            inst._chain_size:set(size or 1)
+            inst._nw_trail_userid:set(userid or "")
+            inst._twin_source:set(source)
+            inst._contact:set(target)
+            inst._shockanim:set("")
+            inst._chain_step:set(mode)
+            if refresh then refresh() end
+        end
+        inst.SetSpan=function(_,dx,dz,target,dy,source_visual_lift,hop,size,userid,backfire)
             inst._dx:set(dx);inst._dy:set(dy or 0);inst._dz:set(dz)
             inst._lift:set(source_visual_lift or 0)
-            if target then
+            if hop then
+                -- A hit can kill/remove its target before replication. Keep the
+                -- actual event on the frozen span, independent of net_entity.
+                inst._chain_size:set(size or 1)
+                inst._nw_trail_userid:set(userid or "")
+                -- Only the wrapping net follows a surviving target. The
+                -- replicated chord and its impact remain at the actual hit.
+                inst._contact:set(target)
+                inst._chain_step:set(require("nw/chain_visual").encode(hop,target~=nil,backfire))
+            elseif target then
                 local _,size,height=GetCombatFxSize(target)
                 inst._shockanim:set(GetElectrocuteFxAnim(size,height))
                 inst._contact:set(target)
@@ -68,7 +92,7 @@ local function effect(name,animation,seconds,light)
     return Prefab(name,function()
         local inst=CreateEntity()
         inst.entity:AddTransform()
-        if name=="nw_moon_impact_fx" or animation=="blast" then inst.entity:AddSoundEmitter() end
+        if name=="nw_moon_impact_fx" or name=="nw_spore_burst_sound" or animation=="blast" then inst.entity:AddSoundEmitter() end
         if animation then
             inst.entity:AddAnimState()
             inst.AnimState:SetBank("nw_objects");inst.AnimState:SetBuild("nw_objects")
@@ -84,12 +108,16 @@ local function effect(name,animation,seconds,light)
         inst.entity:AddNetwork();inst:AddTag("FX");inst:AddTag("NOCLICK")
         if name=="nw_arc_fx" then
             setup_arc(inst)
-        elseif name=="nw_moon_impact_fx" then
+        elseif name=="nw_moon_impact_fx" or name=="nw_spore_burst_sound" then
             if TheWorld.ismastersim then
-                inst.SetRadius=function()
+                inst.SetRadius=function(_,radius)
                     if inst._nw_burst_started then return end
                     inst._nw_burst_started=true
-                    inst.SoundEmitter:PlaySound("dontstarve/common/meteor_impact")
+                    if name=="nw_spore_burst_sound" then
+                        inst.SoundEmitter:PlaySound("dontstarve/common/blackpowder_explo",nil,C.soft_blast_volume)
+                    else
+                        inst.SoundEmitter:PlaySound("dontstarve/common/meteor_impact")
+                    end
                 end
             end
         elseif animation=="blast" then
@@ -128,11 +156,14 @@ local function effect(name,animation,seconds,light)
 end
 local weapon_fx=require("nw/weapon_visual")
 local effects={Prefab("nw_ground_shock_fx",ground_shock,assets),
+    Prefab("nw_chain_glow",function() return require("nw/chain_visual").make_glow() end,
+        {Asset("IMAGE","fx/nw_chain_glow.tex"),Asset("SHADER","shaders/vfx_particle_add.ksh")}),
     Prefab("nw_silent_explode_small",silent_explosion,assets),
     effect("nw_arc_fx",nil,C.arc_lifetime),effect("nw_heal_fx","heal",C.heal_lifetime),
     effect("nw_blast_fx","blast",C.blast_lifetime),effect("nw_lighter_burst_fx","blast",C.blast_lifetime),effect("nw_afterlight",nil,Light.duration,true),
     effect("nw_moon_impact_fx",nil,C.moon_impact_lifetime),
     effect("nw_soft_blast_fx","blast",C.blast_lifetime),
+    effect("nw_spore_burst_sound",nil,C.blast_lifetime),
     effect("nw_crystal_burst_fx","blast",C.blast_lifetime),
     effect("nw_flyinglight",nil,nil,true)}
 local function reel_fx(name,build,symbol,anim)

@@ -1,6 +1,10 @@
 local C=require("nw/constants/motion")
+local Stage=require("nw/flight_stage")
+local Projectile=require("nw/constants/projectiles")
+local orb_step=Projectile.effects.grow_orb.speed_step/Projectile.cards.grow_orb.speed
 local Effects=require("nw/spell_effects")
 local Targeting=require("nw/targeting")
+local Position=require("nw/position_spells")
 local Policy=require("nw/target_policy")
 local Limits=require("nw/spell_limits")
 local M={}
@@ -44,6 +48,11 @@ local function orbit_velocity(s,dt,x,z,tx,tz,tvx,tvz,ax,az)
     if acceleration>C.orbit.max_acceleration then ax,az=ax*C.orbit.max_acceleration/acceleration,az*C.orbit.max_acceleration/acceleration end
     return vx+ax*dt,vz+az*dt
 end
+M.orbit_velocity=orbit_velocity
+local function seekable(s,e,flags)
+    if s.p and s.p.id=="swapper" then return Position.swap_target(s.owner,e,flags) end
+    return Targeting.accepts(s.owner,e,flags,CONTACT_TARGETS)
+end
 function M.seek(s,f)
     local best,best_score
     local hx,hz=math.cos(s.heading),math.sin(s.heading)
@@ -52,7 +61,9 @@ function M.seek(s,f)
     local filter=impact.filters[key]
     local flags=Policy.flags(s.p)
     local candidates
-    if key=="oceanfishingrod" then
+    if s.p and s.p.id=="swapper" then
+        candidates=TheSim:FindEntities(s.x,0,s.z,f.radius,nil,Targeting.scan_exclude,Position.swap_tags)
+    elseif key=="oceanfishingrod" then
         candidates=TheSim:FindEntities(s.x,0,s.z,f.radius,nil,Targeting.scan_exclude,require("nw/ocean_reel").target_tags)
     elseif filter then
         candidates=TheSim:FindEntities(s.x,0,s.z,f.radius,{filter},{"INLIMBO","FX"})
@@ -68,7 +79,7 @@ function M.seek(s,f)
             local rx,rz=x-s.x,z-s.z
             local d2=rx*rx+rz*rz
             if d2<=f.radius*f.radius and (filter and impact.accepts(key,e) and Targeting.accepts(s.owner,e,flags,TOOL_TARGETS)
-                or not filter and Targeting.accepts(s.owner,e,flags,CONTACT_TARGETS)) then
+                or not filter and seekable(s,e,flags)) then
                 local dist=math.sqrt(d2)
                 local dot=dist>C.distance_epsilon and clamp((hx*rx+hz*rz)/dist,-1,1) or 1
                 local speed=s.vx and math.sqrt(s.vx*s.vx+s.vz*s.vz) or s.speed or 0
@@ -94,11 +105,11 @@ local function seek_cached(s,key,f)
         local filter=impact.filters[kind]
         local flags=Policy.flags(s.p)
         if filter and impact.accepts(kind,e) and Targeting.accepts(s.owner,e,flags,TOOL_TARGETS)
-            or not filter and Targeting.accepts(s.owner,e,flags,CONTACT_TARGETS) then return e end
+            or not filter and seekable(s,e,flags) then return e end
         state.target=nil;state.next_search=nil
     end
 end
-local function propulsion(s,dt)
+local function propulsion(s,dt,resolve_target)
     local f=s.p.flags
     local ax,az,damping=0,0,s.drag or 0
     local guided=false
@@ -107,7 +118,7 @@ local function propulsion(s,dt)
     for _,key in ipairs({"homing","homing_short"}) do
         local h=f[key]
         if h then
-            local target=seek_cached(s,key,h)
+            local target=resolve_target(s,key,h)
             if target then
                 guided=true
                 turn_rate=math.max(turn_rate,h.turn_rate or C.homing.turn_rate)
@@ -131,13 +142,25 @@ local function propulsion(s,dt)
         s.vx,s.vz=speed*math.cos(angle),speed*math.sin(angle)
     end
 end
-function M.steer(inst,s,dt)
+function M.steer(inst,s,dt,resolve_target)
     local f=s.p.flags
     if s.vx==nil then M.reset(s,s.dx or 1,s.dz or 0) end
     dt=math.max(0,dt)
     if dt==0 then return true end
     local heading_before=s.vx*s.vx+s.vz*s.vz>C.velocity_epsilon_squared and math.atan2(s.vz,s.vx) or s.heading
-    propulsion(s,dt)
+    resolve_target=resolve_target or seek_cached
+    if s.p.id=="grow_orb" then
+        -- Apply each change once to the current heading, including after a
+        -- bounce. Use the launch multiplier even if a tick skips a stage.
+        local factor=1+(Stage.at(s.p.id,s.age)-1)*orb_step
+        local previous=s.orb_speed_factor or 1
+        if factor~=previous then
+            local ratio=factor/previous
+            s.vx,s.vz=Limits.limit_velocity(s.vx*ratio,s.vz*ratio)
+            s.orb_speed_factor=factor
+        end
+    end
+    propulsion(s,dt,resolve_target)
     if f.accelerate then
         local factor=C.acceleration.initial_factor+C.acceleration.gain*math.min(1,s.age/C.acceleration.duration)
         local ratio=factor/(s.accel_factor or C.acceleration.initial_factor)
@@ -191,7 +214,7 @@ function M.steer(inst,s,dt)
             local ox,_,oz=s.owner.Transform:GetWorldPosition()
             a=M.turn(a,math.atan2(oz-s.z,ox-s.x),C.returning.turn_rate*DEGREES*dt)
         elseif f.homing_rotate then
-            local target=seek_cached(s,"homing_rotate",f.homing_rotate)
+            local target=resolve_target(s,"homing_rotate",f.homing_rotate)
             if target then
                 local tx,_,tz=target.Transform:GetWorldPosition()
                 a=M.turn(a,math.atan2(tz-s.z,tx-s.x),f.homing_rotate.turn_rate*DEGREES*dt)

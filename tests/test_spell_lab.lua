@@ -21,27 +21,28 @@ for _,page in ipairs(Kit.pages) do
         assert(compile(seq).projectile_count>0)
     end
 end
-assert(n==188 and #Cards.order==227 and Cards.codes.weak_homing==25)
+assert(n==195 and #Cards.order==231 and Cards.bycode[25]=="homing_rotate")
 assert(Cards.codes.frost_timer==45 and Cards.codes.mana_reduce==46 and Cards.codes.repeat_3==49)
 for _,seq in ipairs({{"repeat_2","double","spark","arrow"},{"double","spark","repeat_2","arrow"}}) do
     local p=compile(seq)
-    assert(p.projectile_count==4 and p.mana_spent==50)
+    assert(p.projectile_count==4 and p.mana_spent==40)
     assert(p.blocks[1].copies==2 and #p.blocks[1].projectiles==2)
     for i,id in ipairs({"spark","arrow"}) do assert(p.blocks[1].projectiles[i].id==id) end
 end
 local outer=compile({"repeat_2","arrow_hit","slash"})
 local inner=compile({"arrow_hit","repeat_2","slash"})
-assert(outer.projectile_count==4 and inner.projectile_count==3 and outer.mana_spent==66 and inner.mana_spent==66)
+assert(outer.projectile_count==4 and inner.projectile_count==3 and outer.mana_spent==58 and inner.mana_spent==58)
 assert(#outer.blocks==2 and outer.blocks[1].copies==2 and #outer.blocks[1].projectiles==1)
 assert(#inner.blocks[2].projectiles==1 and inner.blocks[2].copies==2)
 local quad=compile({"repeat_4","arrow_hit","frost"})
-assert(quad.projectile_count==8 and quad.mana_spent==92)
+assert(quad.projectile_count==8 and quad.mana_spent==63)
 local resolve=require("nw/cast_templates").resolver()
-assert(quad.blocks[1].copies==4)
+local fraction=quad.blocks[1].copy_damage
+assert(quad.blocks[1].copies==4 and fraction==.60)
 for i=1,4 do
-    local p=resolve(quad.blocks[1].projectiles[1],.45,i>1)
-    local ice=resolve(quad.blocks[p.payload].projectiles[1],.45,i>1)
-    assert(math.abs(p.damage-9.9)<.001 and math.abs(ice.damage-4.05)<.001)
+    local p=resolve(quad.blocks[1].projectiles[1],fraction,i>1)
+    local ice=resolve(quad.blocks[p.payload].projectiles[1],fraction,i>1)
+    assert(math.abs(p.damage-14.4)<.001 and math.abs(ice.damage-4.8)<.001)
     assert((ice.freeze~=nil)==(i==1))
 end
 local fan=compile({"trident_cast","arrow_hit","slash","heavy","fire"})
@@ -49,12 +50,12 @@ local lanes=fan.blocks[1].projectiles
 assert(#lanes==3 and lanes[1].formation==-20 and lanes[2].formation==0 and lanes[3].formation==20)
 assert(fan.blocks[lanes[1].payload].projectiles[1].formation==nil)
 local mod=compile({"heavy_shot","arrow"}).blocks[1].projectiles[1]
-assert(mod.damage==34 and mod.speed==16.25 and mod.spread>=2)
+assert(mod.damage==42 and mod.speed==16.25 and mod.spread>=2)
 local voices=compile({"repeat_4","chord_d"}).blocks[1]
 assert(voices.copies==4 and #voices.projectiles==1)
-assert(not resolve(voices.projectiles[1],.45,false).suppress_support and resolve(voices.projectiles[1],.45,true).suppress_support)
+assert(not resolve(voices.projectiles[1],voices.copy_damage,false).suppress_support and resolve(voices.projectiles[1],voices.copy_damage,true).suppress_support)
 local six=compile({"repeat_3","repeat_2","mana_reduce","spark"})
-assert(six.projectile_count==6 and six.mana_spent==60 and #six.trace==4)
+assert(six.projectile_count==6 and six.mana_spent==47 and #six.trace==4)
 local discounted=compile({"mana_reduce","repeat_3","arrow"})
 assert(discounted.mana_spent==28 and discounted.mana_required==28 and discounted.projectile_count==3)
 local exact=compile({"repeat_2","repeat_2","scatter"})
@@ -64,7 +65,7 @@ w.cards={{spell_id="spark",card_uid="s"},{spell_id="repeat_2",card_uid="r"}}
 w.runtime=C.initial(w.cards,w.stats,3)
 w.runtime=assert(C.compile(w)).next_state
 local wrapped=assert(C.compile(w))
-assert(wrapped.wrapped and wrapped.projectile_count==2 and wrapped.mana_spent==40 and #wrapped.next_state.deck==2)
+assert(wrapped.wrapped and wrapped.projectile_count==2 and wrapped.mana_spent==29 and #wrapped.next_state.deck==2)
 w.stats.cast_delay=.45;w.stats.recharge=.6
 w.cards={{spell_id="recharge_down",card_uid="r"},{spell_id="spark",card_uid="s"},{spell_id="heavy",card_uid="h"}}
 w.runtime=C.initial(w.cards,w.stats,3)
@@ -72,8 +73,8 @@ local fast=assert(C.compile(w))
 assert(not fast.recharged and math.abs(fast.next_state.reload_delta+.43)<1e-9)
 w.runtime=fast.next_state
 local last=assert(C.compile(w))
-assert(last.recharged and math.abs(last.next_state.remaining_recharge-.27)<1e-9 and last.next_state.reload_delta==0)
-local halfangles={spark=3,arrow=1,heavy=4,scatter=2.5,fire=2.25,frost=2.25}
+assert(last.recharged and math.abs(last.next_state.remaining_recharge-.37)<1e-9 and last.next_state.reload_delta==0)
+local halfangles={spark=3,arrow=.5,heavy=5,scatter=3,fire=2.75,frost=1.5}
 for _,id in ipairs(D.bullets) do
     for _,suffix in ipairs({"","_hit","_timer"}) do
         local spell=id..suffix
@@ -81,14 +82,14 @@ for _,id in ipairs(D.bullets) do
         local precise=compile({"precision",spell,"slash"}).blocks[1].projectiles[1]
         assert(normal.spread==halfangles[id] and precise.spread==math.max(0,halfangles[id]-2))
         if id=="scatter" then
-            assert(precise.angles[1]==-10 and precise.angles[2]==0 and precise.angles[3]==10)
+            assert(precise.angles[1]==-14 and precise.angles[2]==0 and precise.angles[3]==14)
         end
     end
     for _,mode in ipairs({"hit","timer"}) do
         local base=D.spells[id];local p=compile({id.."_"..mode,"slash"})
         local carrier=p.blocks[1].projectiles[1]
         assert(carrier.event==mode and carrier.base==id and carrier.damage==base.damage)
-        assert(p.mana_spent==base.mana+(mode=="hit" and 4 or 5)+19)
+        assert(p.mana_spent==base.mana+(mode=="hit" and 4 or 5)+20)
         assert(p.blocks[carrier.payload].projectiles[1].kind=="melee")
     end
 end

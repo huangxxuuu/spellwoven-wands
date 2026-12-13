@@ -78,15 +78,29 @@ function M.point(wand,player,pos,actions,right)
     if right and M.input_allowed(player) and M.available(wand,player,pos)
         and TheWorld.Map:IsPassableAtPoint(pos.x,0,pos.z,true) then actions[#actions+1]=ACTIONS.NW_CAST end
 end
+local function pick_input(player,picker,native)
+    local _,action=picker:DoGetMouseActions()
+    if action or native or TheInput:GetHUDEntityUnderMouse()
+        or player.components.playercontroller:IsAOETargeting() then return action end
+
+    -- The native darkness filter discards wand actions. Retry only the ground
+    -- cast, without passing an unseen entity to the picker or the server.
+    local pos=TheInput:GetWorldPosition()
+    local target=TheInput:GetWorldEntityUnderMouse()
+    if target then
+        if target==player or CanEntitySeeTarget(player,target) then return end
+    elseif CanEntitySeePoint(player,pos:Get()) then return end
+    local actions=picker:GetRightClickActions(pos,nil)
+    local cast=actions and actions[1]
+    if cast and cast.action==ACTIONS.NW_CAST and not cast.target then return cast end
+end
 function M.input_action(player,native)
     local picker=player.components.playeractionpicker
     local previous=player._nw_cast_pick
     player._nw_cast_pick=native and "native" or "cast"
-    -- Omitted coordinates select the native local-input path, including its
-    -- visibility checks. Explicit coordinates are reserved for remote RPCs.
-    local ok,_,action=pcall(picker.DoGetMouseActions,picker)
+    local ok,action=pcall(pick_input,player,picker,native)
     player._nw_cast_pick=previous
-    if not ok then error(_,0) end
+    if not ok then error(action,0) end
     return action
 end
 function M.equipped(wand,player,target,actions,right)

@@ -30,16 +30,17 @@ function M.attach(inst,caster,p,resolve)
     inst._nw_field_effects_attached=true
     local f=p.flags or {}
     require("nw/dark_fog").attach(inst,caster,p)
+    if f.halo then require("nw/searing_halo").attach(inst,p) end
     if f.light then
         local glow=SpawnPrefab("nw_flyinglight")
         glow.entity:SetParent(inst.entity)
         inst:ListenForEvent("onremove",function() if glow:IsValid() then glow:Remove() end end)
     end
     if not (f.halo or f.twin_arc or f.side_embers) then return end
-    local s={owner=caster,p=p,x=0,z=0,dx=1,dz=0,height=C.attached.height,travelled=0,
-        context={side_left=C.attached.side_left,side_groups=0,arcs={}}}
+    local s={inst=inst,owner=caster,p=p,x=0,z=0,dx=1,dz=0,height=C.attached.height,travelled=0}
     inst._nw_effects=s
-    inst:DoPeriodicTask(C.attached.interval,function()
+    local period=f.twin_arc and FRAMES or C.attached.interval
+    inst:DoPeriodicTask(period,function()
         if inst._nw_stored and inst:IsAsleep() then return end
         if resolve then s.owner=resolve() else s.owner=caster end
         if not s.owner or not s.owner:IsValid() then return end

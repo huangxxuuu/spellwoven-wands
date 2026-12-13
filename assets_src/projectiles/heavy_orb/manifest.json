@@ -1,0 +1,20 @@
+{
+  "bank": "nw_heavy_orb",
+  "fps": 30,
+  "source": "tools/build_heavy_orb.py",
+  "clips": {
+    "fly1": 36,
+    "fly2": 36,
+    "fly3": 36,
+    "impact": 6,
+    "ring": 11,
+    "rock1": 18,
+    "rock2": 18,
+    "rock3": 18,
+    "rock4": 18
+  },
+  "symbols": 20,
+  "atlas_count": 1,
+  "units_per_world_unit": 150,
+  "canvas_units": 240
+}

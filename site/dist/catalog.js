@@ -176,7 +176,7 @@ function makeGroup(title, matches, level = "h2") {
 }
 
 async function loadCatalog() {
-    const response = await fetch(english ? "../catalog.en.json" : "catalog.json");
+    const response = await fetch(english ? "../catalog.en.json?v=cards-20261214" : "catalog.json?v=cards-20261214");
     if (!response.ok) throw new Error("catalog unavailable");
     const {cards, tags} = await response.json();
     for (const tag of [{id: "", text: t("全部标签", "All tags")}, ...tags]) {

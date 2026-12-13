@@ -1,6 +1,7 @@
 -- Exercise the actual local field scheduler, including replicated size,
 -- moving/rotating parents, independent members and both removal paths.
 local now,created,removed,started,cancelled=0,0,0,0,0
+local ambient,night=1,false
 local dedicated=false
 local noop=function() end
 GetTime=function() return now end
@@ -9,11 +10,26 @@ TheNet={IsDedicated=function() return dedicated end}
 ANIM_ORIENTATION={BillBoard=2}
 local function events(e)
     e.events={}
-    function e:ListenForEvent(name,fn) self.events[name]=fn end
-    function e:RemoveEventCallback(name,fn) if self.events[name]==fn then self.events[name]=nil end end
+    function e:ListenForEvent(name,fn)
+        self.events[name]=self.events[name] or {}
+        self.events[name][fn]=true
+    end
+    function e:RemoveEventCallback(name,fn)
+        if self.events[name] then
+            self.events[name][fn]=nil
+            if not next(self.events[name]) then self.events[name]=nil end
+        end
+    end
+    function e:PushEvent(name)
+        local list={}
+        for fn in pairs(self.events[name] or {}) do list[#list+1]=fn end
+        for _,fn in ipairs(list) do fn() end
+    end
     return e
 end
-TheWorld=events({})
+TheWorld=events({components={ambientlighting={GetVisualAmbientValue=function() return ambient end}}})
+ThePlayer={IsValid=function() return true end,components={playervision={HasNightVision=function() return night end}}}
+TheSim={GetLightAtPoint=function() return 0 end}
 function TheWorld:DoPeriodicTask(period,fn)
     assert(period==1/30 and not self.tick,"all fields share one task")
     started=started+1;self.tick=fn
@@ -24,12 +40,19 @@ CreateEntity=function()
     local e={valid=true,visible=true,entity={},Transform={},AnimState={}}
     for _,name in ipairs({"AddTransform","AddAnimState","SetCanSleep"}) do e.entity[name]=noop end
     e.entity.SetParent=function() error("members must not inherit parent transform") end
+    e.Transform.SetFourFaced=noop
+    e.Transform.SetRotation=function(_,a) e.rotation=a end
+    e.entity.AddDynamicShadow=function() e.DynamicShadow={SetSize=noop,Enable=noop} end
     e.Transform.SetPosition=function(_,x,y,z) e.x,e.y,e.z=x,y,z end
     e.Transform.SetScale=function(_,x,y,z) assert(x==y and y==z);e.scale=x end
-    for _,name in ipairs({"SetBank","SetBuild","SetOrientation","SetLightOverride"}) do e.AnimState[name]=noop end
+    for _,name in ipairs({"SetBuild","SetOrientation","SetLightOverride","Pause","SetFinalOffset","SetScale","SetSymbolMultColour"}) do
+        e.AnimState[name]=noop
+    end
+    e.AnimState.SetBank=function(_,bank) e.bank=bank end
+    e.AnimState.SetMultColour=function(_,r,g,b,alpha) e.alpha=alpha end
     e.AnimState.PlayAnimation=function(_,name,loop) assert(loop);e.anim=name end
     e.AnimState.SetDeltaTimeMultiplier=function(_,speed) e.speed=speed end
-    e.AnimState.SetTime=function(_,age) assert(age>=0 and age<.2);e.age=age end
+    e.AnimState.SetTime=function(_,age) assert(age>=0 and age<2);e.age=age end
     function e:AddTag() end
     function e:Hide() self.visible=false end
     function e:Show() self.visible=true end
@@ -43,9 +66,11 @@ local function anchor(guid,y)
     e.Transform={GetWorldPosition=function() return e.x,e.y,e.z end,
         GetScale=function() error("use the replicated field size, not parent scale") end,
         GetRotation=function() error("parent rotation must not rotate the group") end}
+    e._nw_fade={value=function() return 0 end}
+    e.AnimState={SetScale=function(_,v) e.scale=v end}
     e._nw_insect_size={value=function() return e.size end}
     function e:IsValid() return self.valid end
-    function e:Remove() self.valid=false;if self.events.onremove then self.events.onremove() end end
+    function e:Remove() self.valid=false;self:PushEvent("onremove") end
     return e
 end
 local function advance()
@@ -55,18 +80,20 @@ end
 local function near(a,b) assert(math.abs(a-b)<1e-6,tostring(a).." ~= "..tostring(b)) end
 local Swarm=require("nw/insect_swarm_visual")
 local Flight=require("nw/elemental_flight")
+local Budget=require("nw/trail_budget")
 local bee,fly=anchor(12),anchor(13,1)
 local bees,flies=Swarm.attach(bee,"bee_swarm"),Swarm.attach(fly,"fireflies")
-assert(#bees.members==3 and #flies.members==2 and created==5 and started==1)
-assert(Swarm.attach(bee,"bee_swarm")==bees and created==5,"repeat attach must not duplicate")
-for _,s in ipairs({bees,flies}) do for _,part in ipairs(s.members) do assert(not part.fx.visible) end end
+assert(#bees.members==3 and #flies.members==1 and created==3 and started==1)
+assert(Swarm.attach(bee,"bee_swarm")==bees and created==3,"repeat attach must not duplicate")
+for _,part in ipairs(bees.members) do assert(not part.fx.visible) end
 advance()
 local before={}
 for index,part in ipairs(bees.members) do
-    assert(part.fx.visible and part.fx.anim:find("^bee_swarm_dir_") and part.y>.79 and part.y<1.01)
+    assert(part.fx.visible and part.fx.anim=="walk_loop" and part.y>=0 and part.y<.33)
+    assert(part.fx.bank=="bee" and part.fx.alpha==1)
     before[index]={x=part.x,z=part.z}
 end
-for _,part in ipairs(flies.members) do assert(part.y>1 and part.y<1.2) end
+near(flies.members[1].y,1)
 assert(bees.members[1].phase~=bees.members[2].phase and bees.members[2].phase~=bees.members[3].phase)
 assert(bees.members[1].playback~=bees.members[2].playback,"wing clocks must be independent")
 for _=1,8 do advance() end
@@ -82,7 +109,7 @@ bee.x=bee.x+3;bee.z=bee.z-2
 TheWorld.tick(TheWorld)
 for index,part in ipairs(bees.members) do
     near(part.x,positions[index].x+3);near(part.z,positions[index].z-2)
-    assert(part.direction==Flight.direction(math.atan2(-2,3),"bee_swarm"),"facing includes actual anchor motion")
+    near(part.fx.rotation,-math.deg(math.atan2(-2,3)))
     positions[index]={x=part.x-bee.x,z=part.z-bee.z}
 end
 bee.size=2.5
@@ -97,27 +124,37 @@ for index,part in ipairs(bees.members) do
     near(part.x-bee.x,positions[index].x*.4);near(part.z-bee.z,positions[index].z*.4)
     near(part.fx.scale,.4)
 end
-fly.y=0 -- A moving firefly field is on the ground, rather than parented at y=1.
-TheCamera.heading=90
+fly.y=.9;fly.z=fly.z+.1
 advance()
-for _,part in ipairs(flies.members) do
-    assert(part.y>.8 and part.y<1)
-    assert(part.direction==Flight.direction(part.heading,"fireflies"))
-    near(part.fx.age,((now-flies.started)*part.playback+part.phase)%flies.period)
-end
+near(flies.members[1].y,.9)
+near(math.abs(fly.scale),1)
 fly.parent=anchor(20);fly.parent.visible=false;advance()
-for _,part in ipairs(flies.members) do assert(not part.fx.visible,"hidden owner must hide world-space escort members") end
+assert(flies.members[1].ink.total==0)
 fly.parent.visible=true;advance()
-for _,part in ipairs(flies.members) do assert(part.fx.visible) end
 bee.visible=false;advance()
 for _,part in ipairs(bees.members) do assert(not part.fx.visible) end
 bee.visible=true;advance()
 for _,part in ipairs(bees.members) do assert(part.fx.visible) end
+ambient=0
+for i=1,9 do advance() end
+assert(a.fx.alpha==0)
+night=true;advance()
+assert(a.fx.alpha==1)
+local decor=0
+for i=1,45 do
+    fly.z=fly.z+.03;advance()
+    decor=decor+flies.members[1].ink.total
+end
+assert(decor>0)
+Budget.clear()
+Budget.configure(100)
 bee:Remove()
-assert(removed==3 and not bee._nw_insect_swarm and TheWorld.tick and #TheWorld._nw_insect_swarms.fields==1)
-TheWorld.events.onremove()
-assert(removed==5 and not fly._nw_insect_swarm and not TheWorld.tick and not TheWorld._nw_insect_swarms)
+assert(not a.fx.valid and not a.ink and not bee._nw_insect_swarm and TheWorld.tick and #TheWorld._nw_insect_swarms.fields==1)
+advance()
+TheWorld:PushEvent("onremove")
+assert(removed==created and not fly._nw_insect_swarm and not TheWorld.tick and not TheWorld._nw_insect_swarms)
+assert(not TheWorld._nw_trail_budget)
 assert(not fly.events.onremove and not TheWorld.events.onremove and started==cancelled)
 dedicated=true
-assert(not Swarm.attach(anchor(15),"bee_swarm") and created==5 and started==1)
+assert(not Swarm.attach(anchor(15),"bee_swarm") and created==removed and started==1)
 print("insect fields: independent members, one scheduler, replicated size, upright world placement, visibility and removal cleanup")

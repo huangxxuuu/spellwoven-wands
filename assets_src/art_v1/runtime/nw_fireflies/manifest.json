@@ -1,0 +1,390 @@
+{
+  "bank": "nw_fireflies",
+  "source": "assets_src/projectiles/split_atlases_fireflies_redesign_20261213/fireflies_a-split-atlas-01-clean.png",
+  "sha256": "a30bb41287404dd15291a0470c693284313de1b2fdbde0e90fa902d84167d1a1",
+  "parts": {
+    "idle_1": {
+      "cell": [
+        1,
+        1
+      ],
+      "box": [
+        0,
+        0,
+        384,
+        341
+      ],
+      "ink": [
+        71,
+        46,
+        335,
+        300
+      ],
+      "pivot": [
+        207,
+        201
+      ]
+    },
+    "idle_2": {
+      "cell": [
+        1,
+        2
+      ],
+      "box": [
+        384,
+        0,
+        768,
+        341
+      ],
+      "ink": [
+        59,
+        49,
+        321,
+        300
+      ],
+      "pivot": [
+        201,
+        204
+      ]
+    },
+    "attack_1": {
+      "cell": [
+        1,
+        3
+      ],
+      "box": [
+        768,
+        0,
+        1152,
+        341
+      ],
+      "ink": [
+        73,
+        60,
+        338,
+        286
+      ],
+      "pivot": [
+        242,
+        213
+      ]
+    },
+    "lantern_glow": {
+      "cell": [
+        1,
+        4
+      ],
+      "box": [
+        1152,
+        0,
+        1536,
+        341
+      ],
+      "ink": [
+        72,
+        67,
+        303,
+        298
+      ],
+      "pivot": [
+        188,
+        183
+      ]
+    },
+    "glow_tail_a": {
+      "cell": [
+        2,
+        1
+      ],
+      "box": [
+        0,
+        341,
+        384,
+        683
+      ],
+      "ink": [
+        61,
+        135,
+        351,
+        201
+      ],
+      "pivot": [
+        344,
+        145
+      ]
+    },
+    "glow_tail_b": {
+      "cell": [
+        2,
+        2
+      ],
+      "box": [
+        384,
+        341,
+        768,
+        683
+      ],
+      "ink": [
+        73,
+        151,
+        334,
+        181
+      ],
+      "pivot": [
+        203.5,
+        166.0
+      ]
+    },
+    "orbit_wisp": {
+      "cell": [
+        2,
+        3
+      ],
+      "box": [
+        768,
+        341,
+        1152,
+        683
+      ],
+      "ink": [
+        42,
+        107,
+        336,
+        235
+      ],
+      "pivot": [
+        189.0,
+        171.0
+      ]
+    },
+    "flutter_glow": {
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1152,
+        341,
+        1536,
+        683
+      ],
+      "ink": [
+        111,
+        121,
+        275,
+        211
+      ],
+      "pivot": [
+        193,
+        166
+      ]
+    },
+    "glow_motes": {
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        0,
+        683,
+        384,
+        1024
+      ],
+      "ink": [
+        84,
+        68,
+        308,
+        262
+      ],
+      "pivot": [
+        196.0,
+        165.0
+      ]
+    },
+    "tiny_sparks": {
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        384,
+        683,
+        768,
+        1024
+      ],
+      "ink": [
+        96,
+        77,
+        306,
+        248
+      ],
+      "pivot": [
+        201.0,
+        162.5
+      ]
+    },
+    "hit_flash": {
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        768,
+        683,
+        1152,
+        1024
+      ],
+      "ink": [
+        80,
+        47,
+        303,
+        274
+      ],
+      "pivot": [
+        195,
+        159
+      ]
+    },
+    "hit_dust": {
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1152,
+        683,
+        1536,
+        1024
+      ],
+      "ink": [
+        73,
+        61,
+        298,
+        263
+      ],
+      "pivot": [
+        186,
+        162
+      ]
+    },
+    "mote_warm": {
+      "parent": "glow_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        216,
+        740,
+        311,
+        835
+      ],
+      "ink": [
+        15,
+        16,
+        80,
+        79
+      ],
+      "pivot": [
+        47.5,
+        47.5
+      ]
+    },
+    "mote_tiny": {
+      "parent": "glow_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        124,
+        739,
+        183,
+        797
+      ],
+      "ink": [
+        12,
+        12,
+        47,
+        46
+      ],
+      "pivot": [
+        29.5,
+        29
+      ]
+    },
+    "spark_long": {
+      "parent": "tiny_sparks",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        564,
+        768,
+        679,
+        891
+      ],
+      "ink": [
+        12,
+        12,
+        103,
+        111
+      ],
+      "pivot": [
+        57.5,
+        61.5
+      ]
+    },
+    "spark_short": {
+      "parent": "tiny_sparks",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        468,
+        748,
+        546,
+        833
+      ],
+      "ink": [
+        12,
+        12,
+        66,
+        73
+      ],
+      "pivot": [
+        39,
+        42.5
+      ]
+    }
+  },
+  "fps": 30,
+  "units_per_world_unit": 150,
+  "directions": 128,
+  "stages": 1,
+  "head_frames": 6,
+  "impact_frames": 6,
+  "spin": [
+    "flutter_glow",
+    "orbit_wisp",
+    "spark_short"
+  ],
+  "particles": {
+    "tail": [
+      "glow_tail_a",
+      "glow_tail_b"
+    ],
+    "dust": [
+      "mote_warm",
+      "mote_tiny",
+      "spark_long",
+      "spark_short"
+    ]
+  },
+  "tile_size": 128,
+  "clips": 399,
+  "orientation": "upright_left",
+  "hover_frames": 30
+}

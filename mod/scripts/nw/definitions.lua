@@ -1,6 +1,7 @@
 local Parameters=require("nw/card_parameters")
 local Modifier=require("nw/constants/modifiers")
 local Fields=require("nw/constants/fields")
+local Copy=require("nw/util").copy
 local M = { spells = {}, order = {} }
 local function add(id, kind, mana, delay, params)
     local d = params or {}
@@ -33,8 +34,6 @@ card("leech","modifier")
 card("light","modifier")
 card("double","multicast")
 card("triple","multicast")
-card("trigger_hit","trigger")
-card("trigger_timer","trigger")
 card("damage_up","modifier")
 card("precision","modifier")
 card("thrust","melee")
@@ -49,7 +48,7 @@ M.bullets={"spark","arrow","heavy","scatter","fire","frost"}
 for _,id in ipairs(M.bullets) do
     local base=M.spells[id]
     for _,event in ipairs({"hit","timer"}) do
-        local v=require("nw/util").copy(base)
+        local v=Copy(base)
         v.base,v.event,v.time=id,event,event=="timer" and Modifier.trigger.time or nil
         add(id.."_"..event,"projectile",base.mana+Modifier.trigger[event].mana,
             base.delay+Modifier.trigger[event].delay,v)
@@ -67,7 +66,7 @@ card("trident_cast","multicast")
 card("chord_d","note")
 card("repeat_4","modifier")
 for _,card in ipairs(require("nw/expansion")) do
-    add(card.id,card.kind,card.mana,card.kind=="field" and Fields.default_delay or 0,card)
+    add(card.id,card.kind,card.mana,card.delay or (card.kind=="field" and Fields.default_delay or 0),card)
 end
 for _,c in ipairs(require("nw/arsenal").cards) do add(c.id,c.kind,c.mana,c.delay,c) end
 card("giant_shot","modifier")
@@ -82,10 +81,10 @@ card("shrink_shot","modifier")
 card("fire_trail","modifier")
 card("water_trail","modifier")
 card("lightning_trail","modifier")
+for _,c in ipairs(require("nw/additional_spells")) do add(c.id,c.kind,c.mana,c.delay,Copy(c)) end
 M.spells.thrust.source_weapon="spear";M.spells.slash.source_weapon="glasscutter"
 M.spells.whirl.source_weapon="axe";M.spells.whirl.work={"CHOP"};M.spells.whirl.work_radius=M.spells.whirl.reach
 M.trajectory={sine=true,spiral=true,precision=true,homing=true,bounce=true,orbit=true}
 M.always = { "speed_up", "precision" }
-M.spells.weak_homing=Parameters.get("modifier","weak_homing")
 M.archetypes = { "sprout", "rapid", "reservoir", "renewal", "weaver", "chaos" }
 return M

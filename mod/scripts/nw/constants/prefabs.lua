@@ -1,6 +1,6 @@
 return {
     garden={
-        spore_sentry={lifetime=5.7,wilt_time=.3,scan_interval=.3,fire_time=.4,fire_delay=.2,speed=14,shot_lifetime=.36,muzzle_height=.62,shots=3,shot_interval=.6,grow_time=.6,health=60},
+        spore_sentry={lifetime=11.7,wilt_time=.3,scan_interval=.3,fire_time=.4,fire_delay=.2,speed=14,shot_lifetime=.36,muzzle_height=.62,shots=14,shot_interval=.6,grow_time=.6,health=60},
         vital_ring={heal=2,pulses=3,lifetime=3.1},
         chord={cooldown=3,sanity=1,lifetime=.65,time_epsilon=.001},
     },
@@ -59,7 +59,7 @@ return {
         visual_scale=1.6,
         friction=0,
         restitution=0,
-        halo_colour={1,.46,.13,.85},
+        halo_colour={1,1,1,.58},
     },
     expansion_fx={
         whip_scale=.95,

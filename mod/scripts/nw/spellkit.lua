@@ -28,6 +28,7 @@ for _,c in ipairs(require("nw/arsenal").cards) do
     end
 end
 M.pages[#M.pages+1]={"乐谱",{"kantele_f","kantele_b"}}
+M.pages[#M.pages+1]={"诅咒、换位、领域与被动",{"cursed_orb","swapper","freeze_field","death_cross","flashback","torch","tiny_ghost"}}
 M.presets={
     weather={"double","rain_cloud","wet_weak","arrow"},
     ambush={"arrow_hit","sleep_crystal","detonate"},
@@ -170,9 +171,17 @@ function M.dropkit(player)
     player=player or actor()
     if not player then return end
     local craftable,ids,boxes={},{},{}
-    for _,r in ipairs(require("nw/acquisition").recipes) do if r.card then craftable[r.card]=true end end
-    local tiers=require("nw/card_rarity").tiers
-    for _,id in ipairs(Cards.order) do if tiers[id] and not craftable[id] then ids[#ids+1]=id end end
+    local Crafting=require("nw/crafting")
+    for _,r in ipairs(require("nw/acquisition").recipes) do
+        if r.card and Crafting.recipe_enabled(r) then craftable[r.card]=true end
+    end
+    local retired=require("nw/engraved_spells").retired
+    local legacy_notes=require("nw/arsenal").legacy_notes
+    for _,id in ipairs(Cards.order) do
+        if Cards.playable[id] and not retired[id] and not legacy_notes[id] and not craftable[id] then
+            ids[#ids+1]=id
+        end
+    end
     local count=math.ceil(#ids/9)
     for n=1,count do
         local chest=SpawnPrefab("treasurechest");boxes[#boxes+1]=chest

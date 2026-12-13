@@ -19,12 +19,12 @@ function M.safe_move(e,dx,dz,distance)
         if TheWorld.Map:IsAboveGroundAtPoint(tx,0,tz) and not TheWorld.Map:IsGroundTargetBlocked(Vector3(tx,0,tz))
             and Effects.clear(x,z,tx,tz,nearby,nil,true) then
             e.Physics:Teleport(tx,0,tz)
-            return
+            return true
         end
     end
 end
 
-function M.electric(owner,e,x,z,damage,p,base_only,source_height,source_visual_lift)
+function M.electric(owner,e,x,z,damage,p,base_only,source_height,source_visual_lift,twin_arc)
     if Target.selectable_prop(owner,e,p and p.flags) then e._nw_break(owner);return end
     if not Target.selected(owner,e,p and p.flags) then return end
     local tx,_,tz=e.Transform:GetWorldPosition()
@@ -33,7 +33,11 @@ function M.electric(owner,e,x,z,damage,p,base_only,source_height,source_visual_l
     local fx=Effects.fx("nw_arc_fx",x,z,source_height)
     if fx then
         Damage.tag(fx,p)
-        fx:SetSpan(tx-x,tz-z,e,target_height-source_height,source_visual_lift)
+        if twin_arc and fx.SetTwinArc then
+            fx:SetTwinArc(-2,tx-x,tz-z,e,target_height-source_height,p and Size.factor(p) or 1,owner and owner.userid or "")
+        else
+            fx:SetSpan(tx-x,tz-z,e,target_height-source_height,source_visual_lift)
+        end
         local loss=Effects.electric_attack(owner,e,p or {flags={}},damage,fx,
             {range=math.sqrt((tx-x)^2+(tz-z)^2)+C.electric.range_padding,source=e.GetPosition and e:GetPosition()})
         if p and base_only then
@@ -85,7 +89,13 @@ end
 function M.impact(s,e,ix,iz)
     local p,f=s.p,s.p.flags
     local hit={damage=p.damage,flags=f,freeze=p.freeze,burn_damage=p.burn_damage,burn_ticks=p.burn_ticks,journal_id=p.journal_id or p.id,_nw_root=p._nw_root}
-    if p.id=="grow_orb" then hit.damage=hit.damage*(1+Projectile.effects.grow_orb.growth_damage/Projectile.effects.grow_orb.growth_base*math.min(s.age,Projectile.effects.grow_orb.growth_duration)) end
+    hit.combat_attacker=s.combat_attacker
+    if p.id=="grow_orb" and not f.harmless then
+        local Stage=require("nw/flight_stage")
+        -- Preserve the stored base and total growth of older payloads.
+        local growth=p.growth_damage or hit.damage*14/12
+        hit.damage=Stage.stage_damage(hit.damage,growth,Stage.at(p.id,s.age))
+    end
     local boomerang=p.engraving=="voidcloth_boomerang" and s.native
     if boomerang and not f.harmless then
         hit.damage=hit.damage+(boomerang.components.weapon.damage-Projectile.engraved.voidcloth_boomerang.damage)*(p.base_damage_multiplier or 1)*p.growth_mult*(p.effect_scale or 1)
@@ -125,9 +135,18 @@ function M.impact(s,e,ix,iz)
     end
 end
 
+function M.end_burst(s,x,z)
+    local p=s.p
+    if not p or not p.end_damage then return end
+    local beam=(p.base or p.id)=="end_beam"
+    Effects.blast(s.owner,x,z,{damage=p.end_damage,radius=Projectile.effects.end_beam.end_radius*Size.factor(p),
+        flags=p.flags,quiet_burst=beam,beam_burst=beam,beam_height=beam and s.height or nil,
+        journal_id=p.journal_id or p.id,_nw_root=p._nw_root})
+end
+
 function M.finish(s,x,z)
     local p=s.p
-    if p.end_damage then Effects.blast(s.owner,x,z,{damage=p.end_damage,radius=Projectile.effects.end_beam.end_radius*Size.factor(p),flags=p.flags,quiet_burst=(p.base or p.id)=="end_beam",journal_id=p.journal_id or p.id,_nw_root=p._nw_root}) end
+    if p.end_damage then M.end_burst(s,x,z) end
     if p.id=="land_hook" then
         local ox,_,oz=s.owner.Transform:GetWorldPosition()
         local dx,dz=x-ox,z-oz
@@ -144,42 +163,140 @@ local function side_shot(s,angle)
     return require("nw/executor").execute({next_state={rng_state=1},root_block=1,
         projectile_count=1,blocks={{projectiles={p}}}},s.owner,s.x,s.z,s.dx*co-s.dz*si,s.dx*si+s.dz*co,s.height,nil,s.p._nw_root,s._nw_cast_emissions)
 end
+local arc=Modifier.effects.twin_arc
+local flash=require("nw/constants/visuals/twin_arc").bridge_flash
+local eps=1e-4
+
+local function arc_span(s,other)
+    if not (s and other and s.inst:IsValid() and other.inst:IsValid()
+        and s.owner and s.owner:IsValid()) then return end
+    if s.inst._nw_stored and s.inst:IsAsleep() then return end
+    local x,_,z=s.inst.Transform:GetWorldPosition()
+    local tx,py,tz=other.inst.Transform:GetWorldPosition()
+    local dx,dz=tx-x,tz-z
+    if dx*dx+dz*dz<=arc.max_distance^2 then
+        return x,z,dx,dz,other.height or (py>0 and py or s.height)
+    end
+end
+
+local function scan_arc(pair,s,now,x,z,dx,dz)
+    pair.scan=now+arc.scan_interval
+    local f=s.p.flags
+    for _,e in ipairs(Effects.scan(x+dx/2,z+dz/2,arc.scan_radius,f)) do
+        if not pair.hits[e] and Target.accepts(s.owner,e,f,{breakables=true}) then
+            local tx,_,tz=e.Transform:GetWorldPosition()
+            if Geometry.hit(x,z,x+dx,z+dz,tx,tz,e:GetPhysicsRadius(C.collision_radius)+arc.hit_padding) then
+                pair.hits[e]=true
+                local damage=type(f.twin_arc)=="table" and f.twin_arc.effect_damage or Modifier.cards.twin_arc.effect_damage
+                M.electric(s.owner,e,x,z,damage*(s.p.effect_scale or 1)*Effects.wet_mult(e,f),s.p,true,s.height,nil,true)
+            end
+        end
+    end
+end
+
+local function emit_arc(b,pair,now)
+    pair.pending=nil
+    local s,other=pair.batch[pair.a],pair.batch[pair.b]
+    local x,z,dx,dz,ph=arc_span(s,other)
+    if not x then return end
+    b.left=b.left-1
+    pair.due=now+arc.interval
+    pair.expires=now+flash
+    pair.hits={}
+    local fx=Effects.fx("nw_arc_fx",x,z,s.height)
+    if fx then
+        if fx.SetTwinArc then
+            fx:SetTwinArc(-1,dx,dz,other.inst,ph-s.height,Size.factor(s.p),s.owner.userid or "",s.inst)
+        else
+            fx:SetSpan(dx,dz)
+        end
+    end
+    scan_arc(pair,s,now,x,z,dx,dz)
+end
+
+local function step_arcs(s,now)
+    local batch,b=s.arc_batch,s.arc_budget
+    local tick=GetTick()
+    -- Drain older requests first. Each pair can hold only one pending pulse.
+    if b.tick~=tick then
+        b.tick=tick
+        b.left=math.max(b.count-1,3)
+        while b.first<=b.last and b.left>0 do
+            local pair=b[b.first]
+            b[b.first]=nil
+            b.first=b.first+1
+            emit_arc(b,pair,now)
+        end
+        if b.first>b.last then b.first,b.last=1,0 end
+    end
+    if s.arc_index==batch.count then return end
+    s.arc_pairs=s.arc_pairs or {}
+    for i=s.arc_index+1,batch.count do
+        local pair=s.arc_pairs[i]
+        local other=batch[i]
+        if not other or not other.inst:IsValid() then
+            s.arc_pairs[i]=nil
+        elseif not pair or (not pair.pending and pair.due<=now+eps) then
+            if not pair then
+                pair={batch=batch,a=s.arc_index,b=i,due=0}
+                s.arc_pairs[i]=pair
+            end
+            if b.left>0 then
+                emit_arc(b,pair,now)
+            elseif arc_span(s,other) then
+                pair.pending=true
+                b.last=b.last+1
+                b[b.last]=pair
+            end
+        elseif pair.hits then
+            if now>=pair.expires then
+                pair.hits=nil
+            elseif pair.scan<=now+eps then
+                local x,z,dx,dz=arc_span(s,other)
+                if x then scan_arc(pair,s,now,x,z,dx,dz) end
+            end
+        end
+    end
+end
+
+local function halo_damage(s,e,amount,now)
+    local health=e.components and e.components.health
+    local before=health and health.currenthealth
+    Target.damage(s.owner,e,amount,s.p.flags,s.p,"fire")
+    -- A successful target selection can still mean a blocked hit or a broken prop.
+    if not before or not health.currenthealth or health.currenthealth>=before or not e:IsValid() then return end
+    if (e._nw_halo_spark_next or 0)>now then return end
+    e._nw_halo_spark_next=now+Modifier.effects.halo.interval
+    local x,_,z=e.Transform:GetWorldPosition()
+    local fx=Effects.fx("nw_field_stage_fx",x,z,require("nw/electric_visual").target_height(e))
+    if not fx then return end
+    local a=fx.AnimState
+    a:SetBank("nw_scatter");a:SetBuild("nw_scatter")
+    a:PlayAnimation("spark_dots",true)
+    a:SetScale(.42,.42)
+    a:SetMultColour(1,1,.9,.62)
+    a:SetFinalOffset(1)
+    fx:DoTaskInTime(.16,fx.Remove)
+end
+
 function M.step(s,now)
-    local f,ctx=s.p.flags,s.context
-    if f.side_embers and ctx and ctx.side_left>=Modifier.effects.side_embers.group_size and (ctx.side_groups or 0)<Modifier.effects.side_embers.max_groups and (s.side_count or 0)<Modifier.effects.side_embers.max_groups and s.travelled>=Modifier.effects.side_embers.distance_interval*(1+(s.side_count or 0)) then
+    local f=s.p.flags
+    while f.side_embers and s.travelled>=Modifier.effects.side_embers.distance_interval*(1+(s.side_count or 0)) do
         s.side_count=(s.side_count or 0)+1
-        ctx.side_left=ctx.side_left-Modifier.effects.side_embers.group_size;ctx.side_groups=(ctx.side_groups or 0)+1
         side_shot(s,math.pi/2);side_shot(s,-math.pi/2)
     end
-    if not (f.halo or s.partner) or (s.fx_next or 0)>now then return end
-    s.fx_next=now+Modifier.effects.effect_interval
-    if f.halo then
+    if f.halo and (s.fx_next or 0)<=now then
+        s.fx_next=now+Modifier.effects.effect_interval
         if not s.halo_hits then s.halo_hits={} end
-        local radius=Modifier.effects.halo.radius*Size.factor(s.p)
+        local radius=Size.halo_radius(s.p)
         for _,e in ipairs(Target.query(s.owner,s.x,s.z,radius,f,{breakables=true})) do
             if (s.halo_hits[e] or 0)<=now then
                 local damage=type(f.halo)=="table" and f.halo.effect_damage or Modifier.cards.searing_halo.effect_damage
-                s.halo_hits[e]=now+Modifier.effects.halo.interval;Target.damage(s.owner,e,damage*(s.p.effect_scale or 1),f,s.p)
+                s.halo_hits[e]=now+Modifier.effects.halo.interval
+                halo_damage(s,e,damage*(s.p.effect_scale or 1),now)
             end
         end
     end
-    local partner=s.partner
-    if partner and partner:IsValid() then
-        local x,_,z=partner.Transform:GetWorldPosition()
-        local dx,dz=x-s.x,z-s.z
-        if dx*dx+dz*dz<=Modifier.effects.twin_arc.max_distance^2 then
-            local fx=Effects.fx("nw_arc_fx",s.x,s.z,s.height)
-            if fx then fx:SetSpan(dx,dz) end
-            for _,e in ipairs(Effects.scan((x+s.x)/2,(z+s.z)/2,Modifier.effects.twin_arc.scan_radius,f)) do
-                if Target.accepts(s.owner,e,f,{breakables=true}) and (ctx.arcs[e] or 0)<=now then
-                    local tx,_,tz=e.Transform:GetWorldPosition()
-                    if Geometry.hit(s.x,s.z,x,z,tx,tz,e:GetPhysicsRadius(C.collision_radius)+Modifier.effects.twin_arc.hit_padding) then
-                        local damage=type(f.twin_arc)=="table" and f.twin_arc.effect_damage or Modifier.cards.twin_arc.effect_damage
-                        ctx.arcs[e]=now+Modifier.effects.twin_arc.interval;M.electric(s.owner,e,s.x,s.z,damage*(s.p.effect_scale or 1)*Effects.wet_mult(e,f),s.p,true)
-                    end
-                end
-            end
-        end
-    end
+    if s.arc_batch then step_arcs(s,now) end
 end
 return M

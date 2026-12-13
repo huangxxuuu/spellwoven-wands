@@ -11,7 +11,7 @@ local function net()
     return { current=0, set=function(self,v) self.current=v end, value=function(self) return self.current end }
 end
 local function entity()
-    return {AddTag=function() end,RemoveTag=function() end,_nw_capacity=net(),_nw_mana=net(),_nw_ready=net()}
+    return {AddTag=function() end,RemoveTag=function() end,SetWandGlow=function() return false end,_nw_capacity=net(),_nw_mana=net(),_nw_ready=net()}
 end
 local Component=require("components/nw_wand")
 local a=Component(entity());a:InitializePrototype()

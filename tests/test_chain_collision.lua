@@ -82,7 +82,7 @@ local function execute(plan) assert(Executor.execute(plan,owner,0,0,1,0,.75)) en
 local plan=compile({"target_hostile","damage_up","imprint_hit","chain","target_nature","spark"})
 local p=plan.blocks[1].projectiles[1]
 assert(p.event=="hit" and p.payload==2,"chain must compile an independent collision payload")
-assert(p.damage==25 and p.jump_damage==20 and p.flags.targets.hostile)
+assert(p.damage==29 and p.jump_damage==22 and p.flags.targets.hostile)
 local child=plan.blocks[2].projectiles[1]
 assert(child.damage==18 and child.flags.targets.nature and not child.flags.targets.hostile)
 local a,b,c,d=creature({hostile=true},1,0),creature({hostile=true},1,3),
@@ -92,7 +92,7 @@ assert(#shots==1 and shots[1].x==1 and finished==0)
 step();assert(#shots==2 and shots[2].x==1 and shots[2].z==3 and finished==0,
     "chain group must stay alive after first collision")
 drain();assert(#shots==4 and finished==1 and #arcs==4)
-assert(a.components.health.currenthealth==75 and b.components.health.currenthealth==80,
+assert(a.components.health.currenthealth==71 and b.components.health.currenthealth==78,
     "payload routing must not duplicate chain damage")
 for _,shot in ipairs(shots) do
     assert(shot.p.flags.targets.nature and not shot.p.flags.targets.hostile)

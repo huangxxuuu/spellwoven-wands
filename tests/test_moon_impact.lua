@@ -45,7 +45,7 @@ local Effects=require("nw/spell_effects")
 local targets={}
 for i=1,3 do
     local x,z=10+i*.2,20
-    targets[i]={HasTag=function() return false end,
+    targets[i]={IsValid=function() return true end,HasTag=function() return false end,
         GetDistanceSqToPoint=function(_,px,py,pz) return (x-px)^2+(z-pz)^2 end,
         Transform={GetWorldPosition=function() return x,0,z end}}
 end

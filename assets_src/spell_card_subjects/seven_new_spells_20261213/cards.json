@@ -1,0 +1,40 @@
+{
+  "runtime_registered": true,
+  "cards": [
+    {
+      "id": "cursed_orb",
+      "kind": "projectile",
+      "name": "诅咒球"
+    },
+    {
+      "id": "swapper",
+      "kind": "projectile",
+      "name": "换位弹"
+    },
+    {
+      "id": "freeze_field",
+      "kind": "field",
+      "name": "冰冻领域"
+    },
+    {
+      "id": "death_cross",
+      "kind": "field",
+      "name": "死亡十字"
+    },
+    {
+      "id": "flashback",
+      "kind": "instant",
+      "name": "闪回"
+    },
+    {
+      "id": "torch",
+      "kind": "passive",
+      "name": "发光"
+    },
+    {
+      "id": "tiny_ghost",
+      "kind": "passive",
+      "name": "小幽灵"
+    }
+  ]
+}

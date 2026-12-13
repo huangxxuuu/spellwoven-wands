@@ -235,7 +235,7 @@ Fog.per_owner=cap
 TheWorld:PushEvent("onremove");assert(not TheWorld._nw_dark_fog)
 -- Card identity and recipes remain compatible with existing decks/saves.
 local D=require("nw/definitions");local Cards=require("nw/cards")
-assert(D.spells.dark.radius==2 and D.spells.dark.duration_min==2 and D.spells.dark.duration==4 and D.spells.dark.mana==25 and Cards.codes.dark==224)
+assert(D.spells.dark.radius==2 and D.spells.dark.duration_min==2 and D.spells.dark.duration==4 and D.spells.dark.mana==20 and Cards.codes.dark==224)
 assert(require("nw/card_rarity").tiers.dark==2 and require("nw/acquisition").by_name.nw_inscribe_dark)
 local w=require("nw/generator").starter();w.cards={{spell_id="dark",card_uid="d"},{spell_id="spark",card_uid="s"}}
 w.runtime=require("nw/compiler").initial(w.cards,w.stats,1)

@@ -1,8 +1,19 @@
 {
+  "fireflies": "fireflies_redesign_20261213/fireflies_a-01.png",
+  "imprint_hit": "trigger_imprints_redesign_20261213/imprint_hit_c-01.png",
+  "imprint_timer": "trigger_imprints_redesign_20261213/imprint_timer_a-01.png",
+  "payload_egg": "payload_egg_redesign_20261213/payload_egg_a-01.png",
+  "heal_bolt": "heal_bolt_20261213/heal_bolt-02.png",
+  "gust": "gust_wind_20261213/gust-03.png",
+  "spore_ball": "spore_ball_20261213/spore-02.png",
+  "grow_orb": "grow_orb_20261213/grow_orb-01.png",
+  "chain": "chain_violet_20261213/chain-2-clean.png",
+  "twin_arc": "twin_arc_20261213/twin_arc-02.png",
   "knockback": "v4_retry_three/knockback.png",
   "target_neutral": "v4_retry_three/target_neutral.png",
   "repeat_2": "v5_layout_direction/repeat_2.png",
   "guard_ring": "v5_layout_direction/guard_ring.png",
+  "shock_ring": "shock_ring_20261213/shock_ring-01-clean.png",
   "ocarina_a2": "v6_music_labels/ocarina_a2.png",
   "kantele_dsharp": "v6_music_labels/kantele_dsharp.png",
   "pitch_octave_up": "v7_pitch_modifiers/pitch_octave_up.png",
@@ -16,5 +27,12 @@
   "dark": "v11_dark_fog_20261113/dark.png",
   "fire_trail": "v12_elemental_trails/fire_trail.png",
   "water_trail": "v12_elemental_trails/water_trail.png",
-  "lightning_trail": "v12_elemental_trails/lightning_trail.png"
+  "lightning_trail": "v12_elemental_trails/lightning_trail.png",
+  "cursed_orb": "seven_new_spells_20261213/cursed_orb-02.png",
+  "swapper": "seven_new_spells_20261213/swapper-02.png",
+  "freeze_field": "seven_new_spells_20261213/freeze_field-02.png",
+  "death_cross": "seven_new_spells_20261213/death_cross-03.png",
+  "flashback": "seven_new_spells_20261213/flashback-02.png",
+  "torch": "seven_new_spells_20261213/torch-05.png",
+  "tiny_ghost": "seven_new_spells_20261213/tiny_ghost-02.png"
 }

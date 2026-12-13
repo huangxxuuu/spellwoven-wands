@@ -42,7 +42,7 @@ end
 local function modules(revision)
     local source=G.assert(read("live/"..revision.."/visual.lua"),"Missing preview visual.lua")
     local clock={};state.clock=clock
-    local world={}
+    local world={components=G.TheWorld.components}
     function world:DoPeriodicTask(period,fn,delay)
         local t=G.TheWorld:DoPeriodicTask(period,function() fn(world) end,delay)
         clock[#clock+1]=t;return t
@@ -59,27 +59,28 @@ local function modules(revision)
             set_local=function(_,n) value=n end}
     end
     local env
-    env=G.setmetatable({TheWorld=world,net_float=netvalue,net_tinybyte=netvalue,net_smallbyte=netvalue,net_ushortint=netvalue,
+    env=G.setmetatable({TheWorld=world,net_string=netvalue,net_float=netvalue,net_tinybyte=netvalue,net_smallbyte=netvalue,net_ushortint=netvalue,
     CreateEntity=function()
         local e=G.CreateEntity();state.entities[#state.entities+1]=e;return e
     end,SpawnPrefab=function(name)
         -- Stage helpers may request an ending accent. Construct only a local
         -- visual anchor; the preview never creates the real network prefab.
-        G.assert(name=="nw_field_stage_fx" or name=="nw_guard_stage_fx" or name=="nw_vital_stage_fx",
-            "Unexpected preview prefab: "..name)
+        local id=({nw_guard_stage_fx="guard_ring",nw_vital_stage_fx="vital_ring",
+            nw_moon_fall_stage_fx="moon_fall",nw_shock_ring_stage_fx="shock_ring",
+            nw_deer_decoy_stage_fx="deer_decoy"})[name]
+        G.assert(name=="nw_field_stage_fx" or id,"Unexpected preview prefab: "..name)
         local fx=env.CreateEntity()
         fx.entity:AddTransform();fx.entity:AddAnimState();fx.entity:SetCanSleep(false)
         fx:AddTag("FX");fx:AddTag("NOCLICK");fx.persists=false
         local Stages=state.modules.fields
-        local id=name=="nw_guard_stage_fx" and "guard_ring" or name=="nw_vital_stage_fx" and "vital_ring"
-        if id then Stages.setup(fx,id);Stages.attach(fx,id)
+        if id then Stages.setup(fx,id,true);Stages.attach(fx,id)
         else
             fx.AnimState:SetBank(Stages.bank);fx.AnimState:SetBuild(Stages.bank)
             fx.AnimState:SetOrientation(G.ANIM_ORIENTATION.BillBoard)
         end
-        function fx:SetStage(field,phase,size,radius,count,age,seed)
-            Stages.effect_state(self,field,phase,size,radius,count,age,seed)
-            self:DoTaskInTime(Stages.duration(field,phase),self.Remove)
+        function fx:SetStage(field,phase,...)
+            Stages.effect_state(self,field,phase,...)
+            self:DoTaskInTime(Stages.duration(field,phase=="shatter" and "end" or phase),self.Remove)
         end
         return fx
     end,require=function(name)
@@ -158,6 +159,9 @@ local function spawn()
                         arc._dx=value(tx-ex);arc._dz=value(tz-ez)
                         arc._dy=value(state.modules.electric.target_height(G.ThePlayer)-ey)
                         arc._lift=value(2.2*state.size)
+                        -- Match nw_arc_fx's native-arc discriminator. This
+                        -- local proxy never represents a chain landing.
+                        arc._chain_step=value(0)
                         arc._contact=value(nil);arc._shockanim=value("")
                         state.modules.electric.attach(arc)
                         arc:DoTaskInTime(.23,arc.Remove)
@@ -182,7 +186,7 @@ local function spawn()
         local started=G.GetTime()
         local previous_x,previous_z=x-6*dx,z-6*dz
         local previous_distance,next_snapshot,index=0,started,0
-        local ended_at
+        local ended_at,burst=nil,{}
         e._beam_path={value=function() return packet end}
         e._beam_ended={value=function() return ended end}
         Beam.attach(e)
@@ -203,6 +207,9 @@ local function spawn()
             end
             local just_ended=not ended and distance>=12
             if just_ended then ended=true;ended_at=now end
+            if ended_at then
+                state.modules.burst.draw(burst,px,pz,1.5*state.size,now-ended_at,e,e._height:value())
+            end
             if just_ended or now>=next_snapshot then
                 packet=Path.encode(segments,now)
                 Beam.refresh(e)
@@ -249,16 +256,16 @@ local function spawn()
 end
 local function refresh(force)
     local manifest=read("live/current.txt")
-    local revision,spark,world,elemental,tools,fields,electric
+    local revision,spark,world,elemental,tools,fields,electric,extra
     if manifest then
-        revision,spark,world,elemental,tools,fields,electric=manifest:match("^(r%d+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+)%s*$")
+        revision,spark,world,elemental,tools,fields,electric,extra=manifest:match("^(r%d+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+) ([%w_]+)([%w_%s]*)$")
     end
     if not revision then state.message="等待资源：请运行 preview.cmd";return end
     if revision==state.revision and not force then return end
     clear();unload()
     local prefab="nw_preview_assets_"..revision
     -- Full mod paths avoid the normal prefab search-path cache.
-    G.TheSim:RegisterPrefab(prefab,{
+    local assets={
         G.Asset("ANIM",root.."live/"..revision.."/anim/"..spark..".zip"),
         G.Asset("ANIM",root.."live/"..revision.."/anim/"..world..".zip"),
         G.Asset("ANIM",root.."live/"..revision.."/anim/"..elemental..".zip"),
@@ -266,7 +273,11 @@ local function refresh(force)
         G.Asset("ANIM",root.."live/"..revision.."/anim/"..fields..".zip"),
         G.Asset("ANIM",root.."live/"..revision.."/anim/"..electric..".zip"),
         G.Asset("ANIM","anim/meteor_shadow.zip"),G.Asset("ANIM","anim/shock_fx.zip"),
-        G.Asset("ANIM","anim/wagdrone_laserwire_fx.zip")},{})
+        G.Asset("ANIM","anim/wagdrone_laserwire_fx.zip")}
+    for bank in extra:gmatch("[%w_]+") do
+        assets[#assets+1]=G.Asset("ANIM",root.."live/"..revision.."/anim/"..bank..".zip")
+    end
+    G.TheSim:RegisterPrefab(prefab,assets,{})
     state.prefab=prefab
     G.TheSim:LoadPrefabs({prefab})
     state.banks={spark=spark,world=world,elemental=elemental,tools=tools,fields=fields,electric=electric};state.revision=revision

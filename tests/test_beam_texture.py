@@ -30,55 +30,79 @@ class BeamTexture(unittest.TestCase):
     def test_visual_sixteenths_reassemble_the_continuous_periodic_material(self):
         _, animations, images, manifest = make_bank()
         clips = {clip.attrib["name"]: clip for clip in animations}
-        band, _ = prepare_art()
-        periodic = Image.new("RGBA", (band.width * 3, band.height))
-        for cycle in range(3):
-            periodic.paste(band, (cycle * band.width, 0))
-        expected_band = periodic.resize((band.width * 6, 64), Image.Resampling.LANCZOS).crop(
-            (band.width * 2, 0, band.width * 4, 64))
         self.assertEqual(manifest["visual_parts_per_slice"], 16)
         self.assertEqual(manifest["visual_part_pixels"], [21, 64])
         self.assertEqual(manifest["visual_part_native_length"], 18.75)
-        for index in range(16):
-            expected = ImageChops.offset(expected_band, index * 84, 0)
-            reconstructed = Image.new("RGBA", expected.size)
-            for piece in range(4):
-                original = images[f"beam_{piece}_{index}"]
-                self.assertEqual(original.size, (168, 64))
-                self.assertEqual(original.tobytes(), ImageChops.offset(band, index * 42, 0).crop(
-                    (piece * 168, 0, (piece + 1) * 168, 64)).tobytes())
-                self.assertEqual(len(clips[f"beam_{piece}"]), 16)
-                for part in range(16):
-                    image = images[f"beam_{piece}_part_{part}_{index}"]
-                    self.assertEqual(image.size, (21, 64))
-                    left = piece * 336 + part * 21
-                    self.assertEqual(image.tobytes(), expected.crop((left, 0, left + 21, 64)).tobytes())
-                    reconstructed.paste(image, (left, 0))
-                    pose = clips[f"beam_{piece}_part_{part}"][index]
-                    self.assertEqual((pose.attrib["w"], pose.attrib["h"]), ("18.75", "64"))
-                    self.assertAlmostEqual(float(pose[0].attrib["m_a"]) * 21, 18.75)
-                    self.assertEqual(clips[f"beam_{piece}_part_{part}"].attrib["framerate"], "30")
-                    self.assertEqual(len(clips[f"beam_{piece}_part_{part}"]), 16)
-            self.assertEqual(reconstructed.tobytes(), expected.tobytes(), f"all 64 parts at frame {index}")
+        self.assertTrue(manifest["source"].endswith("end_beam-split-atlas-01-clean.png"))
+        for prefix, band in zip(("beam", "fade"), prepare_art()):
+            periodic = Image.new("RGBA", (band.width * 3, band.height))
+            for cycle in range(3):
+                periodic.paste(band, (cycle * band.width, 0))
+            expected_band = periodic.resize((band.width * 6, 64), Image.Resampling.LANCZOS).crop(
+                (band.width * 2, 0, band.width * 4, 64))
+            for index in range(16):
+                expected = ImageChops.offset(expected_band, index * 84, 0)
+                reconstructed = Image.new("RGBA", expected.size)
+                for piece in range(4):
+                    name = f"{prefix}_{piece}"
+                    original = images[clips[name][index][0].attrib["name"]]
+                    self.assertEqual(original.size, (168, 64))
+                    self.assertEqual(original.tobytes(), ImageChops.offset(band, index * 42, 0).crop(
+                        (piece * 168, 0, (piece + 1) * 168, 64)).tobytes())
+                    self.assertEqual(len(clips[name]), 16)
+                    for part in range(16):
+                        clip = clips[f"{name}_part_{part}"]
+                        pose = clip[index]
+                        image = images[pose[0].attrib["name"]]
+                        self.assertEqual(image.size, (21, 64))
+                        left = piece * 336 + part * 21
+                        self.assertEqual(image.tobytes(), expected.crop((left, 0, left + 21, 64)).tobytes())
+                        reconstructed.paste(image, (left, 0))
+                        self.assertEqual((pose.attrib["w"], pose.attrib["h"]), ("18.75", "64"))
+                        self.assertAlmostEqual(float(pose[0].attrib["m_a"]) * 21, 18.75)
+                        self.assertEqual(clip.attrib["framerate"], "30")
+                        self.assertEqual(len(clip), 16)
+                self.assertEqual(reconstructed.tobytes(), expected.tobytes(), f"{prefix} at frame {index}")
 
     def test_compiled_parts_keep_native_size_and_animation_phase(self):
         with zipfile.ZipFile(ROOT / "mod/anim/nw_end_beam.zip") as archive:
             compiled = {clip["name"]: clip for clip in read_animation(archive.read("anim.bin"))}
             build = read_build(archive.read("build.bin"))
-        self.assertEqual(len(compiled), 4 + 4 * 16 + 1)
-        for piece in range(4):
-            self.assertIn(f"beam_{piece}", compiled)
-            for part in range(16):
-                clip = compiled[f"beam_{piece}_part_{part}"]
-                self.assertEqual(clip["fps"], 30)
-                self.assertEqual(len(clip["frames"]), 16)
-                for index, pose in enumerate(clip["frames"]):
-                    self.assertEqual(len(pose["elements"]), 1)
-                    symbol, _, _, scale_x, _, _, scale_y, _, _, _ = pose["elements"][0]
-                    self.assertEqual(build["names"][symbol], f"beam_{piece}_part_{part}_{index}")
-                    self.assertAlmostEqual(scale_x * 21, 18.75, places=5)
-                    self.assertEqual(scale_y, 1)
+        self.assertEqual(len(compiled), 2 * (4 + 4 * 16))
+        self.assertEqual(len(build["frames"]), 2 * (64 + 16))
+        for prefix in ("beam", "fade"):
+            for piece in range(4):
+                self.assertIn(f"{prefix}_{piece}", compiled)
+                for part in range(16):
+                    clip = compiled[f"{prefix}_{piece}_part_{part}"]
+                    self.assertEqual(clip["fps"], 30)
+                    self.assertEqual(len(clip["frames"]), 16)
+                    for index, pose in enumerate(clip["frames"]):
+                        self.assertEqual(len(pose["elements"]), 1)
+                        symbol, _, _, scale_x, _, _, scale_y, _, _, _ = pose["elements"][0]
+                        tile = (piece * 16 + part - 4 * index) % 64
+                        self.assertEqual(build["names"][symbol], f"{prefix}_tile_{tile}")
+                        self.assertAlmostEqual(scale_x * 21, 18.75, places=5)
+                        self.assertEqual(scale_y, 1)
         self.assertLessEqual(validate_animation_archive(ROOT / "mod/anim/nw_end_beam.zip")["atlas_count"], 2)
+
+    def test_active_ribbon_has_a_continuous_white_core_and_dim_art_does_not(self):
+        bright, dim = prepare_art()
+        for x in range(bright.width):
+            # Detached bright specks near the upper rim are not the core.
+            core = [y for y in range(23, 42) if min(bright.getpixel((x, y))) >= 210]
+            self.assertTrue(core, f"white core gap at column {x}")
+        self.assertFalse(any(max(px[:3])<=30 and px[3]>128 for px in bright.getdata()))
+        self.assertFalse(any(min(px) >= 210 for px in dim.getdata()), "fade must not retain the white stroke")
+        for strip in (bright, dim):
+            self.assertNotIn(255, strip.crop((0, 0, strip.width, 1)).getchannel("A").getdata())
+            for x in (0, 336):
+                # Both wraps must be smooth in premultiplied RGBA; transparent
+                # RGB from the original sheet must not count as a black edge.
+                strip_pm = strip.convert("RGBa")
+                a = strip_pm.crop(((x-1)%672, 0, (x-1)%672+1, 64))
+                b = strip_pm.crop((x, 0, x+1, 64))
+                self.assertLess(sum(abs(u-v) for u,v in zip(a.tobytes(), b.tobytes())) / 256, 12)
 
     def test_header_table_payload_and_idempotence(self):
         for fmt in (0, 1, 2, 4):

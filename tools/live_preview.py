@@ -8,6 +8,7 @@ from pathlib import Path
 import runpy
 import shutil
 import subprocess
+import sys
 import time
 import zipfile
 from xml.etree import ElementTree as ET
@@ -18,6 +19,11 @@ OUT = ROOT / 'dist/live_preview'
 STAGE = OUT / 'nw_live_preview'
 DEFAULT_GAME = Path("E:/SteamLibrary/steamapps/common/Don't Starve Together")
 DEFAULT_TOOLS = Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools")
+FIELDS = ('moon_fall', 'deer_decoy', 'shock_ring', 'vortex', 'guard_ring')
+EXTRA_BANKS = {**{f'nw_{card}_layers': card for card in FIELDS},
+               'nw_end_beam': 'beam', 'nw_end_beam_head': 'beam_head'}
+LAYER_MODULES = ('field_layers', 'painted_layers', 'field_effects', 'beam_burst',
+                 *(card + '_vfx' for card in FIELDS))
 
 
 def atomic_text(path, text):
@@ -34,6 +40,13 @@ def inputs():
     files += list((ROOT / 'assets_src/projectiles/special_v1').glob('*.png'))
     files += list((ROOT / 'assets_src/projectiles/tools_v1').glob('*.png'))
     files += list((ROOT / 'assets_src/fields').rglob('*.png'))
+    batch = ROOT / 'assets_src/projectiles/split_atlases_eleven_spells_20261213'
+    files += [batch / (card + '-split-atlas-01-clean.png') for card in (*FIELDS, 'end_beam')]
+    files += [ROOT / 'tools/painted_rigs' / (card + '.py') for card in FIELDS]
+    files += [ROOT / 'mod/scripts/nw' / (name + '.lua') for name in LAYER_MODULES]
+    files += [ROOT / 'tools' / name for name in (
+        'build_field_layers.py', 'build_painted_flights.py', 'build_end_beam.py', 'build_end_beam_head.py',
+        'beam_texture.py')]
     files += list((ROOT / 'docs/previews/spark-six').glob('*.png'))
     files += list((ROOT / 'assets_src/art_v1/originals').glob('*.png'))
     files += [ROOT / 'tools' / name for name in (
@@ -63,11 +76,14 @@ def visual_source(banks):
         'beam_path': 'beam_path', 'beam_visual': 'beam_visual', 'tools': 'tool_flight',
         'fields': 'field_stages', 'members': 'field_member_visual',
         'size': 'projectile_size', 'electric': 'electric_visual',
+        'burst': 'beam_burst',
     }
     source = 'local factories,loaded={},{}\n'
     modules = {f'nw/{name}': ROOT / 'mod/scripts/nw' / (name + '.lua')
                for name in module_names.values()}
     modules['nw/util'] = ROOT / 'mod/scripts/nw/util.lua'
+    for name in LAYER_MODULES:
+        modules['nw/' + name] = ROOT / 'mod/scripts/nw' / (name + '.lua')
     for path in sorted((ROOT / 'mod/scripts/nw/constants').rglob('*.lua')):
         modules[path.relative_to(ROOT / 'mod/scripts').with_suffix('').as_posix()] = path
     for name, path in modules.items():
@@ -77,6 +93,7 @@ def visual_source(banks):
             ('nw_elemental_flight', 'elemental'), ('nw_tool_flight', 'tools'),
             ('nw_field_stages', 'fields'),
             ('nw_electric_arc', 'electric'),
+            *EXTRA_BANKS.items(),
         ):
             text = text.replace(json.dumps(original_bank), json.dumps(banks[key]))
         source += f'factories["{name}"]=function(require)\n{text}\nend\n'
@@ -92,6 +109,7 @@ def visual_source(banks):
 
 
 def build(tools):
+    from lupa.lua51 import LuaRuntime
     started = time.perf_counter()
     revision = 'r' + str(time.time_ns())
     destination = STAGE / 'live' / revision
@@ -107,7 +125,7 @@ def build(tools):
     def compile_preview(name, build_xml, anim_xml, images, ignored_tools):
         key = {'nw_spark_flight': 'spark', 'nw_spell_world': 'world',
                'nw_elemental_flight': 'elemental', 'nw_tool_flight': 'tools',
-               'nw_field_stages': 'fields'}[name]
+               'nw_field_stages': 'fields', **EXTRA_BANKS}[name]
         h = hashlib.sha256(ET.tostring(build_xml) + ET.tostring(anim_xml))
         for image_name, image in sorted(images.items()):
             h.update(image_name.encode()); h.update(str(image.size).encode()); h.update(image.tobytes())
@@ -137,6 +155,9 @@ def build(tools):
             (work / 'compile.log').write_bytes(result.stdout + result.stderr)
             if result.returncode:
                 raise RuntimeError(f'Compiler failed; see {work / "compile.log"}')
+            if key in ('beam', 'beam_head'):
+                from beam_texture import retain_archive_mip0
+                retain_archive_mip0(destination / 'anim' / (bank + '.zip'))
             validate_animation_archive(destination / 'anim' / (bank + '.zip'))
             archive = cache_dir / (bank + '.zip')
             shutil.copy2(destination / 'anim' / archive.name, archive)
@@ -155,11 +176,18 @@ def build(tools):
     try:
         for script in ('build_spark_flight.py', 'build_spell_world.py'):
             runpy.run_path(str(ROOT / 'tools' / script), run_name='__preview__')
-        for script in ('build_elemental_flight.py', 'build_tool_flight.py', 'build_field_stages.py'):
+        for script in ('build_elemental_flight.py', 'build_tool_flight.py', 'build_field_stages.py',
+                       'build_end_beam.py', 'build_end_beam_head.py'):
             builder = runpy.run_path(str(ROOT / 'tools' / script), run_name='__preview__')
             build_xml, anim_xml, images, _ = builder['make_bank']()
             # Use the isolated compiler; do not replace production files.
             compile_preview(builder['BANK'], build_xml, anim_xml, images, tools)
+        layers = runpy.run_path(str(ROOT / 'tools/build_field_layers.py'), run_name='__preview__')
+        for card in FIELDS:
+            # Refresh edited pose definitions in long-lived --watch sessions.
+            sys.modules.pop('painted_rigs.' + card, None)
+            build_xml, anim_xml, images, meta = layers['make_bank'](card)
+            compile_preview(meta['bank'], build_xml, anim_xml, images, tools)
     finally:
         build_art_assets.compile_bank = original
     # Native shock textures stay in the installed game; only the animation
@@ -174,7 +202,8 @@ def build(tools):
     for file in (ROOT / 'tools/preview_mod').rglob('*.lua'):
         LuaRuntime().eval('function(s) assert(loadstring(s)) end')(file.read_text(encoding='utf8'))
     atomic_text(cache_path, json.dumps(cache))
-    manifest = f'{revision} {banks["spark"]} {banks["world"]} {banks["elemental"]} {banks["tools"]} {banks["fields"]} {banks["electric"]}\n'
+    manifest = ' '.join([revision, *(banks[key] for key in (
+        'spark', 'world', 'elemental', 'tools', 'fields', 'electric', *EXTRA_BANKS.values()))]) + '\n'
     atomic_text(STAGE / 'live/current.txt', manifest)
     print(f'BUILT {revision}: {time.perf_counter()-started:.2f}s', flush=True)
     return revision, manifest

@@ -21,8 +21,12 @@ RETRY = ROOT/'assets_src/spell_card_subjects/v4_retry_three'
 SUBJECTS = ROOT/'assets_src/spell_card_subjects'
 S = 1024
 RES = Image.Resampling.LANCZOS
-INVENTORY_BADGE_POS = (180,180)  # Logical 45,45; keep the whole badge inside 64px.
-INVENTORY_RESERVE = (44*16,44*16,64*16,64*16)
+ALBUM_BADGE_SIZE = 352
+ALBUM_BADGE_POS = (632,648)
+ALBUM_RESERVE = (40*16,41*16,62*16,63*16)
+INVENTORY_BADGE_SIZE = 92
+INVENTORY_BADGE_POS = (162,162)  # Logical 40.5,40.5; 23x23 badge inside 64px.
+INVENTORY_RESERVE = (42*16,42*16,64*16,64*16)
 KINDS = {'basic':'R','modifier':'H','control':'N'}
 LABELS = {'basic':'基础法术','modifier':'法术修饰','control':'施法控制'}
 SHAPES = {
@@ -33,7 +37,8 @@ SHAPES = {
 CONTROL = set('double triple trident_cast wild_double two_way cast_four hex_cast imprint_hit imprint_timer repeat_2 repeat_3 repeat_4'.split())
 FAMILIES = set('spark arrow heavy scatter fire frost'.split())
 BADGES = {'hit':'碰撞载荷','timer':'定时载荷','break':'被击破载荷'}
-BADGE_ART = {'hit':CAT/'projectiles_controls/imprint_hit.png', 'timer':CAT/'projectiles_controls/imprint_timer.png', 'break':CAT/'fields/payload_egg.png'}
+OVERRIDES = {ident:SUBJECTS/path for ident,path in json.loads((SUBJECTS/'selected_overrides.json').read_text(encoding='utf8')).items()}
+BADGE_ART = {'hit':OVERRIDES['imprint_hit'], 'timer':OVERRIDES['imprint_timer'], 'break':OVERRIDES['payload_egg']}
 
 def dump(path, value):
  path.parent.mkdir(parents=True,exist_ok=True)
@@ -111,20 +116,19 @@ def badge(kind, size):
  # Reuse the approved spell illustration, uniformly scaled; no symbol redraw.
  n=288;im=Image.new('RGBA',(n,n));d=ImageDraw.Draw(im)
  pts=[(28,4),(260,4),(284,28),(284,260),(260,284),(28,284),(4,260),(4,28)]
- d.polygon(pts,fill='#E2DAC8');d.line(pts+[pts[0]],fill='#3C3631',width=20,joint='curve')
- subject=badge_subject(kind);subject.thumbnail((230,230),RES)
+ d.polygon(pts,fill='#E2DAC8');d.line(pts+[pts[0]],fill='#3C3631',width=16,joint='curve')
+ subject=badge_subject(kind);subject.thumbnail((246,246),RES)
  im.alpha_composite(subject,((n-subject.width)//2,(n-subject.height)//2))
  return im.resize((size,size),RES)
 
 def save_badge_svg(kind):
  save(badge_subject(kind),OUT/f'badges/{kind}.subject.png')
- svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M 1.8 .3 H 16.2 L 17.7 1.8 V 16.2 L 16.2 17.7 H 1.8 L .3 16.2 V 1.8 Z" fill="#E2DAC8" stroke="#3C3631" stroke-width="1.2"/><image href="'+kind+'.subject.png" x="1.8125" y="1.8125" width="14.375" height="14.375" preserveAspectRatio="xMidYMid meet"/></svg>'
+ svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M 1.8 .3 H 16.2 L 17.7 1.8 V 16.2 L 16.2 17.7 H 1.8 L .3 16.2 V 1.8 Z" fill="#E2DAC8" stroke="#3C3631" stroke-width="1.0"/><image href="'+kind+'.subject.png" x="1.3125" y="1.3125" width="15.375" height="15.375" preserveAspectRatio="xMidYMid meet"/></svg>'
  (OUT/f'badges/{kind}.svg').write_text(svg,encoding='utf8')
 
 def art_source(row, entries):
  ident=row.get('base') or row['id']
- overrides=json.loads((SUBJECTS/'selected_overrides.json').read_text(encoding='utf8'))
- if ident in overrides:return SUBJECTS/overrides[ident]
+ if ident in OVERRIDES:return OVERRIDES[ident]
  override=RETRY/f'{ident}.png'
  if ident in {'knockback','repeat_2','target_neutral'}:return override
  return (CAT/unquote(entries[ident]['image'])).resolve()
@@ -134,7 +138,7 @@ def fitted_subject(source,safe,reserve,reserve_box=None):
  box=a.point(lambda v:255 if v>=8 else 0).getbbox()
  im=im.crop(box)
  if reserve:
-  safe=safe.copy();ImageDraw.Draw(safe).rectangle(reserve_box or (42*16,43*16,62*16,63*16),fill=0)
+  safe=safe.copy();ImageDraw.Draw(safe).rectangle(reserve_box or ALBUM_RESERVE,fill=0)
  # Search real silhouette against the frame interior instead of fitting the canvas.
  mask=np.asarray(safe.resize((256,256),Image.Resampling.NEAREST))>0
  alpha=im.getchannel('A');cx,cy=128,124 if reserve else 128
@@ -203,7 +207,7 @@ def sheet(items, filename, cols=4, cell=(270,320)):
 def main(only_badges=False,only_cards=None):
  OUT.mkdir(parents=True,exist_ok=True)
  roster=json.loads((CAT/'roster.json').read_text(encoding='utf8'))
- for extension in (SUBJECTS/'v7_pitch_modifiers/cards.json',SUBJECTS/'v9_music_octave/cards.json',SUBJECTS/'v10_shrink_shot/cards.json',SUBJECTS/'v11_dark_fog_20261113/cards.json',SUBJECTS/'v12_elemental_trails/cards.json'):
+ for extension in (SUBJECTS/'v7_pitch_modifiers/cards.json',SUBJECTS/'v9_music_octave/cards.json',SUBJECTS/'v10_shrink_shot/cards.json',SUBJECTS/'v11_dark_fog_20261113/cards.json',SUBJECTS/'v12_elemental_trails/cards.json',SUBJECTS/'seven_new_spells_20261213/cards.json'):
   if extension.exists():
    extra=json.loads(extension.read_text(encoding='utf8'))
    if extra.get('runtime_registered'):
@@ -217,7 +221,7 @@ def main(only_badges=False,only_cards=None):
  for r in roster:
   if r['id'] in CONTROL:k='control'
   elif r['kind']=='modifier':k='modifier'
-  elif r['kind'] in {'projectile','melee','field','instant','note'}:k='basic'
+  elif r['kind'] in {'projectile','melee','field','instant','note','passive'}:k='basic'
   else:raise ValueError(r['id'])
   badge_kind=r['event'] if r.get('base') else {'delay_seal':'timer','payload_egg':'break'}.get(r['id'])
   assert badge_kind in {None,'hit','timer','break'}
@@ -238,7 +242,7 @@ def main(only_badges=False,only_cards=None):
   if key not in cache:cache[key]=fitted_subject(source,frames[kind][3],reserve)
   art,fit=cache[key];plate,paper,rim,safe,small,small_inner=frames[kind]
   card=paper.copy();card.alpha_composite(art);card.alpha_composite(rim)
-  if b:card.alpha_composite(badge(b,288),(688,704))
+  if b:card.alpha_composite(badge(b,ALBUM_BADGE_SIZE),ALBUM_BADGE_POS)
   save(card,OUT/f'album/{ident}.png');cards[ident]=card
   # Inventory frame is separately simplified; retain the same subject placement.
   smallkey=key+('inventory',)
@@ -247,14 +251,15 @@ def main(only_badges=False,only_cards=None):
    cache[smallkey]=fitted_subject(source,smallsafe,reserve,INVENTORY_RESERVE)
   smallart,smallfit=cache[smallkey]
   icon=small.copy();icon.alpha_composite(smallart.resize((256,256),RES))
-  if b:icon.alpha_composite(badge(b,72),INVENTORY_BADGE_POS)
+  if b:icon.alpha_composite(badge(b,INVENTORY_BADGE_SIZE),INVENTORY_BADGE_POS)
   for size in (128,64,32):save(icon.resize((size,size),RES),OUT/f'inventory_{size}/{ident}.png')
   save(ground(card,frames,KINDS[kind]),OUT/f'ground/{ident}.png')
   rows.append({'id':ident,'name':labels.get(ident,r['name']),**mapping[ident],'source':source.relative_to(ROOT).as_posix(),'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'origin':r['status'],'layout':fit,'inventory_layout':smallfit,'album':f'album/{ident}.png','inventory':f'inventory_64/{ident}.png','ground':f'ground/{ident}.png'})
   if len(rows)%30==0:print('composed',len(rows),flush=True)
  # Badge must sit mostly inside the card, with a small visible rim overlap.
- bm=np.asarray(badge('hit',288).getchannel('A'))>128
- cardmask=np.asarray(frames['basic'][0].getchannel('A'))[704:992,688:976]>128
+ bx,by=ALBUM_BADGE_POS
+ bm=np.asarray(badge('hit',ALBUM_BADGE_SIZE).getchannel('A'))>128
+ cardmask=np.asarray(frames['basic'][0].getchannel('A'))[by:by+ALBUM_BADGE_SIZE,bx:bx+ALBUM_BADGE_SIZE]>128
  overlap=float(np.count_nonzero(bm&cardmask)/np.count_nonzero(bm));assert overlap>=.70,overlap
  # Same family is exactly the same subject layout, including its undecorated card.
  for base in FAMILIES:
@@ -281,7 +286,7 @@ def main(only_badges=False,only_cards=None):
    d.text((x+size/2,y), '12',font=font(max(9,size//5)),fill='#FFF4DA',stroke_width=1,stroke_fill='#24201C',anchor='mt')
   d.text((x,260),i[:13],font=font(10),fill='#ECE3D3')
  save(tiny,OUT/'small_size_review.png')
- manifest={'cards':rows,'counts':dict(Counter(x['primary_class'] for x in rows)),'badges':dict(Counter(x['mechanism_badge'] or 'none' for x in rows)),'badge_bbox_64':[43,44,61,62],'badge_inside_fraction':overlap,'piles':{'combinations':12,'tiers':3,'ordered_bottom_layers':['RR','HR','RH','HH'],'runtime_connected':False},'validation':{'all_subjects_inside_inner_mask':True,'all_family_layouts_identical':True,'runtime_modified':False}}
+ manifest={'cards':rows,'counts':dict(Counter(x['primary_class'] for x in rows)),'badges':dict(Counter(x['mechanism_badge'] or 'none' for x in rows)),'badge_bbox_64':[bx/16,by/16,(bx+ALBUM_BADGE_SIZE)/16,(by+ALBUM_BADGE_SIZE)/16],'badge_inside_fraction':overlap,'piles':{'combinations':12,'tiers':3,'ordered_bottom_layers':['RR','HR','RH','HH'],'runtime_connected':False},'validation':{'all_subjects_inside_inner_mask':True,'all_family_layouts_identical':True,'runtime_modified':False}}
  dump(OUT/'manifest.json',manifest)
  dump(OUT/'badges/sources.json',{k:{'source':v.relative_to(ROOT).as_posix(),'sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'operations':['trim transparent margin','uniform scale','center on opaque badge plate'],'redrawn':False} for k,v in BADGE_ART.items()})
  build_html(rows)
@@ -304,10 +309,10 @@ def build_inventory(only_cards=None):
    safe=inner.resize((S,S),Image.Resampling.NEAREST).filter(ImageFilter.MinFilter(17))
    cache[key]=fitted_subject(source,safe,reserve,INVENTORY_RESERVE)
   art,fit=cache[key];icon=plate.copy();icon.alpha_composite(art.resize((256,256),RES))
-  if b:icon.alpha_composite(badge(b,72),INVENTORY_BADGE_POS)
+  if b:icon.alpha_composite(badge(b,INVENTORY_BADGE_SIZE),INVENTORY_BADGE_POS)
   for size in (128,64,32):save(icon.resize((size,size),RES),OUT/f'inventory_{size}/{ident}.png')
   row['inventory_layout']=fit;count+=1
- manifest['inventory_export']={'logical_frame_bounds':[2,1,62,63],'badge_position':[45,45],'runtime_pixels':128}
+ manifest['inventory_export']={'logical_frame_bounds':[2,1,62,63],'badge_position':[INVENTORY_BADGE_POS[0]/4,INVENTORY_BADGE_POS[1]/4],'badge_size':INVENTORY_BADGE_SIZE/4,'runtime_pixels':128}
  dump(OUT/'manifest.json',manifest)
  build_html(manifest['cards'])
  print('Re-exported inventory cards:',count)

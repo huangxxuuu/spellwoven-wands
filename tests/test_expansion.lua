@@ -14,9 +14,15 @@ local function cast(ids)
     w.runtime=C.initial(w.cards,w.stats,9)
     return assert(C.compile(w))
 end
-assert(#entries==47 and #tiers.pool==191 and #Cards.order==227)
+assert(#entries==47 and #tiers.pool==198 and #Cards.order==231)
 local page={}
 for n=9,#Kit.pages do for _,id in ipairs(Kit.pages[n][2]) do page[id]=true end end
+local added={"cursed_orb","swapper","freeze_field","death_cross","flashback","torch","tiny_ghost"}
+for i,id in ipairs(added) do
+    assert(page[id] and Cards.codes[id]==229+i and Cards.bycode[229+i]==id,id)
+    local recipe=recipes.by_name["nw_inscribe_"..id]
+    assert(recipe and recipe.card==id,id)
+end
 for i,d in ipairs(entries) do
     assert(page[d.id] and Cards.codes[d.id]==56+i and tiers.tiers[d.id]==d.tier)
     local recipe=recipes.by_name["nw_inscribe_"..d.id]
@@ -31,25 +37,25 @@ for _,id in ipairs({"vital_ring","spore_sentry","rain_cloud","sleep_crystal","de
     assert(cast({"accelerate",id}).blocks[1].projectiles[1].speed==0)
 end
 local hex=cast({"hex_cast","spark","fire","arrow","frost","flint_lance","slime"})
-assert(hex.projectile_count==6 and hex.mana_spent==78)
+assert(hex.projectile_count==6 and hex.mana_spent==76)
 for i,p in ipairs(hex.blocks[1].projectiles) do assert(p.formation==60*(i-1)) end
 local harmless=cast({"harmless","arrow_hit","end_beam"})
 local carrier=harmless.blocks[1].projectiles[1]
 assert(carrier.damage==0 and carrier.flags.harmless and carrier.payload)
 local child=harmless.blocks[carrier.payload].projectiles[1]
-assert(child.damage==12 and child.end_damage==16 and not child.flags.harmless)
+assert(child.damage==10 and child.end_damage==25 and not child.flags.harmless)
 local seal=cast({"delay_seal","wild_double","arrow","slime"})
 local stored=seal.blocks[seal.blocks[1].projectiles[1].payload].projectiles
-assert(#stored==2 and stored[1].spread==9 and stored[2].spread==11)
+assert(#stored==2 and stored[1].spread==8.5 and stored[2].spread==12)
 local light=cast({"light_shot","damage_up","flint_lance"}).blocks[1].projectiles[1]
-assert(light.damage==22.5 and math.abs(light.speed-32.4)<1e-6 and light.spread==0 and light.flags.pierce.hits==2)
+assert(light.damage==21.75 and math.abs(light.speed-43.2)<1e-6 and light.spread==0 and light.flags.pierce.hits==3)
 local stars=cast({"damage_up","star_vortex"}).blocks[1].projectiles[1]
-assert(stars.count==4 and stars.damage==8.5 and stars.lifetime==1)
+assert(stars.count==4 and stars.damage==13.5 and stars.lifetime==1.25)
 local echo=cast({"repeat_4","payload_egg","end_beam"})
 assert(echo.projectile_count==8)
 for _,egg in ipairs(echo.blocks[1].projectiles) do
-    local beam=require("nw/cast_templates").resolver()(echo.blocks[egg.payload].projectiles[1],.45,false)
-    assert(math.abs(beam.end_damage-7.2)<1e-6)
+    local beam=require("nw/cast_templates").resolver()(echo.blocks[egg.payload].projectiles[1],echo.blocks[1].copy_damage,false)
+    assert(math.abs(beam.end_damage-15)<1e-6)
 end
 local Flight=require("nw/flight")
 DEGREES=math.pi/180

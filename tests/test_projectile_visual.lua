@@ -3,10 +3,11 @@ RemovePhysicsColliders=function(e) e.no_terrain_collision=true end
 -- writes, caster identity on both peers, dirty updates and explicit child cleanup.
 Asset=function() end;Prefab=function(_,fn) return fn end
 local dedicated=false
-TheNet={IsDedicated=function() return dedicated end};TheWorld={ismastersim=false,DoPeriodicTask=function() return {Cancel=function() end} end}
+TheNet={IsDedicated=function() return dedicated end};TheWorld={ismastersim=false,DoPeriodicTask=function(_,_,fn) return {tick=fn,Cancel=function() end} end}
 local function eventable(e)
     e.events=e.events or {};e.callbacks={}
-    function e:ListenForEvent(name,fn)
+    function e:ListenForEvent(name,fn,source)
+        if source and self~=source then return source:ListenForEvent(name,fn) end
         self.callbacks[name]=self.callbacks[name] or {};self.callbacks[name][fn]=true
         self.events[name]=function(...)
             local callbacks={};for callback in pairs(self.callbacks[name]) do callbacks[#callbacks+1]=callback end
@@ -19,6 +20,8 @@ local function eventable(e)
     return e
 end
 eventable(TheWorld)
+FRAMES=1/30
+TheSim={GetTickTime=function() return FRAMES end}
 GetTime=function() return 0 end
 local id=0
 CreateEntity=function()
@@ -26,14 +29,19 @@ CreateEntity=function()
     local e=eventable({GUID=id,events={},valid=true,scale=1,entity={},Transform={},AnimState={}})
     for _,name in ipairs({"AddTransform","AddAnimState","AddNetwork","SetCanSleep","SetPristine"}) do e.entity[name]=function() end end
     e.entity.SetParent=function(_,p) e.parent=p end
+    e.entity.IsVisible=function() return not e.hidden end
     e.Transform.SetPosition=function(_,x,y,z) e.x=x;e.y=y;e.z=z end
     e.Transform.GetWorldPosition=function() return e.x or 0,e.y or 0,e.z or 0 end
     e.Transform.SetScale=function(_,x) e.scale=x end
     e.Transform.GetScale=function() local s=e.scale or 1;return s,s,s end
     e.Transform.SetRotation=function(_,r) e.rotation=r end
     e.Transform.SetFourFaced=function() e.fourfaced=true end
-    for _,name in ipairs({"SetBank","SetBuild","PlayAnimation","SetLightOverride","SetOrientation"}) do e.AnimState[name]=function() end end
+    for _,name in ipairs({"SetBank","SetBuild","PlayAnimation","SetLightOverride","SetOrientation",
+        "SetSymbolBloom","ClearSymbolBloom","SetSymbolLightOverride","HideSymbol","ShowSymbol"}) do e.AnimState[name]=function() end end
+    e.AnimState.SetScale=function() end
     e.AnimState.SetBank=function(_,bank) e.bank=bank end
+    e.AnimState.SetMultColour=function(_,...) e.mult={...} end
+    e.AnimState.SetAddColour=function(_,...) e.add={...} end
     e.AnimState.PlayAnimation=function(_,name,loop) e.anim=name;e.loop=loop end
     e.AnimState.PushAnimation=function(_,name,loop) e.queued=name end
     e.AnimState.SetDeltaTimeMultiplier=function(_,rate) e.playback=rate end
@@ -57,21 +65,38 @@ MakeInventoryPhysics=function(e) e.Physics={SetMotorVel=function(_,s) e.speed=s 
 local function net() return {v=0,set=function(self,v) self.v=v end,value=function(self) return self.v end} end
 net_byte=net;net_float=net;net_string=net
 ANIM_ORIENTATION={OnGround=1,BillBoard=2,Default=3};TheCamera={heading=0,pitch=35};DEGREES=math.pi/180
+local Arrow=require("nw/constants/visuals/arrow_vfx")
+local painted=require("nw/flight_vfx")
+local emitters={[Arrow.prefab]=true,nw_heavy_emitter=true}
+for _,C in ipairs(painted.list) do emitters[C.prefab]=true end
+local arrow_emitters,arrow_post=0,nil
+SpawnPrefab=function(name)
+    assert(emitters[name],name)
+    local fx=CreateEntity()
+    fx.prefab=name
+    return fx
+end
+EmitterManager={AddEmitter=function(_,fx,_,update)
+    assert((emitters[fx.prefab] or fx.AnimState) and type(update)=="function")
+    if fx.prefab~=Arrow.prefab then return end
+    arrow_emitters=arrow_emitters+1
+    arrow_post=update
+end}
 local make=require("prefabs/nw_projectile")
 local client=make();local v=client._visual
 assert(client.friction==0 and client.restitution==0,"projectiles must not friction-brake or bounce on the ground")
 assert(v and v.parent==client.entity and not client.Launch)
 client._height:set(1.75);client._spell:set(require("nw/cards").codes.heavy)
 client.events.nw_projectiledirty(client)
-assert(v.y==1.75 and v.scale==1 and v.bank=="nw_elemental_flight" and v.orientation==ANIM_ORIENTATION.BillBoard)
-assert(v.anim:find("^heavy_dir_") and v.loop and v.playback==.5)
+assert(v.y==1.75 and v.scale==1 and v.bank=="nw_heavy_orb" and v.orientation==ANIM_ORIENTATION.BillBoard)
+assert(v.anim=="fly1" and v.loop and not v.DynamicShadow)
 client._size:set(2.5);client.events.nw_projectiledirty(client)
 assert(v.scale==2.5 and v.y==1.75,"giant must not raise flight height")
 client.events.nw_projectiledirty(client);assert(v.scale==2.5,"dirty events must not multiply repeatedly")
 client._size:set(1);client.events.nw_projectiledirty(client);assert(v.scale==1)
 client:Remove();assert(not v:IsValid())
 local attached=0
-package.loaded["nw/spark_trail"]={attach=function() attached=attached+1 end}
+package.loaded["nw/spark_vfx_trail"]={attach=function() attached=attached+1 end}
 local remote=make()
 assert(not remote._visual.anim)
 remote._spell:set(require("nw/cards").codes.spark)
@@ -87,7 +112,10 @@ for _,headless in ipairs({false,true}) do
     p:Launch({userid="KU_caster"}, {id="arrow",damage=28,speed=20,lifetime=.8},4,5,1,0,function() end,1.6)
     assert(p._nw_trail_userid:value()=="KU_caster","caster identity must replicate on host and dedicated server")
     assert(p.y==0 and p.x==4 and p.z==5 and p.speed==20 and p._height:value()==1.6)
-    if not headless then assert(p._visual.y==1.6 and p._visual.scale==1) end
+    if not headless then
+        assert(p._visual.y==1.6 and p._visual.scale==Arrow.head_scale)
+        assert(p._nw_arrow_vfx and p._nw_elemental_flight.animated_tail==false)
+    end
     local default=make()
     default:Launch({}, {id="arrow",damage=28,speed=20,lifetime=.8},4,5,1,0,function() end)
     assert(default._nw_trail_userid:value()=="","neutral casters must not inherit player priority")
@@ -100,7 +128,7 @@ for _,headless in ipairs({false,true}) do
         if not headless then assert(fx._visual.anim=="head" and fx._visual.y==1.6) end
     end
 end
-assert(added==10 and attached==4)
+assert(added==10 and attached==4 and arrow_emitters==2)
 dedicated=false
 for _,heading in ipairs({0,math.pi/2,-math.pi/2,math.pi}) do
     local hook=make()
@@ -110,33 +138,81 @@ for _,heading in ipairs({0,math.pi/2,-math.pi/2,math.pi}) do
     assert(hook._visual.anim=="land_hook_dir_"..require("nw/elemental_flight").direction(heading,"land_hook"))
     hook:Remove()
 end
--- A breakable spore uses one visual cue plus its original one blast. The cue
--- cannot manufacture a second damage path or execute an on-hit payload.
+-- Spore pods now follow the ordinary projectile lifetime and burst on expiry.
 local _,make_spore=assert(loadfile("mod/scripts/prefabs/nw_projectile.lua"))()
-local Fields=require("nw/expanded_fields")
-local Effects=require("nw/spell_effects")
-local Triggers=require("nw/projectile_triggers")
-local Projectiles=require("nw/projectiles")
-local attackable,blast,finish,contact=Fields.attackable,Effects.blast,Triggers.finish,Projectiles.contact_fx
-local cues,blasts,finishes=0,0,0
-Fields.attackable=function() end
-Effects.blast=function() blasts=blasts+1 end
-Triggers.finish=function() finishes=finishes+1 end
-Projectiles.contact_fx=function(s,x,z)
-    assert(s.p.id=="spore_ball" and x==4 and z==5)
-    cues=cues+1
-end
 local spore=make_spore()
-spore:Launch({}, {id="spore_ball",damage=16,speed=3,lifetime=2},4,5,1,0,function() end,1.6)
-spore._nw_break()
-assert(cues==1 and blasts==1 and finishes==1 and not spore:IsValid() and spore._nw_break==nil)
-Fields.attackable,Effects.blast,Triggers.finish,Projectiles.contact_fx=attackable,blast,finish,contact
+spore:Launch({}, {id="spore_ball",damage=15,speed=3,lifetime=3,flags={}},4,5,1,0,function() end,1.6)
+assert(spore._shot.p.id=="spore_ball" and not spore._nw_break)
+spore:Remove()
 -- Every visible remote projectile takes its real spell-specific refresh path.
 -- The lance uses a camera-facing cutout; the hoe has its own upright directions.
 dedicated=false;TheWorld.ismastersim=false
 -- Spell and initial heading can arrive separately, before transform rotation.
--- No wrong-facing hook may be displayed during that replication window.
+-- No wrong-facing arrow or hook may be displayed during that replication window.
 local Flight=require("nw/elemental_flight")
+local arrow=make()
+local sim,clock=TheSim,GetTime
+local time,pan=0,0
+GetTime=function() return time end
+TheSim={GetTickTime=function() return FRAMES end,
+    GetScreenPos=function(_,x,y,z)
+        -- The same Z ray projects vertically at the temporary world origin
+        -- and diagonally at the actual launch point.
+        if x>1 and z<0 then return pan+40*x+20*z,30*y-20*z end
+        return pan+40*x,20*z+30*y
+    end}
+arrow._spell:set(require("nw/cards").codes.arrow)
+arrow.events.nw_projectiledirty(arrow)
+assert(not arrow._visual.anim and arrow_emitters==2,"wait for launch direction before showing arrow")
+arrow._launch_heading:set(4+math.pi/2)
+arrow.events.nw_projectiledirty(arrow)
+local head=arrow._visual
+assert(head.bank=="nw_elemental_flight" and head.anim=="arrow_dir_"..Flight.direction(math.pi/2,"arrow") and head.loop)
+assert(arrow._nw_elemental_flight.animated_tail==false and head.scale==Arrow.head_scale)
+for i=1,4 do assert(head.mult[i]==Arrow.head_mult[i] and head.add[i]==Arrow.head_add[i]) end
+-- The world tick may still see the old parent angle while the visual child
+-- has moved. Use the actual PostUpdate segment, projected in one camera frame.
+do
+    -- As on a dedicated client, the transform arrives after the netvars
+    -- but before PostUpdate on the very same simulation tick.
+    arrow.Transform:SetPosition(2,0,0)
+    head.Transform.GetWorldPosition=function() return arrow.x+head.x,head.y,arrow.z+head.z end
+    arrow_post()
+    assert(head.anim=="arrow_dir_16","project at the muzzle before the first movement")
+    time=FRAMES
+    arrow._height:set(1.35)
+    arrow.events.nw_projectiledirty(arrow)
+    arrow_post()
+    assert(head.anim=="arrow_dir_16","a height correction is not a change in heading")
+    assert(not TheWorld._nw_trail_budget,"no particles before real flight")
+    time=2*FRAMES
+    arrow._height:set(1.4)
+    arrow.events.nw_projectiledirty(arrow)
+    head.Transform:SetPosition(.2,1.4,.4)
+    arrow_post()
+    assert(head.anim=="arrow_dir_112","projected up/right should be -45 degrees")
+    assert(TheWorld._nw_trail_budget and TheWorld._nw_trail_budget.count>0,"keep the first real segment")
+    arrow.Transform:SetRotation(180)
+    TheWorld._nw_elemental_flights.task.tick(TheWorld)
+    assert(head.anim=="arrow_dir_112","world scheduler overwrote the sampled heading")
+    time,pan=3*FRAMES,250
+    head.Transform:SetPosition(.2,1.4,.1)
+    arrow_post()
+    assert(head.anim=="arrow_dir_32","camera pan must not affect travel direction")
+    time=4*FRAMES
+    head.Transform:SetPosition(90,1.4,.1)
+    arrow_post()
+    assert(head.anim=="arrow_dir_32","a teleport must not become a turn")
+    time=2
+    arrow_post()
+    TheSim,GetTime=sim,clock
+end
+arrow._size:set(2.5)
+arrow.events.nw_projectiledirty(arrow)
+arrow.events.nw_projectiledirty(arrow)
+assert(head.scale==2.5*Arrow.head_scale and head.y==1.4 and arrow_emitters==3)
+arrow:Remove()
+assert(not head:IsValid())
 for _,heading in ipairs({0,math.pi/2,-math.pi/2,math.pi}) do
     local hook=make()
     hook._spell:set(require("nw/cards").codes.land_hook)
@@ -163,7 +239,12 @@ for id,spell in pairs(require("nw/definitions").spells) do
         local base=spell.base or id
         if require("nw/elemental_flight").supports(base) then
             local visual_id=require("nw/elemental_flight").resolve(base)
-            assert(art.bank=="nw_elemental_flight" and art.anim:find("^"..visual_id.."_dir_") and art.loop,base.." must use its animated flight bank")
+            -- Each painted flight owns its bank.
+            local style=painted.by_id[base]
+            local bank=style and (style.head_bank or style.bank) or base=="heavy" and "nw_heavy_orb" or "nw_elemental_flight"
+            local prefix=base=="heavy" and "fly1" or visual_id..(style and style.staged and "_1" or "").."_dir_"
+            assert(art.bank==bank and art.anim:find("^"..prefix) and art.loop,base.." must use its animated flight bank")
+            if style or base=="heavy" then assert(not art.DynamicShadow and not shot.DynamicShadow) end
             assert(shot._spell:value()==require("nw/cards").codes[base],"visual aliases must preserve the replicated card identity")
         end
         assert(art.y==1.4,id)

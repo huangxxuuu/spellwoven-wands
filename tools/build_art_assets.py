@@ -260,7 +260,7 @@ def planted_clip(animations,length,layout,scale):
     for el in preview.findall('element'):
         el.attrib.update(m_a=str(c/2*fit),m_b=str(s/2*fit),m_c=str(-s/2*fit),m_d=str(c/2*fit))
 
-def wand_parts(vm,manifest,tools):
+def wand_parts(vm,manifest,tools,*,icons=True):
     v=vm.eval('require("nw/visual")')
     sheet=Image.open(WAND_ART/'heads.png').convert('RGBA')
     broken=Image.open(WAND_ART/'heads_broken.png').convert('RGBA')
@@ -321,7 +321,10 @@ def wand_parts(vm,manifest,tools):
             f.set('w',str(math.ceil(max(256,196*factor))))
             for el in f.findall('element'):
                 el.set('m_a',str(.5*factor));el.set('m_d',str(.5*factor))
+    from painted_rigs.torch import add_wand_clips
+    add_wand_clips(build,animations)
     compile_bank('nw_parts',build,animations,images,tools)
+    if not icons: return
     from build_wand_icons import build as build_wand_icons
     build_wand_icons(tools,images,specs,manifest['layouts'])
 
@@ -444,10 +447,17 @@ def compile_object_effects(vm, build, animations, images, tools):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--tools',type=Path,default=Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools"))
-    parser.add_argument('--objects-only',action='store_true',help='Repack the shared effects bank from its existing art and animation sources.')
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--wand-only',action='store_true',help='Rebuild only the modular world wand and its glow clips.')
+    scope.add_argument('--objects-only',action='store_true',help='Repack the shared effects bank from its existing art and animation sources.')
     args=parser.parse_args()
     RUNTIME.mkdir(parents=True,exist_ok=True)
     vm=LuaRuntime(unpack_returned_tuples=True);vm.globals().package.path=str(ROOT/'mod/scripts/?.lua').replace('\\','/')+';'+vm.globals().package.path
+    if args.wand_only:
+        (ROOT/'test_reports').mkdir(exist_ok=True)
+        wand_parts(vm,{'layouts':{}},args.tools,icons=False)
+        print('Compiled mod/anim/nw_parts.zip (held, ground, floating, preview and glowing variants)')
+        return
     if args.objects_only:
         folder=RUNTIME/'nw_objects'
         compile_object_effects(vm, ET.parse(folder/'build.xml').getroot(),

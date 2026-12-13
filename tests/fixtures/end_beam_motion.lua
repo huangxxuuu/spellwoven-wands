@@ -52,10 +52,13 @@ for scenario=1,5 do
         else
             tick(now)
         end
-        if scenario~=3 or index<69 then
-            assert(visual.head and visual.connector,"front/residue has a continuous material connection")
+        if scenario~=3 or index<60 then
+            assert(visual.head and visual.connector,"the active path has a continuous material connection")
+        elseif index<69 then
+            assert(not visual.head and not visual.connector and next(visual.parts),"only dim filaments remain")
+            for _,part in pairs(visual.parts) do assert(part.fx.animation:match("^fade_")) end
         else
-            assert(not visual.head and not visual.connector and not next(visual.parts),"star ends with last beam span")
+            assert(not visual.head and not visual.connector and not next(visual.parts),"last dim span expires")
         end
         local connection=visual.connector
         if connection then

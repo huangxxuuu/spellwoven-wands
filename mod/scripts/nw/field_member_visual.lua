@@ -1,5 +1,6 @@
 local C=require("nw/constants/visuals/field_member_visual")
 local Stages=require("nw/field_stages")
+local Guard=require("nw/guard_ring_vfx")
 local M={}
 local TAU=2*math.pi
 local function visible(inst)
@@ -12,7 +13,10 @@ end
 local function remove(s)
     if s.closed then return end
     s.closed=true
-    for _,part in ipairs(s.members) do if part.fx:IsValid() then part.fx:Remove() end end
+    if s.id=="guard_ring" then Guard.clear(s)
+    else
+        for _,part in ipairs(s.members) do if part.fx:IsValid() then part.fx:Remove() end end
+    end
     s.inst:RemoveEventCallback("onremove",s.onremove)
     s.inst:RemoveEventCallback("nw_field_stagedirty",s.dirty)
     if s.inst._nw_field_members==s then s.inst._nw_field_members=nil end
@@ -79,20 +83,17 @@ local function refresh(s,now)
     s.size=math.max(.01,inst._nw_stage_size:value())
     s.radius=math.max(0,inst._nw_stage_radius:value())
     s.count=inst._nw_stage_count:value()
-    if s.id=="vital_ring" then
+    if s.id=="guard_ring" then
+        Guard.refresh(s,first)
+    elseif s.id=="vital_ring" then
         local seed=inst._nw_stage_seed:value()
         if s.seed~=seed then layout(s,seed) end
-    end
-    for _,part in ipairs(s.members) do
-        if part.kind=="guard" and part.index>s.count and not part.ending then
-            if first then part.fx:Remove() else part.ending=now;part.animation=nil end
-        end
     end
 end
 local function animate(s,part,now)
     if not part.fx:IsValid() then return end
     local elapsed=now-s.changed
-    local ending=part.ending or s.phase==Stages.phase.finish and s.changed
+    local ending=s.phase==Stages.phase.finish and s.changed
     if ending and now-ending>=Stages.end_time then part.fx:Remove();return end
     local phase=ending and "end" or s.phase==Stages.phase.spawn and elapsed<Stages.spawn_time and "spawn"
         or s.phase==Stages.phase.pulse and elapsed<Stages.pulse_time and "pulse" or "idle"
@@ -117,15 +118,15 @@ local function update(s,now)
     local x,y,z=s.inst.Transform:GetWorldPosition()
     local age=now-s.started
     local shown=visible(s.inst)
+    if s.id=="guard_ring" then
+        if shown then Guard.draw(s,x,y,z,now) else Guard.clear(s) end
+        return
+    end
     for _,part in ipairs(s.members) do
         animate(s,part,now)
         if part.fx:IsValid() then
             local ox,oz,height
-            if part.kind=="guard" then
-                local angle=age*C.guard_orbit_speed+(part.index-1)*math.pi
-                ox,oz=math.cos(angle)*s.radius,math.sin(angle)*s.radius
-                height=C.guard_height+C.guard_bob*math.sin(age*C.guard_bob_rate+part.index)
-            elseif part.kind=="vital" then
+            if part.kind=="vital" then
                 ox,oz=math.cos(part.angle)*s.radius*part.radius,math.sin(part.angle)*s.radius*part.radius
                 height=0
             else
@@ -140,7 +141,7 @@ local function update(s,now)
             end
             part.x,part.y,part.z=x+ox,y+height,z+oz
             part.fx.Transform:SetPosition(part.x,part.y,part.z)
-            local scale=s.size*(part.kind=="guard" and C.guard_scale or part.artscale)
+            local scale=s.size*part.artscale
             if scale~=part.scale then part.scale=scale;part.fx.Transform:SetScale(scale,scale,scale) end
             if shown~=part.visible then
                 part.visible=shown
@@ -178,7 +179,7 @@ function M.attach(inst,id)
     end
     local s={inst=inst,id=id,pool=pool,members={}}
     if id=="guard_ring" then
-        for i=1,2 do s.members[#s.members+1]=sprite("guard",i) end
+        Guard.init(s)
     else
         for i=1,20 do s.members[#s.members+1]=sprite("vital",i) end
         for i=21,26 do s.members[#s.members+1]=sprite("mote",i) end

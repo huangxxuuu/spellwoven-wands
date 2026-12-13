@@ -134,14 +134,19 @@ function M.query(owner,x,z,r,flags,options)
     end
     return found
 end
-function M.damage(owner,e,amount,flags,p)
+function M.damage(owner,e,amount,flags,p,element)
     if M.selectable_prop(owner,e,flags) then e._nw_break(owner);return true end
     if not M.accepts(owner,e,flags,{components={"health"}}) then return false end
     local health=e.components.health
     local before=health and health.currenthealth
-    local damage=amount*require("nw/spell_effects").wet_mult(e,flags)
-    if e.components.combat then require("nw/balance_damage").attack(p,owner,e,damage)
-    else require("nw/balance_damage").delta(p,e,-damage,nil,"nw_spell",nil,owner) end
+    local effects=require("nw/spell_effects")
+    local damage=amount*effects.wet_mult(e,flags)
+    if element=="fire" then
+        damage=effects.fire_damage(e,damage)
+        if damage<=0 then return false end
+    end
+    if e.components.combat then require("nw/balance_damage").attack(p,owner,e,damage,nil,element)
+    else require("nw/balance_damage").delta(p,e,-damage,nil,element or "nw_spell",nil,owner) end
     require("nw/journal_damage").loss(owner,p,health,before)
     return true
 end

@@ -182,8 +182,13 @@ assert(not Flight.steer(teleported.e,teleported.s,1/30))
 for id,p in pairs(require("nw/definitions").spells) do
     if p.kind=="projectile" or p.kind=="trigger" then
         local sim=make(2.5,p.speed,id)
-        near(run(sim,6,1/30),Flight.orbit_radius(sim.s.p,p.speed),1e-5)
-        near(magnitude(sim.s),p.speed)
+        -- Grow Orb gains speed twice before the orbit settles.
+        local speed=p.speed
+        if id=="grow_orb" then
+            speed=speed+2*require("nw/constants/projectiles").effects.grow_orb.speed_step
+        end
+        near(run(sim,6,1/30),Flight.orbit_radius(sim.s.p,speed),1e-5)
+        near(magnitude(sim.s),speed)
     end
 end
 print("Shared orbit: all projectile kinds, giant/slow heavy, ballistic, entry, timestep, owner movement, impulse and escape passed")

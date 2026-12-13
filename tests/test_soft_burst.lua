@@ -63,7 +63,7 @@ package.loaded["nw/explosions"]={hit=function() modifiers=modifiers+1 end}
 local Effects=require("nw/spell_effects")
 local targets={}
 for i=1,2 do
-    targets[i]={HasTag=function() return false end,GetDistanceSqToPoint=function() return .1 end,
+    targets[i]={IsValid=function() return true end,HasTag=function() return false end,GetDistanceSqToPoint=function() return .1 end,
         Transform={GetWorldPosition=function() return 10+i*.1,0,20 end}}
 end
 Effects.scan=function() return targets end
@@ -84,7 +84,8 @@ for _,headless in ipairs({false,true}) do
         Effects.blast({},10,20,p)
         local root=entities[begin+1]
         local soft=p.quiet_burst or p.id=="spore_ball" or p.id=="end_beam"
-        assert(spawns[spawnstart+1]==(soft and "nw_soft_blast_fx" or "nw_blast_fx"))
+        local spores=p.id=="spore_ball"
+        assert(spawns[spawnstart+1]==(spores and "nw_spore_burst_sound" or soft and "nw_soft_blast_fx" or "nw_blast_fx"))
         assert(#spawns==spawnstart+1,"only the burst anchor is replicated")
         assert(#entities==begin+1,"native proxy waits one frame before rendering")
         assert(#sounds==beforesound+1 and sounds[#sounds].volume==(soft and .35 or 1))
@@ -92,7 +93,7 @@ for _,headless in ipairs({false,true}) do
         assert(sounds[#sounds].x==10 and sounds[#sounds].y==0 and sounds[#sounds].z==20)
         assert(#hits==beforehit+2,"area-hit dispatch must not depend on sound")
         flush(root)
-        assert(#entities==begin+(headless and 1 or 6),"dedicated servers create no smoke entities")
+        assert(#entities==begin+((headless or spores) and 1 or 6),"dedicated servers and spore cues create no explosive smoke")
         root:SetRadius(p.radius*2)
         assert(#sounds==beforesound+1 and #spawns==spawnstart+1,"resizing cannot replay a burst")
         local after=#entities

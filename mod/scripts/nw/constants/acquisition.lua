@@ -81,6 +81,13 @@ return {
         inscription_base={{"nw_blank",1}},scatter_feather_count=6,scatter_wool={"beefalowool",3},
     },
     ink={
+    cursed_orb={{"nightmarefuel",3},{"purplegem",1}},
+    swapper={{"orangegem",1},{"gears",1}},
+    freeze_field={{"bluegem",1},{"ice",4}},
+    death_cross={{"nightmarefuel",4},{"moonrocknugget",3},{"purplegem",1}},
+    flashback={{"purplegem",1},{"goldnugget",3}},
+    torch={{"lightbulb",3},{"charcoal",2}},
+    tiny_ghost={{"livinglog",2},{"nightmarefuel",4},{"amulet",1}},
     pitch_octave_up={{"cutreeds",2},{"twigs",1}},
     pitch_octave_down={{"cutreeds",2},{"charcoal",1}},
     pitch_semitone_up={{"cutreeds",1},{"twigs",1}},

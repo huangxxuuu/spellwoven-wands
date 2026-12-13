@@ -29,14 +29,15 @@ for _,language in ipairs({"zh","en"}) do
     text=P.effect("giant_shot",D.spells.giant_shot)
     contains(text,"3");contains(text,"6");contains(text,"9")
     text=P.effect("shrink_shot",D.spells.shrink_shot)
-    contains(text,"1.2")
+    contains(text,"×2")
     assert(not text:find(language=="zh" and "恢复原尺寸" or "restores normal size",1,true))
     Modifiers.rules.giant_step=step
-    local duration=Projectiles.effects.grow_orb.growth_duration
-    Projectiles.effects.grow_orb.growth_duration=2
+    local stages=require("nw/flight_stage").thresholds.grow_orb
+    local duration=stages[2]
+    stages[2]=2
     text=P.effect("grow_orb",D.spells.grow_orb)
-    contains(text,"40");contains(text,"2")
-    Projectiles.effects.grow_orb.growth_duration=duration
+    contains(text,"46");contains(text,language=="zh" and "满 2 秒" or "after 2 second")
+    stages[2]=duration
     local rain=Copy(Fields.rain.pulses)
     Fields.rain.pulses[#Fields.rain.pulses+1]=2.5
     text=P.effect("rain_cloud",D.spells.rain_cloud)

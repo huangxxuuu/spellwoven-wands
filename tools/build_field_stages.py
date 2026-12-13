@@ -13,9 +13,10 @@ import math
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from PIL import Image, ImageChops, ImageOps
+from PIL import Image, ImageOps
 
 from build_art_assets import ROOT, RUNTIME, compile_bank
+import build_field_layers
 from spore_stage_art import add_spore_stages
 from storm_stage_art import add_cloud_art, add_electric_art, pose as storm_pose, PERIODS as STORM_PERIODS
 
@@ -129,12 +130,6 @@ class FieldBank:
             for z, (key, x, y, angle, sx, sy, opacity) in enumerate(layers):
                 a, b = math.cos(angle) * sx, math.sin(angle) * sx
                 c, d = -math.sin(angle) * sy, math.cos(angle) * sy
-                if key in ("vortex_core", "vortex_rocks"):
-                    # Restore the source's circular footprint before rotating.
-                    # Runtime OnGround supplies the camera projection exactly.
-                    aspect = self.sprites[key].width/self.sprites[key].height
-                    a, b = math.cos(angle)*sx, math.sin(angle)*sx
-                    c, d = -math.sin(angle)*sx*aspect, math.cos(angle)*sx*aspect
                 sprite = self.sprites[key]
                 for px in (-sprite.width / 2, sprite.width / 2):
                     for py in (-sprite.height / 2, sprite.height / 2):
@@ -162,9 +157,9 @@ class FieldBank:
                     "sprite_sizes": {key: im.size for key, im in self.sprites.items()},
                     "clips": {key: {k: v for k, v in clip.items() if k != "poses"}
                               | {"frames": len(clip["poses"])} for key, clip in self.clips.items()},
-                    "footprint_width_pixels": {"moon_fall": 100, "shock_ring": 191, "vortex": 220},
-                    "notes": ["Runtime fits moon/shock/vortex art to gameplay radius", "Moon fall is non-looping",
-                              "Moon warning uses a separate native soft shadow, without a range circle",
+                    "layer_banks": {card: f"nw_{card}_layers" for card in build_field_layers.CARDS},
+                    "notes": ["Client layers use the resolved gameplay diameter", "Moon fall is non-looping",
+                              "Moon warning uses a native soft shadow and an independent target ring",
                               "Deer uses four idle poses and a single eight-pose spin followed by dissolution",
                               "Guard and vital rings use independent client members, never a composite ring",
                               "Storm lobes roll continuously through gather, warning, strike and dispersal; native electric art flickers between layers",
@@ -226,12 +221,10 @@ class FieldBank:
 def build_bank():
     bank = FieldBank()
     L = bank.layer
-    for key in ("crystal_mine", "sleep_crystal", "payload_egg", "rain_cloud", "shield", "drop", "signal0"):
+    for key in ("crystal_mine", "sleep_crystal", "payload_egg", "rain_cloud", "drop", "signal0"):
         path = WORLD / f"{key}.png"
         bank.sprite(key, opened(path), str(path.relative_to(ROOT)))
-    for key, size in (("moon_fall", (165, 200)), ("delay_seal", (150, 150)),
-                      ("detonate", (150, 150)), ("shock_ring", (200, 200)),
-                      ("vortex", (220, 220))):
+    for key, size in (("delay_seal", (150, 150)), ("detonate", (150, 150))):
         path = ORIGINALS / f"{key}.png"
         bank.sprite(key, opened(path, size), str(path.relative_to(ROOT)))
     ring = opened(RUNTIME / "nw_objects/blast_extent.png", (240, 240))
@@ -257,21 +250,13 @@ def build_bank():
     bank.sprite("vital_mote", mote, "nw_objects/garden_ring.png: one complete pale green spore")
     # The painted objects stay rooted. These masks contain their existing bright
     # facets only, so the pulsing layer does not stretch the stones or egg shell.
-    for key in ("crystal_mine", "sleep_crystal", "payload_egg", "delay_seal", "detonate", "shock_ring"):
+    for key in ("crystal_mine", "sleep_crystal", "payload_egg", "delay_seal", "detonate"):
         image = bank.sprites[key]
         shine = select(image, lambda x, y, r, g, b: max(0, (max(r, g, b) - 165) / 90))
         bank.sprite(key + "_shine", shine, key + ": existing bright painted facets")
     # Paired dark / internally illuminated paintings share exact registration.
     add_cloud_art(bank, SOURCE)
     add_electric_art(bank)
-    vortex = bank.sprites["vortex"]
-    center = (vortex.width / 2, vortex.height / 2)
-    radius = min(vortex.size) * .34
-    core = select(vortex, lambda x, y, r, g, b: max(0, min(1, (radius + 5 - math.hypot(x-center[0], y-center[1])) / 10)))
-    outer = vortex.copy()
-    outer.putalpha(ImageChops.subtract(vortex.getchannel("A"), core.getchannel("A")))
-    bank.sprite("vortex_core", core, "vortex: inner swirl")
-    bank.sprite("vortex_rocks", outer, "vortex: outer rocks")
 
     # Keep the generated atlas' cell registration: a dissolve frame must not
     # be enlarged/recentred as its surviving silhouette becomes smaller.
@@ -288,17 +273,7 @@ def build_bank():
     def ground(t, opacity=.5, scale=1):
         return L("ground_ring", 0, 1, sx=scale, sy=.46 * scale, opacity=opacity)
 
-    moon = bank.sprites["moon_fall"]
-    moon_angle = -.45
-    mc, ms = math.cos(moon_angle), math.sin(moon_angle)
-    # Measure painted contact, not the rotated rectangular canvas corners.
-    # The rock centre is left/below the full sprite centre because of its tail.
-    moon_x = -(mc*(50-moon.width/2)-ms*(115-moon.height/2))
-    moon_y = 5-max(ms*(x-moon.width/2)+mc*(y-moon.height/2)
-                   for y in range(moon.height) for x in range(moon.width)
-                   if moon.getpixel((x, y))[3] > 32)
-
-    def fragments(key, t, base_y, base_x=0, angle=0):
+    def fragments(key, t, base_y):
         # End-only quadrants use the authored registration, never a per-frame
         # recenter. The intact object remains fixed before this stage.
         image = bank.sprites[key]
@@ -313,13 +288,11 @@ def build_bank():
                 bank.sprite(part, image.crop((x0, y0, x1, y1)), key + ": breakup quadrant")
             dx = -1 if index % 2 == 0 else 1
             dy = -1 if index < 2 else 1
-            px, py = dx*image.width/4, dy*image.height/4
-            layers.append(L(part, base_x+math.cos(angle)*px-math.sin(angle)*py+dx*48*t,
-                            base_y+math.sin(angle)*px+math.cos(angle)*py-55*t+45*t*t,
-                            angle=angle+dx*t*.45, opacity=1-t))
+            layers.append(L(part, dx*(image.width/4+48*t), base_y+dy*image.height/4-55*t+45*t*t,
+                            angle=dx*t*.45, opacity=1-t))
         return layers
 
-    def posed(kind, phase, t, index, shields=2):
+    def posed(kind, phase, t, index):
         alpha = t if phase == "spawn" else 1-t if phase == "end" else 1
         pulse = math.sin(t * math.pi) if phase in ("pulse", "warning") else 0
         wave = (math.sin(t * math.tau) + 1) / 2
@@ -336,12 +309,6 @@ def build_bank():
                     layers.append(L("signal0", y=-105-age*20+PLACEMENT_BASELINE[kind], sx=.6+age*.6,
                                     sy=.6, opacity=alpha*(1-age)*.8))
             return layers
-        if kind == "moon_fall":
-            if phase in ("spawn", "idle", "warning"):
-                return []  # Native meteor_shadow is a separate ground-plane child.
-            if phase == "fall":
-                return [L(kind, 135*(1-t)+moon_x*t, -550+(550+moon_y)*t*t, angle=moon_angle)]
-            return fragments(kind, t, moon_y, moon_x, moon_angle)
         if kind in ("delay_seal", "detonate"):
             y = -bank.sprites[kind].height/2-8
             return [ground(t, alpha*(.25+.4*pulse), .65+.25*pulse),
@@ -363,27 +330,17 @@ def build_bank():
                 layers.append(L("drop", ((n*79)%302)-151-u*13, -320+u*315,
                                 sx=.7, sy=1, opacity=alpha*(1-u*.3)))
             return layers
-        if kind in ("guard_ring", "vital_ring", "spore_sentry"):
-            # Root clips are transparent placeholders only. The runtime owns
-            # independent world-coordinate shield/mushroom members and their
-            # stage changes. No painted ring is ever shown by the root.
+        if kind in ("guard_ring", "vital_ring", "spore_sentry", "moon_fall", "shock_ring", "vortex"):
+            # Network roots retain their stage names and timing. Independent
+            # client sprites own the painted ground planes and moving parts.
             return []
-        if kind == "shock_ring":
-            aspect = bank.sprites[kind].width/bank.sprites[kind].height
-            return [L(kind, sx=1, sy=aspect, opacity=alpha*.7),
-                    L(kind+"_shine", sx=.85+.15*pulse, sy=aspect*(.85+.15*pulse),
-                      opacity=alpha*(.3+.7*pulse))]
-        if kind == "vortex":
-            theta = t*math.tau if phase=="idle" else t*math.pi/2
-            return [L("vortex_core", angle=theta, opacity=alpha),
-                    L("vortex_rocks", angle=-theta*.25, opacity=alpha)]
         if kind == "deer_decoy":
             if phase == "end":
-                # Fifteen 30 Hz frames: one full body turn, then the four
-                # authored dissolve poses. No rotation of the flat sprite.
+                # Stretch the authored turn and dissolve over the whole clip.
                 sequence = (4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 14, 15, 15)
-                pose = sequence[min(index, len(sequence)-1)]
-                opacity = 1 if index < 11 else (14-index)/4
+                position = t * (len(sequence) - 1)
+                pose = sequence[round(position)]
+                opacity = min(1, (len(sequence) - 1 - position) / 4)
             else:
                 pose = (0, 1, 2, 3, 2, 1)[min(5, int(t*6))] if phase=="idle" else 0
                 opacity = alpha
@@ -392,7 +349,7 @@ def build_bank():
 
     for kind in KINDS:
         for phase in ("spawn", "idle", "pulse", "end"):
-            seconds = .5 if kind=="deer_decoy" and phase=="end" else PERIODS[phase]
+            seconds = .9 if kind=="deer_decoy" and phase=="end" else PERIODS[phase]
             if kind == "storm_cloud":
                 seconds = STORM_PERIODS.get(phase, seconds)
             bank.clip(f"{kind}_{phase}", seconds,
@@ -406,12 +363,9 @@ def build_bank():
             bank.clip(f"storm_cloud_{phase}_{variant}", STORM_PERIODS[phase],
                       lambda t,index,phase=phase,variant=variant: storm_pose(bank,phase,t,index,variant),
                       phase=="idle")
-    def member(kind, phase, t):
+    def member(phase, t):
         alpha = t if phase == "spawn" else 1-t if phase == "end" else 1
         pulse = math.sin(t*math.pi) if phase == "pulse" else 0
-        if kind == "guard":
-            return [L("shield", angle=.06*math.sin(t*math.tau) if phase=="idle" else -.10*pulse,
-                      sx=1+.10*pulse, sy=1-.05*pulse, opacity=alpha)]
         growth = .15+.85*t if phase=="spawn" else 1-.85*t if phase=="end" else 1
         cap_scale = .3+.7*t if phase=="spawn" else 1-.7*t if phase=="end" else 1
         stem = bank.sprites["vital_stem"]
@@ -423,10 +377,9 @@ def build_bank():
                 L("vital_mote", y=cap_y-10-16*pulse, sx=1.4+.8*pulse,
                   opacity=alpha*pulse)]
 
-    for kind in ("guard", "vital"):
-        for phase in ("spawn", "idle", "pulse", "end"):
-            bank.clip(f"{kind}_member_{phase}", PERIODS[phase],
-                      lambda t, index, kind=kind, phase=phase: member(kind, phase, t), phase=="idle")
+    for phase in ("spawn", "idle", "pulse", "end"):
+        bank.clip(f"vital_member_{phase}", PERIODS[phase],
+                  lambda t, index, phase=phase: member(phase, t), phase=="idle")
     bank.clip("vital_mote_idle", 1.2,
               lambda t, index: [L("vital_mote", sx=.8+.15*math.sin(t*math.tau),
                                   opacity=.55+.35*(math.sin(t*math.tau)+1)/2)], True)
@@ -454,8 +407,18 @@ def old_bank_hashes():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--layers", nargs="+", choices=build_field_layers.CARDS,
+                        help="Rebuild only these per-card client banks")
+    parser.add_argument("--base-only", action="store_true", help="Rebuild only the shared stages")
     args = parser.parse_args()
+    if args.layers and args.base_only:
+        parser.error("--layers and --base-only are mutually exclusive")
     before = old_bank_hashes()
+    if not args.base_only:
+        for card in args.layers or build_field_layers.CARDS:
+            build_field_layers.build_card(card, args.prepare_only)
+    if args.layers:
+        return
     bank = build_bank()
     manifest = bank.prepare()
     if not args.prepare_only:

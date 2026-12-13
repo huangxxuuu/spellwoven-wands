@@ -98,11 +98,13 @@ end
 local recipes=require("nw/acquisition");local rarity=require("nw/card_rarity")
 for _,card in ipairs(require("nw/pitch_modifiers").cards) do
     local r=assert(recipes.by_name["nw_inscribe_"..card.id])
-    assert(D.spells[card.id].mana==1 and rarity.tiers[card.id]==1 and r.station=="nw_workbench")
+    assert(D.spells[card.id].mana==0 and rarity.tiers[card.id]==1 and r.station=="nw_workbench")
+    local plain,tuned=cast({"note_a"}),cast({card.id,"note_a"})
+    assert(tuned.mana_spent==plain.mana_spent and tuned.cooldown==plain.cooldown)
     assert(r.group==recipes.by_name.nw_inscribe_note_a.group)
     assert(r.ingredients[1][1]=="nw_blank" and r.ingredients[1][2]==1 and #r.ingredients==3)
     assert(Cards.codes[card.id]>Cards.codes.ocarina_g)
     assert(require("nw/hover_data").card_details(card.id,false).effect)
 end
-assert(#Cards.order==227 and Cards.codes.pitch_octave_up==218 and Cards.codes.pitch_semitone_down==221)
+assert(#Cards.order==231 and Cards.codes.pitch_octave_up==218 and Cards.codes.pitch_semitone_down==221)
 print("pitch cards: accumulation, cancellation, multicast, cast/payload isolation, note identity, audio bounds and recipes passed")

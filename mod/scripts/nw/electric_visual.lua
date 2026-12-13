@@ -39,10 +39,28 @@ end
 
 function M.attach(inst)
     if TheNet:IsDedicated() then return end
-    local pieces,contact={},nil
+    local pieces,contact,chain={},nil,nil
+    local positioned=TheWorld.ismastersim
     local last_target,last_anim
     local born=GetTime()
+    local function clear_native()
+        for _,piece in ipairs(pieces) do if piece:IsValid() then piece:Remove() end end
+        if contact and contact:IsValid() then contact:Remove() end
+        pieces,contact={},nil
+    end
     local function refresh()
+        local step=inst._chain_step:value()
+        if step~=0 then
+            -- Net dirty can precede a remote proxy's initial world transform.
+            -- Wait for the existing zero-delay task before drawing that chord.
+            if not positioned then return end
+            if not chain then
+                clear_native()
+                chain=require(step<0 and "nw/twin_arc_visual" or "nw/chain_visual").attach(inst)
+            end
+            chain.refresh()
+            return
+        end
         local camera=TheCamera
         local heading=(camera and camera.heading or 0)*math.pi/180
         local pitch=(camera and camera.pitch or C.camera_pitch)*math.pi/180
@@ -83,12 +101,12 @@ function M.attach(inst)
         if contact and contact:IsValid() then Glow.update(contact) end
     end
     inst:ListenForEvent("nw_arcdirty",refresh)
-    inst:DoTaskInTime(0,refresh)
+    inst:DoTaskInTime(0,function() positioned=true;refresh() end)
     local task=inst:DoPeriodicTask(C.refresh_period,refresh)
     inst:ListenForEvent("onremove",function()
         task:Cancel()
-        for _,piece in ipairs(pieces) do if piece:IsValid() then piece:Remove() end end
-        if contact and contact:IsValid() then contact:Remove() end
+        clear_native()
+        if chain then chain.detach() end
     end)
     return refresh
 end

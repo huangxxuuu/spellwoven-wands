@@ -1,0 +1,71 @@
+{
+  "scatter": {
+    "size": [
+      1536,
+      1024
+    ],
+    "v_line_touch_px": [
+      0,
+      0,
+      0
+    ],
+    "h_line_touch_px": [
+      0,
+      0
+    ],
+    "border_touch_px": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "exact_transparent_ratio": 0.8047,
+    "faint_haze_ratio_a1_14": 0.1029
+  },
+  "fire": {
+    "size": [
+      1536,
+      1024
+    ],
+    "v_line_touch_px": [
+      0,
+      0,
+      0
+    ],
+    "h_line_touch_px": [
+      0,
+      0
+    ],
+    "border_touch_px": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "exact_transparent_ratio": 0.6315,
+    "faint_haze_ratio_a1_14": 0.2064
+  },
+  "frost": {
+    "size": [
+      1536,
+      1024
+    ],
+    "v_line_touch_px": [
+      0,
+      0,
+      0
+    ],
+    "h_line_touch_px": [
+      0,
+      0
+    ],
+    "border_touch_px": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "exact_transparent_ratio": 0.1228,
+    "faint_haze_ratio_a1_14": 0.7642
+  }
+}

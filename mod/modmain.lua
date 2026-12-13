@@ -5,7 +5,7 @@ GLOBAL.require("nw/balance").install(env,GLOBAL)
 GLOBAL.require("nw/trail_budget").install(env,GLOBAL)
 GLOBAL.require("nw/limit_feedback").install(env,GLOBAL)
 GLOBAL.require("nw/dummy_trials").install(env)
-PrefabFiles = { "nw_wand", "nw_wand_visual", "nw_projectile", "nw_elemental_hit_fx", "nw_tool_land_fx", "nw_field_stage_fx", "nw_target_dummy", "nw_spell_punchingbag", "nw_spellcard", "nw_spellpile", "nw_workbench", "nw_disassembler", "nw_materials", "nw_dustbox", "nw_emberlamp", "nw_spell_fx", "nw_garden", "nw_expansion_fx", "nw_staff_stars", "nw_native_projectiles", "nw_gunpowder", "nw_dark_fog", "nw_elemental_trail_fx" }
+PrefabFiles = { "nw_wand", "nw_cross_fields", "nw_passives", "nw_return_anchor", "nw_wand_visual", "nw_projectile", "nw_elemental_hit_fx", "nw_end_beam_burst_fx", "nw_tool_land_fx", "nw_field_stage_fx", "nw_target_dummy", "nw_spell_punchingbag", "nw_spellcard", "nw_spellpile", "nw_workbench", "nw_disassembler", "nw_materials", "nw_dustbox", "nw_emberlamp", "nw_spell_fx", "nw_garden", "nw_expansion_fx", "nw_staff_stars", "nw_native_projectiles", "nw_gunpowder", "nw_dark_fog", "nw_elemental_trail_fx" }
 Assets={Asset("ANIM","anim/nw_hold_cast.zip"),Asset("ATLAS","images/nw_guide.xml"),Asset("IMAGE","images/nw_guide.tex"),Asset("ATLAS","images/inventoryimages/nw_stations.xml"),Asset("IMAGE","images/inventoryimages/nw_stations.tex"),
     Asset("SOUNDPACKAGE","sound/nw_instruments.fev"),Asset("SOUND","sound/nw_instruments.fsb"),
     Asset("ATLAS","images/nw_hud.xml"),Asset("IMAGE","images/nw_hud.tex"),
@@ -64,6 +64,7 @@ GLOBAL.STRINGS.NAMES.NW_DISASSEMBLER=T("奥术分解炉")
 GLOBAL.STRINGS.RECIPE_DESC.NW_DISASSEMBLER=T("将附近地上的法术卡和法杖分解为粉尘。")
 GLOBAL.STRINGS.CHARACTERS.GENERIC.DESCRIBE.NW_DISASSEMBLER=T("持续操作时分解四单位内的物品。随时走开即可停止。")
 GLOBAL.require("nw/dustbox").install(env)
+local developer_options=GetModConfigData("developer_options")==true
 GLOBAL.require("nw/crafting").install(env)
 GLOBAL.require("nw/rewards").install(env)
 GLOBAL.require("nw/first_boss_reward").install(env)
@@ -78,7 +79,7 @@ GLOBAL.require("nw/wand_naming").install(env)
 GLOBAL.require("nw/recycle").install(env)
 GLOBAL.require("nw/guard_ring").install(env)
 GLOBAL.require("nw/wand_damage").install(env)
-if GetModConfigData("developer_options") == true then
+if developer_options then
     AddSimPostInit(function()
         if GLOBAL.TheWorld.ismastersim then
             GLOBAL.require("nw/dev_commands").install(GLOBAL, GLOBAL.TheWorld)

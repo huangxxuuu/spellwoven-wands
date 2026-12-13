@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = Path(__file__).resolve().parent
 STATIONS = {"nw_workbench": "奥术台", "nw_engraver": "武器刻印台"}
 MODES = ("fun", "balanced", "balanced_loot")
-MATERIAL_GUIDES = {"nw_blank": "index.html#blank-cards", "nw_beast_core": "index.html#core-refining",
-                   "nw_overlord_core": "index.html#core-refining", "nw_dust": "index.html#start"}
+MATERIAL_GUIDES = {item: f"materials.html#{item}" for item in (
+    "nw_blank", "nw_beast_core", "nw_overlord_core", "nw_dust"
+)}
 
 # Native items and the creatures named in drop hints. Weapon names come from
 # the mod's own catalog. Keeping the remaining labels here makes regeneration
@@ -223,7 +224,7 @@ def build(language="zh"):
     # Preserve the familiar spell order without exposing compatibility-only IDs.
     for card_id in array(require("nw/cards").order):
         tier = rarity.tiers[card_id]
-        if tier is None:
+        if tier is None or defs.spells[card_id].developer_only:
             continue
         d = defs.spells[card_id]
 

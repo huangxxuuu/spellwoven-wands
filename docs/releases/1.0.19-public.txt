@@ -1,0 +1,15 @@
+织法之杖 1.0.19
+
+- 新增 7 张法术卡，分别为诅咒球、换位弹、冰冻领域、死亡十字、闪回、发光、小幽灵。
+- 更新了大量法术卡的施法、飞行和命中特效。
+- 调整了部分性价比较低的法术卡的数值。
+- 合并了 3 张功能重复的法术卡，旧存档中的卡牌会自动转换。
+- 资料站已同步最新的法术数值、说明和卡面。
+
+Spellwoven Wands 1.0.19
+
+- Added seven spell cards: Cursed Orb, Swapper, Circle of Stillness, Death Cross, Return, Glow, Tiny Ghost.
+- Updated casting, flight and impact effects for many spell cards.
+- Rebalanced several underperforming spell cards.
+- Merged three redundant spell cards. Existing saves convert them automatically.
+- Updated spell stats, descriptions and card art in the field guide.

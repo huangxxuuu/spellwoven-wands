@@ -8,7 +8,7 @@ for _,id in ipairs({"modifier","note","work","instant","broken","projectile","fi
     "hit","timer","payload","spread","fire","ice","electric","wet","healing","sanity","pitch"}) do
     assert(not known[id],"retired/merged filter: "..id)
 end
-local untagged={spark=true,arrow=true,heavy=true,grow_orb=true,spore_sentry=true,bee_swarm=true,fireflies=true,edge_minifan=true}
+local untagged={spark=true,arrow=true,grow_orb=true,spore_sentry=true,bee_swarm=true,fireflies=true,edge_minifan=true}
 local count=0
 for id,d in pairs(D.spells) do
     local tags=Tags.for_card(id)
@@ -32,6 +32,14 @@ local function lacks(id,...)
     local tags=Tags.for_card(id)
     for _,tag in ipairs({...}) do assert(not tags[tag],id.." incorrectly tagged "..tag) end
 end
+has("cursed_orb","element")
+has("swapper","movement","control")
+has("freeze_field","area","element","control")
+has("death_cross","area")
+has("flashback","movement")
+has("torch","light")
+has("tiny_ghost","defense")
+for _,card in ipairs(require("nw/additional_spells")) do lacks(card.id,"melee","tool") end
 has("heal_bolt","recovery")
 has("heal_ally","recovery")
 has("edge_batbat","recovery")

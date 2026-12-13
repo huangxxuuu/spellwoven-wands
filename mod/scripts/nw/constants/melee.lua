@@ -1,8 +1,8 @@
 return {
     cards={
-        thrust={reach=2.4,windup=0.09,duration=0.24,width=1,damage=27.2,mana=8,delay=0.03},
-        slash={recharge=0.1,reach=2.2,windup=0.12,duration=0.3,arc=100,damage=54.4,mana=19,delay=0.15},
-        whirl={recharge=0.05,reach=1.15,duration=0.42,windup=0.42,damage=21.76,mana=14,delay=0.08},
+        thrust={reach=2.4,windup=0.09,duration=0.24,width=1,damage=27.2,mana=7,delay=-.02,recharge=-.04},
+        slash={recharge=.09,reach=2.2,windup=0.12,duration=0.3,arc=100,damage=54.4,mana=20,delay=.14},
+        whirl={recharge=.04,reach=1.15,duration=0.42,windup=0.42,damage=21.76,mana=11,delay=.06},
     },
     engraving={
         planar={pickaxe_lunarplant=10,shovel_lunarplant=10,sword_lunarplant=30,voidcloth_scythe=18,shadow_battleaxe=10,spear_wathgrithr_lightning_charged=20},
@@ -10,7 +10,7 @@ return {
         rare_damage=80,uncommon_damage=34,min_mana=4,mana_factor=.32,damage_factor=.8,
         thrust_reach=2.4,slash_reach=2,thrust_delay=.04,slash_delay=.10,thrust_width=1,slash_arc=110,duration=.30,windup=.13,
         extra={mana=18,delay=.12,tier=3},
-        whip={reach=4,width=1},propsign={pillow=1.5,arc=360},nightsword_mana=32,
+        whip={reach=4,width=1},propsign={pillow=1.5,arc=360},
     },
     runtime={query_padding=3.6,hit_padding=.12,range_padding=1,knockback_radius=1,glow_height=1.1,glow_colour={.5,.68,1},step_frames=2},
     work={lucy_efficiency=2,credit=.75,credit_epsilon=.000001,loot_speed=1.5,tile_precision=2},

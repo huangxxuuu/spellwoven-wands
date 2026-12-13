@@ -106,17 +106,21 @@ local function entity()
     e.Transform.SetPosition=function(_,x,y,z) e.x,e.y,e.z=x,y,z end
     e.Transform.GetRotation=function() return 0 end;e.Transform.SetScale=noop
     for _,key in ipairs({"SetBank","SetBuild","SetOrientation","SetLightOverride","SetDeltaTimeMultiplier","SetTime","PlayAnimation"}) do e.AnimState[key]=noop end
+    e.AnimState.SetMultColour=noop
+    e.AnimState.SetScale,e.AnimState.SetFinalOffset,e.AnimState.Pause,e.Transform.SetRotation=noop,noop,noop,noop
     e.AddTag=noop;e.ForceFacePoint=noop
     function e:IsValid() return self.valid end
     function e:Remove() assert(self.valid);self.valid=false;self:PushEvent("onremove");removed=removed+1 end
     return e
 end
 CreateEntity=function() created=created+1;return entity() end
+EmitterManager={AddEmitter=function(_,v,_,fn) v.post=fn end}
 local Spark=require("nw/spark_trail")
 local Element=require("nw/elemental_flight")
 local Tool=require("nw/tool_flight")
 local function shot(id)
     local e=entity();e.GUID=#heads+1;e._visual=entity()
+    e._visual.Transform.GetWorldPosition=e.Transform.GetWorldPosition
     e._height={value=function() return 1.4 end};e._size={value=function() return 1 end}
     e.Physics={GetVelocity=function() return 25,0,0 end}
     heads[#heads+1]=e
@@ -129,6 +133,7 @@ local function advance()
     now=now+FRAMES
     for _,e in ipairs(heads) do if e.valid then e.x=e.x+25*FRAMES end end
     for _,t in ipairs(tasks) do if not t.cancelled then t.fn(TheWorld) end end
+    for _,e in ipairs(heads) do if e.valid and e._visual.post then e._visual.post() end end
     local pool=TheWorld._nw_trail_budget
     local expected=0
     for _,name in ipairs({"_nw_spark_trails","_nw_elemental_flights","_nw_tool_flights"}) do
@@ -180,6 +185,7 @@ for i=1,15 do
     now=now+FRAMES
     for _,e in ipairs(heads) do e.x=e.x+25*FRAMES end
     for _,t in ipairs(tasks) do if not t.cancelled then t.fn(TheWorld) end end
+    for _,e in ipairs(heads) do if e._visual.post then e._visual.post() end end
 end
 assert(created==baseline_created and removed==baseline_removed,
     "remote rejection must happen before CreateEntity, without deleting existing tails")
@@ -197,7 +203,8 @@ for part in pairs(TheWorld._nw_trail_budget.parts) do if part.fx then ages[part]
 baseline_created,baseline_removed=created,removed
 now=now+FRAMES
 for _,e in ipairs(heads) do e.x=e.x+25*FRAMES end
-for _,t in ipairs(tasks) do if not t.cancelled then t.fn(TheWorld) end end
+for _,t in ipairs(tasks) do if not t.cancelled then t.fn(TheWorld) end     for _,e in ipairs(heads) do if e._visual.post then e._visual.post() end end
+end
 assert(created==baseline_created and removed==baseline_removed,"full pool skips local births too")
 for part,born in pairs(ages) do assert(part.born==born,"rejection must not renew a reused slot") end
 for _,p in ipairs(blockers) do Budget.remove(p) end

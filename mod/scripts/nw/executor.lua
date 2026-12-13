@@ -14,6 +14,17 @@ function M.owner_used(owner) return Budget.owner_used(owner) end
 
 M.store_payload=Templates.snapshot
 
+local function add_arc_member(batch,s,budget)
+    batch=batch or setmetatable({count=0},{__mode="v"})
+    batch.count=batch.count+1
+    batch[batch.count]=s
+    s.arc_batch=batch
+    s.arc_budget=budget
+    budget.count=budget.count+1
+    s.arc_index=batch.count
+    return batch
+end
+
 function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
     if plan.projectile_count==0 then return true end
     local blocks=plan.blocks
@@ -22,7 +33,6 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
     local resolve=Templates.resolver()
     local root=Damage.root(inherited_root)
     local rooted={}
-    local cast_context={arcs={},side_left=math.huge}
     -- Shared by this cast and its delayed descendants; removals never refund it.
     emissions=emissions or require("nw/cast_emissions").new()
     local draw_rng=RNG.new(plan.next_state.rng_state)
@@ -30,6 +40,7 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
     local launch
     launch=function(index,px,pz,ax,az,h,hit_target,scale,secondary,depth)
         local objects={}
+        local arc_shots,arc_fields,arc_budget
         local block=blocks[index]
         if #block.projectiles==0 then return true end
         if Limits.depth>0 and depth>Limits.depth then
@@ -106,13 +117,23 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
                 local co,si=math.cos(v.angle),math.sin(v.angle)
                 local ux,uz=ax*co-az*si,ax*si+az*co
                 local px,pz=px,pz
-                if p.kind~="projectile" and p.kind~="trigger" and require("nw/targeting").only_self(target_flags) then
+                -- Stored payloads restart at block 1, but retain the triggering
+                -- coordinate. Only a direct cast of these spells uses the feet.
+                local at_origin=p.id=="death_cross" or p.id=="flashback"
+                if at_origin then
+                    if index==1 and not plan.payload_root then
+                        local ox,_,oz=owner.Transform:GetWorldPosition();px,pz=ox,oz
+                    end
+                elseif p.kind~="projectile" and require("nw/targeting").only_self(target_flags) then
                     local ox,_,oz=owner.Transform:GetWorldPosition();px,pz=ox,oz
                 end
                 if p.suppress_support then
                     group.cleanup()
                 elseif p.kind=="instant" then
-                    if p.id=="explosion" then
+                    if p.id=="flashback" then
+                        require("nw/position_spells").flashback(owner,p,px,pz)
+                        group.cleanup()
+                    elseif p.id=="explosion" then
                         Effects.blast(owner,px,pz,p)
                         group.cleanup()
                     else
@@ -126,7 +147,7 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
                         local offset=(v.k-2)*C.scatter_offset*require("nw/projectile_size").factor(p)
                         fx,fz=fx-az*offset,fz+ax*offset
                     end
-                    if p.aim_range and aim and index==1 and not require("nw/targeting").only_self(target_flags) then
+                    if not at_origin and p.aim_range and aim and index==1 and not require("nw/targeting").only_self(target_flags) then
                         if p.id=="detonate" then
                             local ox,_,oz=owner.Transform:GetWorldPosition()
                             local tx,tz=aim.x-ox,aim.z-oz
@@ -144,20 +165,14 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
                     v.entity:Launch(owner,p,fx,fz,ux,uz,group.cleanup,h,group.fire,payload)
                     if owner._nw_neutral and v.entity:IsValid() then require("nw/payload_caster").retain(owner,v.entity) end
                     local effects=v.entity._nw_effects
-                    if effects then
-                        effects.context=cast_context
-                        if p.flags.twin_arc then
-                            local partner=cast_context.unpaired_field
-                            if partner and partner:IsValid() then partner._nw_effects.partner=v.entity;cast_context.unpaired_field=nil
-                            else cast_context.unpaired_field=v.entity end
-                        end
-                    end
-                    if v.entity._shot then
-                        v.entity._shot.context=cast_context
-                        v.entity._shot._nw_cast_emissions=emissions
-                    end
                     local s=v.entity._shot
+                    if p.flags.twin_arc and (s or effects) then
+                        arc_budget=arc_budget or {count=0,first=1,last=0}
+                        if effects then arc_fields=add_arc_member(arc_fields,effects,arc_budget) end
+                        if s then arc_shots=add_arc_member(arc_shots,s,arc_budget) end
+                    end
                     if s then
+                        s._nw_cast_emissions=emissions
                         if p.ballistic and index==1 and aim then
                             require("nw/engraved_flight").aim_ground(v.entity,s,math.sqrt((aim.x-fx)^2+(aim.z-fz)^2))
                         end
@@ -172,11 +187,6 @@ function M.execute(plan,owner,x,z,dx,dz,height,aim,inherited_root,emissions)
                             end
                         end
                         s.fire=group.fire;s.group=group
-                        if p.flags.twin_arc then
-                            local partner=cast_context.unpaired
-                            if partner and partner:IsValid() then partner._shot.partner=v.entity;cast_context.unpaired=nil
-                            else cast_context.unpaired=v.entity end
-                        end
                         s.timer_rank=v.k==2 and 0 or v.k
                         s.fan_angle=((p.formation or 0)+(p.angles and p.angles[v.k] or 0))*DEGREES
                     end

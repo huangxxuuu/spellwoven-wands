@@ -19,7 +19,7 @@ local function cast(id,modifier,count,definitions)
     return assert(plan.blocks[1].projectiles[1])
 end
 close(Limits.max_speed,95)
-for n,speed in ipairs({26,41,62.5,93.75,95}) do close(cast("end_beam","speed_up",n-1).speed,speed) end
+for n,speed in ipairs({28,44,67,95,95}) do close(cast("end_beam","speed_up",n-1).speed,speed) end
 for _,id in ipairs({"edge_firestaff","edge_icestaff"}) do
     close(cast(id,"speed_up",1).speed,77)
     close(cast(id,"speed_up",2).speed,95)

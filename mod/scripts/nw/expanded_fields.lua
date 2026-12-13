@@ -111,22 +111,70 @@ end
 
 local function swarm(inst,owner,p,x,z)
     local escort=p.id=="fireflies"
-    if escort and not inst._nw_motion then inst.entity:SetParent(owner.entity);inst.Transform:SetPosition(0,C.swarm.escort_height,0) end
-    local count=escort and C.swarm.escort_count or C.swarm.count
-    for n=1,count do inst:DoTaskInTime(Field.time(p,C.swarm.first_delay+(n-1)*C.swarm.interval),function()
-        local sx,_,sz=inst.Transform:GetWorldPosition()
+    local remaining=escort and C.swarm.escort_count or C.swarm.count
+    local interval=Field.time(p,C.swarm.interval)
+    local first_delay=Field.time(p,C.swarm.first_delay)
+    local duration=Field.time(p,escort and C.swarm.escort_duration or C.swarm.bee_duration)
+    local members
+    if escort then
+        members=require("nw/firefly_escort").start(inst,owner,duration)
+        if not members then return end
+    end
+    if inst._nw_insect_count then inst._nw_insect_count:set(remaining) end
+    local next_ready=GetTime()+first_delay
+    local deadline=GetTime()+duration
+    local scan_task
+    local function try_attack()
+        if remaining<=0 or not inst:IsValid() then return end
+        local now=GetTime()
+        if now<next_ready-1e-6 or escort and now>=deadline then return end
+        local center=escort and not inst._nw_motion and owner or inst
+        local sx,sy,sz=center.Transform:GetWorldPosition()
         local target=targets(owner,sx,sz,p.radius,p.flags)[1]
-        if target then
-            local tx,_,tz=target.Transform:GetWorldPosition()
-            local dx,dz=tx-sx,tz-sz
-            local length=math.sqrt(dx*dx+dz*dz)
-            if length<C.distance_epsilon then dx,dz=1,0 else dx,dz=dx/length,dz/length end
-            local shot=require("nw/field_effects").shot(p,p.id,C.swarm.speed,C.swarm.lifetime)
-            require("nw/executor").execute({next_state={rng_state=1},root_block=1,projectile_count=1,
-                blocks={{projectiles={shot}}}},owner,sx,sz,dx,dz,C.swarm.muzzle_height,nil,p._nw_root,inst._nw_cast_emissions)
+        if not target then return end
+        local tx,_,tz=target.Transform:GetWorldPosition()
+        -- Keep the spell's search radius centred on its caster or moving field.
+        -- The closest surviving lamp supplies the actual launch point.
+        local index,best
+        if members then
+            for i,member in ipairs(members) do
+                if not member.inst:IsValid() then finish(inst);return end
+                local x,y,z=member.inst.Transform:GetWorldPosition()
+                local distance=(tx-x)^2+(tz-z)^2
+                if not best or distance<best then
+                    index,best=i,distance
+                    sx,sy,sz=x,y,z
+                end
+            end
         end
-    end) end
-    stop(inst,Field.time(p,C.swarm.finish_delay+(count-1)*C.swarm.interval))
+        local dx,dz=tx-sx,tz-sz
+        local length=math.sqrt(dx*dx+dz*dz)
+        if length<C.distance_epsilon then dx,dz=1,0 else dx,dz=dx/length,dz/length end
+        next_ready=now+interval
+        if escort then
+            local budget=require("nw/entity_limits")
+            if budget.projectiles>0 and budget.stats()>=budget.projectiles then
+                require("nw/limit_feedback").limited(owner)
+                return
+            end
+        end
+        local shot=Field.shot(p,p.id,C.swarm.speed,C.swarm.lifetime)
+        local fired=require("nw/executor").execute({next_state={rng_state=1},root_block=1,projectile_count=1,
+            blocks={{projectiles={shot}}}},owner,sx,sz,dx,dz,escort and sy or C.swarm.muzzle_height,nil,p._nw_root,inst._nw_cast_emissions)
+        if not inst:IsValid() then return end
+        if members then
+            if not fired then return end
+            require("nw/firefly_escort").dispatch(table.remove(members,index),owner)
+        end
+        remaining=remaining-1
+        if inst._nw_insect_count then inst._nw_insect_count:set(remaining) end
+        if remaining<=0 then
+            if scan_task then scan_task:Cancel();scan_task=nil end
+            finish(inst)
+        end
+    end
+    scan_task=inst:DoPeriodicTask(escort and C.swarm.escort_scan or FRAMES or 1/30,try_attack,first_delay)
+    stop(inst,duration)
 end
 
 local function rain(inst,owner,p,x,z)
@@ -182,7 +230,9 @@ local function decoy(inst,owner,p,x,z)
                     hitp=require("nw/util").copy(p)
                     hitp.flags.targets={self=true,players_other=true}
                 end
-                Hits.impact({owner=owner,p=hitp,age=0,dx=dx/distance,dz=dz/distance},e,ex,ez)
+                -- Retaliation and pack alerts must point to the disappearing deer.
+                local attacker=not player and not p.secondary and not e:HasTag("epic") and inst or nil
+                Hits.impact({owner=owner,combat_attacker=attacker,p=hitp,age=0,dx=dx/distance,dz=dz/distance},e,ex,ez)
             end
         end
         finish(inst)
@@ -214,20 +264,31 @@ local function electricity(inst,owner,p,x,z)
             end
         end)
     end
-    stop(inst,Field.time(p,cloud and C.electricity.cloud_lifetime or C.electricity.ring_lifetime))
+    local duration=Field.time(p,cloud and C.electricity.cloud_lifetime or C.electricity.ring_lifetime)
+    stop(inst,duration)
+    if not cloud then require("nw/shock_ring").start(inst,owner,p,duration) end
 end
 
 local function vortex(inst,owner,p,x,z)
     Stages.pulse(inst)
-    for _,e in ipairs(targets(owner,x,z,p.radius,p.flags,{components={"locomotor"}})) do
-        if not e:HasTag("epic") and e.Physics then
-            local ex,_,ez=e.Transform:GetWorldPosition()
-            local dx,dz=x-ex,z-ez
-            local l=math.sqrt(dx*dx+dz*dz)
-            if l>C.vortex.min_distance then Hits.safe_move(e,dx/l,dz/l,math.min(C.vortex.max_step,l-C.vortex.min_distance)) end
+    local pulled={}
+    local function pull()
+        if not owner or not owner:IsValid() then return end
+        for _,e in ipairs(targets(owner,x,z,p.radius,p.flags,{components={"locomotor"}})) do
+            if not pulled[e] and e.Physics then
+                local ex,_,ez=e.Transform:GetWorldPosition()
+                local dx,dz=x-ex,z-ez
+                local l=math.sqrt(dx*dx+dz*dz)
+                local distance=math.min(C.vortex.max_step,l-C.vortex.min_distance)
+                if distance>0 and Hits.safe_move(e,dx/l,dz/l,distance) then
+                    pulled[e]=true
+                end
+            end
         end
     end
+    pull()
     stop(inst,Field.time(p,C.vortex.lifetime))
+    inst:DoPeriodicTask(C.vortex.scan_interval,pull,C.vortex.scan_interval)
 end
 
 M.actions={crystal_mine=crystal,sleep_crystal=crystal,detonate=detonate,

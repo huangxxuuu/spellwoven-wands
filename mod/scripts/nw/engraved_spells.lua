@@ -5,6 +5,7 @@ local Projectile=require("nw/constants/projectiles")
 local Shots=Projectile.engraved
 local Special=Projectile.engraved_special
 local Melee=require("nw/constants/melee").engraving
+local Costs=require("nw/constants/engraved_costs")
 local Fields=require("nw/constants/fields")
 local T=require("nw/locale").t
 local M={retired={}}
@@ -37,6 +38,10 @@ M.extra={{"voidcloth_boomerang",T("阴郁回旋镖")},
     {"firestaff",T("火魔杖")},{"icestaff",T("冰魔杖")},{"staff_lunarplant",T("亮茄魔杖")},{"staff_tornado",T("天气风向标")},
     {"yellowstaff",T("唤星法杖")},{"opalstaff",T("唤月法杖")}}
 function M.configure(c,key)
+    local cost=Costs[key]
+    if cost then
+        c.mana,c.delay,c.recharge=cost.mana,cost.delay or c.delay,cost.recharge
+    end
     if key=="yellowstaff" or key=="opalstaff" then
         c.kind,c.native_field,c.cooldown="field",key=="yellowstaff" and "stafflight" or "staffcoldlight",Fields.native_cooldown[key]
         c.delay,c.damage,c.no_impact_damage=0,0,true
@@ -45,7 +50,13 @@ function M.configure(c,key)
     end
     local shot=shots[key]
     if key:find("^dumbbell") then
-        shot={Special.dumbbell.speed,Special.dumbbell.lifetime,c.native_base_damage,T("斜抛哑铃，在空中穿过并攻击目标，落地后触发该哑铃的原版效果。")}
+        local effect=P.format("斜抛哑铃，沿途贯穿目标，落地时再攻击半径 {radius} 内的目标。",{radius=NativeEffects.bell.radius})
+        if key=="dumbbell_bluegem" then
+            effect=effect..P.format(" 落地时额外施加 {cold} 点寒冷。",{cold=NativeEffects.bell.coldness})
+        elseif key=="dumbbell_redgem" then
+            effect=effect..T(" 落地时向周围撒出火焰。")
+        end
+        shot={Special.dumbbell.speed,Special.dumbbell.lifetime,c.native_base_damage,effect}
         c.ballistic=true
     end
     if shot then
@@ -60,17 +71,19 @@ function M.configure(c,key)
     elseif key=="voidcloth_boomerang" then c.planar=Special.boomerang_planar
     elseif key=="farm_hoe" then c.ballistic=true
     elseif key=="yoth_lance" then c.innate={pierce={hits=Special.lance_hits}}
-    elseif key=="nightsword" then c.mana=Melee.nightsword_mana;c.effect=P.format("挥出暗夜剑。每次施法耗费 {mana} 法力，持杖期间没有暗夜剑的持续理智损耗。",{mana=Melee.nightsword_mana})
+    elseif key=="nightsword" then c.effect=P.format("挥出暗夜剑。每次施法耗费 {mana} 法力，持杖期间没有暗夜剑的持续理智损耗。",{mana=c.mana})
+    elseif key=="batbat" or key=="ruins_bat" then c.effect=P.effect(c.id,c)
     elseif key=="whip" or key=="bullkelp_root" or key=="pocketwatch_weapon" then
         c.pose,c.reach,c.width,c.arc=key=="pocketwatch_weapon" and "pocketwatch_atk" or "whip",Melee.whip.reach,Melee.whip.width,nil
         c.work_radius=c.reach
-        c.effect=(key=="pocketwatch_weapon" and T("挥动警钟") or T("挥出鞭击"))..P.format("，攻击距离 {reach} 单位。",{reach=Melee.whip.reach})
+        c.effect=key=="whip" and P.effect(c.id,c) or
+            P.format(key=="pocketwatch_weapon" and "挥动警钟，攻击距离 {reach} 单位。" or "挥出鞭击，攻击距离 {reach} 单位。",{reach=c.reach})
     elseif key=="propsign" then
         c.pose,c.damage,c.no_impact_damage,c.pillow,c.arc="atk_prop",0,true,Melee.propsign.pillow,Melee.propsign.arc
         c.effect=T("挥动道具招牌击飞附近目标，不造成伤害。")
     elseif key=="hambat" then c.damage=c.native_base_damage;c.effect=T("以满新鲜度火腿棒的攻击力挥击。")
     elseif key=="lighter" then c.fire_radius=Special.fire_radius;c.ballistic=true
-    elseif key=="ruins_bat" then c.effect=c.effect..T(" 有概率在命中处召唤暗影触手。")
+    elseif key=="moonglassaxe" then c.effect=c.effect..T(" 对暗影阵营造成额外伤害。")
     elseif key=="fumaroleaxe" or key=="fumarolepickaxe" then c.effect=c.effect:gsub(string.format("%g",Work.credit*100).."%%","100%%") end
 end
 return M

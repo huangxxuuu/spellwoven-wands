@@ -7,7 +7,8 @@ function M.assets()
     local assets={Asset("ANIM","anim/nw_card_piles.zip")}
     local pages={}
     for _,id in ipairs(Cards.order) do
-        local page=math.floor((Cards.codes[id]-1)/Visual.page_size)
+        local art_id=Visual.cards[id].art_id or id
+        local page=math.floor((Cards.codes[art_id]-1)/Visual.page_size)
         if not pages[page] then
             pages[page]=true
             assets[#assets+1]=Asset("ANIM","anim/nw_card_faces_"..page..".zip")

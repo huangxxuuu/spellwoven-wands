@@ -39,7 +39,7 @@ GetTime=function() return 0 end
 Class=function(ctor) local c={};c.__index=c;return setmetatable(c,{__call=function(_,...) local o=setmetatable({},c);ctor(o,...);return o end}) end
 EQUIPSLOTS={HANDS="hands"}
 local function net() return {set=function(self,v) self.v=v end,value=function(self) return self.v end} end
-local inst={_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),AddTag=function() end,RemoveTag=function() end}
+local inst={SetWandGlow=function() return false end,_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),AddTag=function() end,RemoveTag=function() end}
 local w=require("components/nw_wand")(inst)
 w:InitializePrototype()
 local success=true
@@ -68,13 +68,13 @@ local function setup(mode,sanity,hunger,ids)
 end
 local function cast() assert(w:Cast(player,{x=4,z=0})) end
 setup("balanced",1,10);cast()
-near(player.components.sanity.current,0);near(player.components.hunger.current,9.6)
+near(player.components.sanity.current,0);near(player.components.hunger.current,9.4)
 assert(charges[1]=="sanity" and charges[2]=="hunger")
 setup("balanced",0,.1);cast();near(player.components.hunger.current,0)
 setup("balanced",0,0);cast()
-setup("balanced",nil,10);cast();near(player.components.hunger.current,9.1)
-setup("balanced",10,10);cast();near(player.components.sanity.current,8.2);near(player.components.hunger.current,10)
-setup("fun",1,10);cast();near(player.components.sanity.current,.1);near(player.components.hunger.current,10)
+setup("balanced",nil,10);cast();near(player.components.hunger.current,8.9)
+setup("balanced",10,10);cast();near(player.components.sanity.current,7.8);near(player.components.hunger.current,10)
+setup("fun",2,10);cast();near(player.components.sanity.current,.9);near(player.components.hunger.current,10)
 setup("fun",0,10);cast();near(player.components.hunger.current,10)
 setup("balanced",0,10,{"mana_reduce","spark"});cast();near(player.components.hunger.current,9.95)
 setup("balanced",1,10);success=false
@@ -83,13 +83,13 @@ success=true
 
 -- Cached/prepared draws must not retain the other mode's mana reduction.
 setup("fun",10,10,{"mana_reduce","heavy"})
-local fun=assert(w:ReadyPlan());near(fun.mana_spent,-12)
+local fun=assert(w:ReadyPlan());near(fun.mana_spent,-8)
 B.configure("balanced")
 assert(D.spells.mana_reduce.mana==-20)
-local balanced=assert(w:ReadyPlan());near(balanced.mana_spent,-2)
+local balanced=assert(w:ReadyPlan());near(balanced.mana_spent,2)
 assert(fun~=balanced)
 local ok,why=w:CanCast(player,fun);assert(not ok and why=="STALE_CAST")
-near(w:PreviewCast().mana_spent,-2)
+near(w:PreviewCast().mana_spent,2)
 -- Recharge is already saved in stats; casts never multiply it or impose a floor.
 w.data.stats.recharge=0
 w.data.cards={{card_uid="one",spell_id="spark"},false,false,false}

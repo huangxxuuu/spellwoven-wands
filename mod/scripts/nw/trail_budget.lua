@@ -15,13 +15,17 @@ local function owner_userid(source)
     return owner and type(owner.userid)=="string" and owner.userid or ""
 end
 
-function M.can_emit(source)
-    if M.limit==0 then return true end
+function M.ceiling(source)
+    if M.limit==0 then return math.huge end
     local userid=ThePlayer and ThePlayer.userid
     local mine=type(userid)=="string" and userid~="" and owner_userid(source)==userid
-    local threshold=mine and M.limit or math.floor(M.limit*C.other_fraction)
+    return mine and M.limit or math.floor(M.limit*C.other_fraction)
+end
+
+function M.can_emit(source,count)
+    if M.limit==0 then return true end
     local pool=TheWorld and TheWorld._nw_trail_budget
-    return (pool and pool.count or 0)<threshold
+    return (pool and pool.count or 0)+(count or 1)<=M.ceiling(source)
 end
 
 local function close(pool)

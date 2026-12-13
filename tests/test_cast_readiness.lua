@@ -6,7 +6,7 @@ local function net() return {set=function(self,v) self.v=v end,value=function(se
 local C=require("nw/compiler")
 local U=require("nw/util")
 local W=require("components/nw_wand")
-local wand={_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),components={}}
+local wand={SetWandGlow=function() return false end,_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),components={}}
 wand.AddTag=function() end;wand.RemoveTag=function() end
 local cmp=W(wand);wand.components.nw_wand=cmp;cmp:InitializePrototype()
 local shots=0
@@ -34,9 +34,9 @@ for i=1,20 do local ok,why=cmp:CanCast(player);assert(not ok and why=="NO_MANA")
 assert(same(before,cmp.data.runtime),"dry readiness checks advanced mana/deck/RNG/cooldown")
 assert(not cmp:Cast(player,{x=4,z=0}) and shots==0 and same(before,cmp.data.runtime))
 -- Resource recovery by itself must not execute or schedule a cast.
-clock=2.26;cmp:UpdateTime();assert(shots==0)
+clock=2.76;cmp:UpdateTime();assert(shots==0)
 local ready,_,prepared=cmp:CanCast(player);assert(ready)
-clock=2.4;assert(cmp:Cast(player,{x=4,z=0},prepared));assert(shots==1 and lastplan.mana_spent==18)
+clock=2.9;assert(cmp:Cast(player,{x=4,z=0},prepared));assert(shots==1 and lastplan.mana_spent==22)
 assert(math.abs(cmp.data.runtime.mana-1.2)<.00001,"wind-up regeneration was lost")
 -- No mana spent on modifiers while the whole attempt produces no bullet.
 setup({"damage_up","heavy"},8);before=U.copy(cmp.data.runtime)
@@ -68,15 +68,15 @@ print("mana readiness: zero dry spend/draws; no automatic cast on recovery; stab
 
 setup({"mana_reduce","recharge_down","spark"},0)
 ok,why,plan=cmp:CanCast(player)
-assert(ok and plan.mana_spent==-13 and plan.next_state.mana==13)
-assert(cmp:Cast(player,{x=4,z=0},plan) and cmp.data.runtime.mana==13)
+assert(ok and plan.mana_spent==-11 and plan.next_state.mana==11)
+assert(cmp:Cast(player,{x=4,z=0},plan) and cmp.data.runtime.mana==11)
 setup({"mana_reduce","spark"},cmp.data.stats.mana_max-1)
 ok,why,plan=cmp:CanCast(player);assert(ok)
 clock=clock+1
 assert(cmp:Cast(player,{x=4,z=0},plan) and cmp.data.runtime.mana==cmp.data.stats.mana_max)
-setup({"repeat_2","mana_reduce","spark"},35)
-ok,why,plan=cmp:CanCast(player);assert(ok and plan.mana_spent==10 and plan.mana_required==35)
-cmp.data.runtime.mana=34
+setup({"repeat_2","mana_reduce","spark"},24)
+ok,why,plan=cmp:CanCast(player);assert(ok and plan.mana_spent==-1 and plan.mana_required==24)
+cmp.data.runtime.mana=23
 ok,why=cmp:Cast(player,{x=4,z=0},plan);assert(not ok and why=="NO_MANA")
 require("nw/spell_limits").cast=12
 for _,ids in ipairs({{"mana_reduce"}}) do
@@ -94,8 +94,8 @@ local sanity={current=5,calls=0}
 function sanity:DoDelta(delta) self.current=self.current+delta;self.calls=self.calls+1 end
 player.components.sanity=sanity
 for _,row in ipairs({
-    {{"double","spark","arrow"},20,.75},
-    {{"pierce","arrow_hit","double","explosion","whirl"},20,2.7},
+    {{"double","spark","arrow"},20,.8},
+    {{"pierce","arrow_hit","double","explosion","whirl"},20,2.95},
     {{"mana_reduce","recharge_down","spark"},20,.1},
     {{"spark"},40,.125},
 }) do

@@ -163,13 +163,19 @@ clips={}
 for _ in range(clip_count):
     clip=string()
     facing,root,fps,frames=unpack('BIfI')
-    assert frames==1
-    _,_,_,height=unpack('ffff')
-    events,=unpack('I');stream.read(events*4)
-    elements={}
-    for _ in range(unpack('I')[0]):
-        symbol,_,_,a,b,c,d,x,y,_=unpack('IIIfffffff')
-        elements[symbol]=(a,d,x,y,b,c)
+    glowing=clip.endswith('_glow')
+    assert frames==(90 if glowing else 1),clip
+    for frame_index in range(frames):
+        _,_,_,height=unpack('ffff')
+        events,=unpack('I');stream.read(events*4)
+        elements={}
+        for _ in range(unpack('I')[0]):
+            symbol,_,_,a,b,c,d,x,y,_=unpack('IIIfffffff')
+            elements[symbol]=(a,d,x,y,b,c)
+        if glowing:
+            base=clips[clip.removesuffix('_glow')][1]
+            assert all(elements[symbol]==matrix for symbol,matrix in base.items()),(clip,frame_index)
+            assert set(elements)-set(base)=={key for name,key in names.items() if name.startswith('glow_')},(clip,frame_index)
     clips[clip]=(height,elements)
 for length,layout in manifest['layouts'].items():
     height,planted=clips['ground_'+length]

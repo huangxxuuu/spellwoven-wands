@@ -22,9 +22,6 @@ local M={page_size=48,cards={
     ["knockback"]={shape="H",primary_class="modifier"},
     ["leech"]={shape="H",primary_class="modifier"},
     ["light"]={shape="H",primary_class="modifier"},
-    ["trigger_hit"]={shape="N",primary_class="control"},
-    ["trigger_timer"]={shape="N",primary_class="control"},
-    ["weak_homing"]={shape="H",primary_class="modifier"},
     ["thrust"]={shape="R",primary_class="basic"},
     ["slash"]={shape="R",primary_class="basic"},
     ["whirl"]={shape="R",primary_class="basic"},
@@ -227,5 +224,12 @@ local M={page_size=48,cards={
     ["fire_trail"]={shape="H",primary_class="modifier"},
     ["water_trail"]={shape="H",primary_class="modifier"},
     ["lightning_trail"]={shape="H",primary_class="modifier"},
+    ["cursed_orb"]={shape="R",primary_class="basic"},
+    ["swapper"]={shape="R",primary_class="basic"},
+    ["freeze_field"]={shape="R",primary_class="basic"},
+    ["death_cross"]={shape="R",primary_class="basic"},
+    ["flashback"]={shape="R",primary_class="basic"},
+    ["torch"]={shape="R",primary_class="basic"},
+    ["tiny_ghost"]={shape="R",primary_class="basic"},
 }}
 return M

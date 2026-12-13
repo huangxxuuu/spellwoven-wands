@@ -31,11 +31,13 @@ function M.icon_parts(code,broken)
     local head,length,tail,body=M.parts(code)
     return {body..".tex",tail.."_"..length..".tex",head..(broken and "_broken" or "").."_"..length..".tex"}
 end
-function M.apply(inst, code, pose, broken)
+function M.apply(inst, code, pose, broken, glow)
     local head,length,tail,body=M.parts(code)
     inst.AnimState:SetBank("nw_parts")
     inst.AnimState:SetBuild("nw_parts")
-    inst.AnimState:PlayAnimation(pose.."_"..length,true)
+    local lit=glow and not broken and pose~="preview"
+    inst.AnimState:PlayAnimation(pose.."_"..length..(lit and "_glow" or ""),true)
+    if lit then require("nw/wand_glow").decorate(inst.AnimState,pose,head) end
     inst.AnimState:OverrideSymbol("head","nw_parts",head..(broken and "_broken" or ""))
     inst.AnimState:OverrideSymbol("body","nw_parts",body)
     inst.AnimState:OverrideSymbol("tail","nw_parts",tail)
@@ -47,7 +49,8 @@ function M.apply_dropped(inst,look,floating)
     if floating==nil then
         floating=inst.components.floater and inst.components.floater:IsFloating()
     end
-    M.apply(inst,look,floating and "floating" or "ground",inst._nw_broken and inst._nw_broken:value())
+    M.apply(inst,look,floating and "floating" or "ground",inst._nw_broken and inst._nw_broken:value(),
+        inst._nw_glow_active and inst._nw_glow_active:value())
 end
 local function code_for(stats,roll,style)
     local length=stats.capacity<=4 and 0 or stats.capacity<=8 and 1 or 2

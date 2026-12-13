@@ -131,12 +131,16 @@ reset({tree,rock,monster});Effects.chain(owner,nil,0,0,params("chain",nature),1,
 assert(arcs[1]==tree and #chain_tasks==1)
 chain_tasks[1]();assert(arcs[2]==rock and #attacks==0)
 reset({tree});local partner=entity({},2)
-Hits.step({owner=owner,p=params("spark",{targets={nature=true},twin_arc={}}),x=0,z=0,height=.5,
-    partner=partner,context={arcs={}}},now)
+GetTick=function() return math.floor(now/FRAMES) end
+local twin={owner=owner,p=params("spark",{targets={nature=true},twin_arc={}}),x=0,z=0,height=.5,
+    inst=entity({},0),arc_index=1,arc_budget={count=2,first=1,last=0},context={}}
+twin.arc_batch={twin,{inst=partner},count=2}
+Hits.step(twin,now)
 assert(arcs[#arcs]==tree and #attacks==0)
 -- Swarms can launch toward selected scenery; biological taunt/movement
 -- capabilities remain independent, so trees are never taunted/teleported.
-inst=run("bee_swarm",nature,{tree,monster});inst.tasks[1].fn()
+inst=run("bee_swarm",nature,{tree,monster})
+now=now+require("nw/constants/field_runtime").swarm.first_delay;inst.periodic[1]()
 assert(#shots==1 and shots[1].blocks[1].projectiles[1].flags.targets.nature)
 inst=run("deer_decoy",nature,{tree,rock});inst.periodic[1]();assert(not tree.taunted and not rock.taunted)
 inst=run("deer_decoy",{targets={hostile=true}},{tree,monster});inst.periodic[1]();assert(monster.taunted==inst)

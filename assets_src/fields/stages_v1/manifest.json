@@ -32,14 +32,10 @@
     "sleep_crystal": "assets_src\\art_v1\\runtime\\nw_spell_world\\sleep_crystal.png",
     "payload_egg": "assets_src\\art_v1\\runtime\\nw_spell_world\\payload_egg.png",
     "rain_cloud": "assets_src\\art_v1\\runtime\\nw_spell_world\\rain_cloud.png",
-    "shield": "assets_src\\art_v1\\runtime\\nw_spell_world\\shield.png",
     "drop": "assets_src\\art_v1\\runtime\\nw_spell_world\\drop.png",
     "signal0": "assets_src\\art_v1\\runtime\\nw_spell_world\\signal0.png",
-    "moon_fall": "assets_src\\art_v1\\originals\\moon_fall.png",
     "delay_seal": "assets_src\\art_v1\\originals\\delay_seal.png",
     "detonate": "assets_src\\art_v1\\originals\\detonate.png",
-    "shock_ring": "assets_src\\art_v1\\originals\\shock_ring.png",
-    "vortex": "assets_src\\art_v1\\originals\\vortex.png",
     "ground_ring": "nw_objects/blast_extent.png",
     "vital_cap": "nw_objects/garden_ring.png: single upper mushroom cap",
     "vital_stem": "nw_objects/garden_ring.png: single upper mushroom stem/ground",
@@ -49,7 +45,6 @@
     "payload_egg_shine": "payload_egg: existing bright painted facets",
     "delay_seal_shine": "delay_seal: existing bright painted facets",
     "detonate_shine": "detonate: existing bright painted facets",
-    "shock_ring_shine": "shock_ring: existing bright painted facets",
     "storm_back": "storm_volumes_v5.png: registered row 1, dark",
     "storm_back_light_0": "storm_volumes_v5.png: registered row 1, transmitted light zone 0",
     "storm_back_light_1": "storm_volumes_v5.png: registered row 1, transmitted light zone 1",
@@ -72,8 +67,6 @@
     "storm_inner_arc_bolt_c_0": "DST shock_fx: bolt_c frame 0, native electrocute silhouette",
     "storm_inner_arc_bolt_c_1": "DST shock_fx: bolt_c frame 3, native electrocute silhouette",
     "storm_inner_arc_bolt_c_2": "DST shock_fx: bolt_c frame 4, native electrocute silhouette",
-    "vortex_core": "vortex: inner swirl",
-    "vortex_rocks": "vortex: outer rocks",
     "deer_pose_0": "assets_src\\fields\\stages_v1\\deer_spirit_v2.png: row 1, column 1",
     "deer_pose_1": "assets_src\\fields\\stages_v1\\deer_spirit_v2.png: row 1, column 2",
     "deer_pose_2": "assets_src\\fields\\stages_v1\\deer_spirit_v2.png: row 1, column 3",
@@ -102,10 +95,6 @@
     "payload_egg_piece_1": "payload_egg: breakup quadrant",
     "payload_egg_piece_2": "payload_egg: breakup quadrant",
     "payload_egg_piece_3": "payload_egg: breakup quadrant",
-    "moon_fall_piece_0": "moon_fall: breakup quadrant",
-    "moon_fall_piece_1": "moon_fall: breakup quadrant",
-    "moon_fall_piece_2": "moon_fall: breakup quadrant",
-    "moon_fall_piece_3": "moon_fall: breakup quadrant",
     "spore_root_v2": "assets_src/fields/stages_v1/spore_sentry_v2.png: fixed root foot from mature pose",
     "spore_pose_0": "assets_src/fields/stages_v1/spore_sentry_v2.png: row 1, column 1, registered upper body",
     "spore_pose_1": "assets_src/fields/stages_v1/spore_sentry_v2.png: row 1, column 2, registered upper body",
@@ -123,8 +112,8 @@
     "spore_pose_15": "assets_src/fields/stages_v1/spore_sentry_v2.png: row 4, column 4, registered upper body"
   },
   "packing": {
-    "candidate_images": 744,
-    "referenced_images": 452,
+    "candidate_images": 656,
+    "referenced_images": 387,
     "max_atlas_pages": 2,
     "source_pixels_unchanged": true
   },
@@ -169,10 +158,6 @@
       244,
       155
     ],
-    "shield": [
-      51,
-      54
-    ],
     "drop": [
       6,
       20
@@ -181,10 +166,6 @@
       36,
       10
     ],
-    "moon_fall": [
-      165,
-      158
-    ],
     "delay_seal": [
       150,
       137
@@ -192,14 +173,6 @@
     "detonate": [
       150,
       148
-    ],
-    "shock_ring": [
-      191,
-      200
-    ],
-    "vortex": [
-      220,
-      184
     ],
     "ground_ring": [
       240,
@@ -236,10 +209,6 @@
     "detonate_shine": [
       150,
       148
-    ],
-    "shock_ring_shine": [
-      191,
-      200
     ],
     "storm_back": [
       197,
@@ -328,14 +297,6 @@
     "storm_inner_arc_bolt_c_2": [
       108,
       34
-    ],
-    "vortex_core": [
-      220,
-      184
-    ],
-    "vortex_rocks": [
-      220,
-      184
     ],
     "deer_pose_0": [
       256,
@@ -448,22 +409,6 @@
     "payload_egg_piece_3": [
       45,
       52
-    ],
-    "moon_fall_piece_0": [
-      82,
-      79
-    ],
-    "moon_fall_piece_1": [
-      83,
-      79
-    ],
-    "moon_fall_piece_2": [
-      82,
-      79
-    ],
-    "moon_fall_piece_3": [
-      83,
-      79
     ],
     "spore_root_v2": [
       62,
@@ -810,10 +755,10 @@
       "frames": 6
     },
     "deer_decoy_end": {
-      "seconds": 0.5,
+      "seconds": 0.9,
       "fps": 30,
       "loop": false,
-      "frames": 15
+      "frames": 27
     },
     "vital_ring_spawn": {
       "seconds": 0.2,
@@ -917,30 +862,6 @@
       "loop": true,
       "frames": 24
     },
-    "guard_member_spawn": {
-      "seconds": 0.2,
-      "fps": 30,
-      "loop": false,
-      "frames": 6
-    },
-    "guard_member_idle": {
-      "seconds": 1.2,
-      "fps": 30,
-      "loop": true,
-      "frames": 36
-    },
-    "guard_member_pulse": {
-      "seconds": 0.2,
-      "fps": 30,
-      "loop": false,
-      "frames": 6
-    },
-    "guard_member_end": {
-      "seconds": 0.3,
-      "fps": 30,
-      "loop": false,
-      "frames": 9
-    },
     "vital_member_spawn": {
       "seconds": 0.2,
       "fps": 30,
@@ -1002,15 +923,22 @@
       "frames": 9
     }
   },
-  "footprint_width_pixels": {
-    "moon_fall": 100,
-    "shock_ring": 191,
-    "vortex": 220
+  "layer_banks": {
+    "freeze_field": "nw_freeze_field_layers",
+    "death_cross": "nw_death_cross_layers",
+    "flashback": "nw_flashback_layers",
+    "torch": "nw_torch_layers",
+    "tiny_ghost": "nw_tiny_ghost_layers",
+    "deer_decoy": "nw_deer_decoy_layers",
+    "moon_fall": "nw_moon_fall_layers",
+    "shock_ring": "nw_shock_ring_layers",
+    "vortex": "nw_vortex_layers",
+    "guard_ring": "nw_guard_ring_layers"
   },
   "notes": [
-    "Runtime fits moon/shock/vortex art to gameplay radius",
+    "Client layers use the resolved gameplay diameter",
     "Moon fall is non-looping",
-    "Moon warning uses a separate native soft shadow, without a range circle",
+    "Moon warning uses a native soft shadow and an independent target ring",
     "Deer uses four idle poses and a single eight-pose spin followed by dissolution",
     "Guard and vital rings use independent client members, never a composite ring",
     "Storm lobes roll continuously through gather, warning, strike and dispersal; native electric art flickers between layers",

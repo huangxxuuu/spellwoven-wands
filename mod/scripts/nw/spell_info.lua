@@ -6,17 +6,17 @@ local M={}
 M.names={spark=T("火花弹"),arrow=T("魔法箭"),heavy=T("重能量球"),scatter=T("散弹"),fire=T("火焰弹"),frost=T("冰霜弹"),
     speed_up=T("加速"),speed_down=T("减速"),sine=T("正弦弹道"),spiral=T("螺旋弹道"),homing=T("追踪"),bounce=T("弹跳"),
     pierce=T("穿透"),explosion=T("爆炸"),chain=T("连锁闪电"),knockback=T("击退"),leech=T("生命汲取"),light=T("照明"),
-    double=T("双重施法"),triple=T("三重施法"),trigger_hit=T("碰撞触发"),trigger_timer=T("定时触发"),
-    damage_up=T("伤害强化"),precision=T("精准"),weak_homing=T("微弱追踪")}
+    double=T("双重施法"),triple=T("三重施法"),
+    damage_up=T("伤害强化"),precision=T("精准")}
 M.short={spark=T("火花"),arrow=T("魔箭"),heavy=T("重弹"),scatter=T("散弹"),fire=T("火焰"),frost=T("冰霜"),
     speed_up=T("加速"),speed_down=T("减速"),sine=T("正弦"),spiral=T("螺旋"),homing=T("追踪"),bounce=T("弹跳"),
     pierce=T("穿透"),explosion=T("爆炸"),chain=T("闪电"),knockback=T("击退"),leech=T("汲取"),light=T("照明"),
-    double=T("双重"),triple=T("三重"),trigger_hit=T("碰触"),trigger_timer=T("定时"),damage_up=T("增伤"),precision=T("精准"),weak_homing=T("弱追")}
+    double=T("双重"),triple=T("三重"),damage_up=T("增伤"),precision=T("精准")}
 M.playable={spark=true,arrow=true,heavy=true,scatter=true,double=true,triple=true,speed_up=true,speed_down=true,damage_up=true,precision=true}
 M.effects={
     spark=T("发射一枚轻型魔法火花。"),
     arrow=T("发射一枚飞行更快的魔法箭。"),
-    heavy=T("发射缓慢但威力更大的能量球。"),
+    heavy=T("缓慢的大型能量球，命中时击退普通敌人。"),
     scatter=T("同时发射三枚向不同方向散开的弹丸。"),
     fire=T("命中后造成火焰伤害，并施加持续灼烧。"),
     frost=T("命中后造成伤害，并累积冰冻效果。"),
@@ -32,13 +32,17 @@ M.effects={
     light=T("使弹体携带临时光源。"),
     double=T("继续抽取两张法术，合并为同一施法块。"),
     triple=T("继续抽取三张法术，合并为同一施法块。"),
-    trigger_hit=T("发射载体弹；碰撞后释放预载法术。若此前从未成功释放载荷，正常消失时在消失处补发一次。"),
-    trigger_timer=P.format("发射载体弹；{delay} 秒后释放预载法术。若此前尚未触发，正常消失时在消失处补发一次；已触发则不再释放。",{delay=D.spells.trigger_timer.time}),
     damage_up=P.effect("damage_up",D.spells.damage_up),
     precision=string.format(T("同一施法块的随机散射半角减少 %g 度，最低为零。"), -D.spells.precision.spread_add),
-    weak_homing=T("固有修饰：以较小转向速度追踪附近目标。"),
 }
 local more={
+    cursed_orb={T("诅咒球"),T("诅咒球"),P.effect("cursed_orb",D.spells.cursed_orb)},
+    swapper={T("换位弹"),T("换位弹"),P.effect("swapper",D.spells.swapper)},
+    freeze_field={T("冰冻领域"),T("冰冻领域"),P.effect("freeze_field",D.spells.freeze_field)},
+    death_cross={T("死亡十字"),T("死亡十字"),P.effect("death_cross",D.spells.death_cross)},
+    flashback={T("闪回"),T("闪回"),P.effect("flashback",D.spells.flashback)},
+    torch={T("发光"),T("发光"),P.effect("torch",D.spells.torch)},
+    tiny_ghost={T("小幽灵"),T("小幽灵"),P.effect("tiny_ghost",D.spells.tiny_ghost)},
     spore_sentry={T("荚刺哨株"),T("哨株"),P.effect("spore_sentry",D.spells.spore_sentry)},
     vital_ring={T("活力环"),T("活力"),P.effect("vital_ring",D.spells.vital_ring)},
     heavy_shot={T("沉重一击"),T("重击"),P.effect("heavy_shot",D.spells.heavy_shot)},
@@ -110,7 +114,9 @@ function M.detailed_tooltip(id)
     local d=D.spells[id]
     if not d then return T("空法术槽") end
     local damage = d.jump_damage and string.format(T("基础电伤 %g / %g / %g / %g"),d.damage,d.jump_damage,d.jump_damage,d.jump_damage)
-        or (d.kind=="melee" or d.kind=="instant") and string.format(T("范围伤害 %g / 目标"),d.damage)
+        or (d.kind=="melee" or id=="death_cross") and string.format(T("范围伤害 %g / 目标"),d.damage)
+        or id=="tiny_ghost" and string.format(T("每次反击造成 %g 伤害"),d.damage)
+        or id=="freeze_field" and string.format(T("每次增加 %g 寒冷值"),d.freeze)
         or d.kind=="projectile" and d.heal and string.format(T("命中治疗 %g"),d.heal)
         or d.damage and string.format(T("单弹伤害 %g × %d 枚"),d.damage,d.count or 1)
         or d.damage_add and string.format(T("每弹附加伤害 %+g"),d.damage_add) or T("直接伤害 无")

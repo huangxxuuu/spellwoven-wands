@@ -151,7 +151,10 @@ function M.start(inst, now, poll)
             return
         end
         if inst._nw_fog_boss_cast or not M.can_move(inst) then
-            state.suspended=true
+            -- Repeated flinches from a volley must not restart the panic
+            -- clock. Never walk or sweep during the hit animation itself.
+            local flinching=inst.sg.currentstate and inst.sg.currentstate.name=="hit"
+            if inst._nw_fog_boss_cast or not flinching then state.suspended=true end
             state.x,state.z=position(inst)
             return
         end

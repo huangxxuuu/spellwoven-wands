@@ -37,8 +37,8 @@ for _,id in ipairs(Cards.order) do
     local fields={}
     for _,f in ipairs(card.fields) do fields[f[1]]=f[2] end
     assert(fields["法力消耗"]~=nil and fields["施放修正"]:find("秒") and fields["充能修正"]:find("秒"))
-    if id=="scatter" then assert(fields["单弹伤害"]=="9 × 3" and fields["基础散射"]=="±2.5°") end
-    if id=="chain" then assert(fields["首击 / 后续"]=="15 / 10" and fields["跳跃距离"]==6) end
+    if id=="scatter" then assert(fields["单弹伤害"]=="12 × 3" and fields["基础散射"]=="±3°") end
+    if id=="chain" then assert(fields["首击 / 后续"]=="19 / 12" and fields["跳跃距离"]==6) end
     if id=="damage_up" then assert(fields["伤害加成"]=="+10" and not fields["单弹伤害"]) end
 end
 

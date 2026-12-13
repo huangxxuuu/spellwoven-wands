@@ -55,6 +55,7 @@ CreateEntity=function()
     e.AnimState.SetFinalOffset=function(_,value) e.finaloffset=value end
     e.AnimState.SetSortWorldOffset=function(_,x,y,z) e.sortoffset={x,y,z} end
     e.AnimState.SetDeltaTimeMultiplier=function(_,rate) e.rate=rate end
+    e.AnimState.Pause=function() e.paused=true end
     e.AnimState.SetLightOverride=function(_,value) e.light=value end
     e.AnimState.SetBloomEffectHandle=function(_,value) e.bloom=value end
     e.AnimState.ClearBloomEffectHandle=function() e.bloom=nil end
@@ -138,22 +139,30 @@ end
 near(edge(first.fx,-1),0) -- no extension behind the original launch point
 assert(first.fx.colour[1]==1 and first.fx.colour[2]==1 and first.fx.colour[3]==1,"painted source colours must survive runtime")
 local initial_head=state.head.fx
-assert(initial_head.animation=="head" and initial_head.loop and initial_head.bank=="nw_end_beam_head")
+assert(initial_head.animation=="head_dir_0" and initial_head.loop and initial_head.bank=="nw_end_beam_head")
 assert(initial_head.orientation==ANIM_ORIENTATION.BillBoard and initial_head.rotation==0,
     "the authored star faces the camera, independently of the ground-plane path")
 assert(state.connector.fx.orientation==ANIM_ORIENTATION.OnGround)
 assert(second.fx.finaloffset<state.connector.fx.finaloffset and state.connector.fx.finaloffset<initial_head.finaloffset,
     "beam below connector below star, with distinct draw depths")
-near(initial_head.rate,.5)
-near(initial_head.time,(now*.5)%(12/30))
+near(initial_head.rate,1)
+near(initial_head.time,now%(12/30))
 near(state.connector.fx.x+state.connector.fx.sortoffset[1],initial_head.x)
 near(state.connector.fx.z+state.connector.fx.sortoffset[3],initial_head.z)
 near(initial_head.x,2);near(initial_head.y,1.4);near(initial_head.sx,3*2*.2/(64/150))
-near(initial_head.sy,second.fx.sy*1.5) -- star 3x, beam and connector 2x
+near(initial_head.sy,3*2*.2/(64/150)) -- star 3x, beam and connector 2x
 near(now-first.born,1.3) -- Unrelated server/client clocks; late join starts old.
-near(core_scale(first.fx),.5);near(first.fx.sy,2*2*.12*Path.width(1.3)/(64/150))
-near(first.fx.colour[4],Path.width(1.3));near(second.fx.colour[4],1)
-near(second.fx.sy,2*2*.2/(64/150));near(centre(first.fx),.5);near(first.fx.y,1.4)
+near(core_scale(first.fx),.5)
+-- The starting taper and interpolated birth time both shape the first slice.
+local function first_profile(age)
+    local w=Path.width(age+31/32/30)
+    local start=1/32/(12*.12)
+    return w*start,4*.12/(64/150)*(w*w*(3-2*w))*(start*start*(3-2*start))
+end
+local alpha,width=first_profile(1.3)
+near(first.fx.sy,width);near(first.fx.colour[4],alpha)
+assert(second.fx.sy>first.fx.sy and second.fx.colour[4]>alpha)
+near(centre(first.fx),.5);near(first.fx.y,1.4)
 local born=first.born
 near(core_scale(second.fx),.25);near(centre(second.fx),1.25)
 near(leading(second.fx),initial_head.x-2.5*second.radius)
@@ -168,7 +177,8 @@ assert(not state.connector.fx.hidden and state.connector.fx.light==1 and not sta
 tick(100.03) -- Before the independent front freshness timeout.
 near(first.fx.light,1);near(second.fx.light,.9);near(initial_head.light,.9)
 near(state.connector.fx.light,.9)
-near(first.fx.colour[4],Path.width(1.33));near(second.fx.colour[4],1)
+near(first.fx.colour[4],(first_profile(1.33)));assert(second.fx.colour[4]>0 and second.fx.colour[4]<.9)
+near(initial_head.colour[4],.9);near(state.connector.fx.colour[4],.9)
 dark_start=math.huge;tick(100.032)
 assert(not second.fx.hidden and second.fx.light==1 and not initial_head.hidden)
 assert(not state.connector.fx.hidden and state.connector.fx.light==1)
@@ -176,8 +186,8 @@ near(first.born,born)
 tick(100.1)
 inst:PushEvent("nw_beamdirty") -- Same snapshot must not restore width or age.
 near(first.born,born);near(core_scale(first.fx),.5)
-near(first.fx.sy,2*2*.12*Path.width(1.4)/(64/150))
-near(second.fx.sy,2*2*.2/(64/150))
+near(first.fx.sy,select(2,first_profile(1.4)))
+assert(second.fx.sy>first.fx.sy and second.fx.sy<2*2*.2/(64/150))
 assert(not state.head and not initial_head.valid,"stale front expires even while confirmed spans remain")
 assert(first.fx.plays==1 and created==34,"dirty replay must not restart the material or resurrect a head")
 tick(100.21)
@@ -301,7 +311,8 @@ dark_start=math.huge;tick(400.02)
 assert(not clipped.parts[1].fx.hidden and clipped.parts[5].fx.hidden,
     "illumination recovery must respect the current connector clip")
 short.x=1.2;tick(400.03)
-near(clipped.tip.length,.4);near(core_scale(clipped.tip.fx),0)
+near(clipped.tip.length,.4)
+for _,slice in ipairs(clipped.tip.fx._nw_beam_slices) do assert(slice.hidden) end
 near(core_scale(clipped.parts[2].fx),.1)
 near(leading(clipped.parts[2].fx),clipped.head.fx.x-2.5*.4)
 assert(not clipped.parts[2].fx.hidden and clipped.parts[3].fx.hidden)
@@ -380,13 +391,12 @@ resized._beam_path:set(Path.encode({segment(1,0,.2,89.99,.1),segment(2,.2,.4,89.
 local sized=Beam.attach(resized)
 assert(sized.connector and sized.connector.terminal==2)
 near(core_scale(sized.parts[1].fx),.1)
-near(sized.connector.fx.sy,sized.parts[2].fx.sy)
+assert(sized.connector.fx.sy>=sized.parts[2].fx.sy)
 near(sized.connector.fx.sx*(80/150),.197)
 resized:Remove()
 
--- A viewer joining after the endpoint burst still sees the stationary star.
--- It survives the front freshness timeout and stays full-sized until the last
--- ribbon expires; duplicate snapshots cannot restart that lifetime.
+-- The terminal cap survives the front timeout while the final white strip
+-- remains. It goes out with that strip and cannot replay the endpoint event.
 now=950
 local finished=anchor(999,999)
 finished._beam_path:set(Path.encode({segment(1,0,.3,94.7,.2),segment(2,.3,.6,94.99,.2)},95))
@@ -398,13 +408,16 @@ assert(residue.head.fx.orientation==ANIM_ORIENTATION.BillBoard and residue.head.
 local ending_star=residue.head.fx
 near(ending_star.x,.6);near(ending_star.z,0)
 local ending_scale=ending_star.sx
-tick(951.25)
-assert(residue.head and residue.parts[2] and not residue.parts[1],"star outlives the first expired span")
+tick(951.18)
+assert(residue.head and residue.parts[2] and residue.parts[1].fading,"earlier pieces enter the dim phase first")
 near(ending_star.sx,ending_scale)
+tick(951.19)
+assert(not residue.head and not residue.connector and not ending_star.valid,
+    "the bright star and connector retire exactly when the final white core does")
+assert(residue.parts[2].fx.animation=="beam_1_part_0")
 finished:PushEvent("nw_beamdirty")
 tick(951.48)
-assert(ending_star.valid and residue.parts[2],"star remains through the last beam fade")
-near(ending_star.x,.6);near(ending_star.sx,ending_scale)
+assert(not residue.head and residue.parts[2] and not residue.parts[1],"duplicates cannot restore the white cap")
 tick(951.5)
 assert(not residue.head and not residue.connector and not next(residue.parts) and not ending_star.valid)
 assert(not TheWorld.tick,"no task or head survives the last beam segment")
@@ -455,19 +468,21 @@ visible_end_is_star(lagged)
 delayed._beam_ended:set(true);delayed:PushEvent("nw_beamdirty")
 near(lagged.head.fx.x,2);assert(not lagged.tip)
 visible_end_is_star(lagged)
-tick(971.25)
+tick(971.15)
 visible_end_is_star(lagged)
-assert(lagged.head.fx.rate==.5,"terminal star keeps the slower animation clock")
+assert(lagged.head.fx.rate==1,"the asymmetric advancing star uses a fast, phase-stable pulse")
 for _,heading in ipairs({0,45,90,135,180,225,270,315}) do
     TheCamera.heading=heading
-    tick(971.25)
+    tick(971.15)
     local head=lagged.head.fx
+    assert(head.animation=="head_dir_"..require("nw/elemental_flight").direction(0,"end_beam",128))
+    near((head.time+now-head.timeset)%(12/30),now%(12/30))
     for _,part in pairs(lagged.parts) do
         for _,fx in ipairs(part.fx._nw_beam_slices) do
             local dx,dz=fx.x-head.x,fx.z-head.z
             local a=math.rad(heading)
             local px,pz=dz*math.cos(a)-dx*math.sin(a),(dx*math.cos(a)+dz*math.sin(a))*math.sin(math.rad(35))
-            if not fx.hidden and px*px+pz*pz<(.12*3*108/64)^2 then
+            if not fx.hidden and px*px+pz*pz<(.12*3*144/64)^2 then
                 near(fx.x+fx.sortoffset[1],head.x)
                 near(fx.z+fx.sortoffset[3],head.z)
             end
@@ -530,13 +545,14 @@ for _,degrees in ipairs({-90,-45,-12,-5,5,12,45,90}) do
     now=980
     local angle=math.rad(degrees)
     local turns=anchor(999,999) -- no head/connector clipping in this geometry check
-    turns._beam_path:set(Path.encode({segment(1,0,1,98,.12),
-        segment(2,1,1+math.cos(angle),98,.12,0,math.sin(angle))},98))
+    -- Keep the joint past the twelve-radius muzzle taper.
+    turns._beam_path:set(Path.encode({segment(1,0,1,98,.06),
+        segment(2,1,1+math.cos(angle),98,.06,0,math.sin(angle))},98))
     local joined=Beam.attach(turns)
     local left,right=joined.parts[1],joined.parts[2]
     local last=left.fx._nw_beam_slices[16]
     local actual=math.atan2(right.z2-right.z1,right.x2-right.x1)
-    local hx,hz=1+.24*math.tan(math.abs(actual)/2),degrees>0 and -.24 or .24
+    local hx,hz=1+.12*math.tan(math.abs(actual)/2),degrees>0 and -.12 or .12
     assert(contains(last,hx,hz) and contains(right.fx,hx,hz),
         "both sides must cover the outer corner at "..degrees.." degrees")
     assert(edge(last,1)>1,"previous span extends slightly into the turn")
@@ -565,7 +581,7 @@ end
 
 now=995
 local fading=anchor(999,999)
-fading._beam_path:set(Path.encode({segment(1,0,1,99.5)},99.5))
+fading._beam_path:set(Path.encode({segment(1,0,1,99.5,.03)},99.5))
 local faded=Beam.attach(fading)
 local fade_slices=faded.parts[1].fx._nw_beam_slices
 local full_overlap=edge(fade_slices[8],1)-edge(fade_slices[9],-1)
@@ -576,9 +592,53 @@ near(faded_overlap,0) -- neither doubled alpha nor a gap during the fade
 near(edge(fade_slices[1],-1),0);near(edge(fade_slices[16],1),1)
 for _,fx in ipairs(fade_slices) do
     same_phase(fade_slices[1],fx)
-    assert(fx.plays==1,"fading must preserve all clip clocks")
+    assert(fx.plays==1 and fx.animation:match("^beam_"),"fading preserves the material phase")
 end
 fading:Remove()
+
+-- The visual can receive a path before its encoded launch data. Do not
+-- create a default-facing sprite or consume a snapshot while waiting.
+now=1000
+local awaiting=anchor(-1)
+awaiting._launch_heading=net(0)
+awaiting._beam_path:set(Path.encode({segment(1,0,-1,100)},100))
+local waiting=Beam.attach(awaiting)
+assert(not waiting.head and not next(waiting.parts) and not TheWorld.tick)
+awaiting._launch_heading:set(math.pi+4)
+awaiting:PushEvent("nw_projectiledirty")
+assert(waiting.head.fx.animation=="head_dir_64" and waiting.head.fx.x==-1)
+awaiting:Remove()
+
+-- High-detail slices count toward the shared limit. Lower-detail spans
+-- still cover the same path and lose their white core on the same clock.
+local Budget=require("nw/trail_budget")
+Budget.configure(100)
+local limited=anchor(7)
+local spans={}
+for i=1,7 do spans[i]=segment(i,i-1,i,100) end
+limited._beam_path:set(Path.encode(spans,100))
+limited._beam_ended:set(true)
+local cheap=Beam.attach(limited)
+assert(TheWorld._nw_trail_budget.count==64 and #cheap.parts[4].fx._nw_beam_slices==16)
+assert(#cheap.parts[5].fx._nw_beam_slices==1 and cheap.parts[5].fx.animation=="beam_0")
+near(cheap.parts[5].fx.x,4.5)
+near(cheap.parts[5].fx.sx,.5025) -- 0.04 / 16 overlap at both joins
+dark_start=4.1
+tick(1000.03);tick(1000.24)
+near(cheap.parts[4].fx.colour[4],1);near(cheap.parts[5].fx.colour[4],0)
+near(cheap.head.fx.colour[4],0);near(cheap.connector.fx.colour[4],0)
+ThePlayer.components.playervision.HasNightVision=function() return true end
+tick(1000.26)
+near(cheap.parts[5].fx.colour[4],1);near(cheap.head.fx.colour[4],1)
+ThePlayer.components.playervision.HasNightVision=function() return false end
+dark_start=math.huge
+tick(1001.2)
+assert(not cheap.head and not cheap.connector and cheap.parts[5].fx.animation=="beam_0")
+tick(1001.36)
+near(cheap.parts[5].fx.colour[4],Path.width(1.36))
+near(cheap.parts[5].fx.sx,.5);near(cheap.parts[5].fx.x,4.5)
+limited:Remove();Budget.configure(0)
+assert(not TheWorld._nw_trail_budget)
 
 -- Empty, attached roots also detach during world shutdown, even with no task.
 local empty=anchor()

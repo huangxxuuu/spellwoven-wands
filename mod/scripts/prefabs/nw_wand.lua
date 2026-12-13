@@ -1,9 +1,11 @@
 local C=require("nw/constants/prefabs").wand
 local Visual=require("nw/visual")
+local Passives=require("nw/passives")
 local assets = {
     Asset("ATLAS","images/inventoryimages/nw_icons.xml"),
     Asset("IMAGE","images/inventoryimages/nw_icons.tex"),
     Asset("ANIM", "anim/nw_parts.zip"),
+    Asset("ANIM", "anim/nw_torch_layers.zip"),
     Asset("ANIM", "anim/swap_cane.zip"),
     Asset("ANIM", "anim/staffs.zip"),
     Asset("ANIM", "anim/swap_staffs.zip"),
@@ -16,16 +18,23 @@ do
 end
 local function equip(inst, owner)
     owner.AnimState:OverrideSymbol("swap_object", "nw_parts", "anchor")
-    if inst._held_visual then inst._held_visual:Remove() end
+    if inst._held_visual and inst._held_visual:IsValid() then inst._held_visual:Remove() end
     inst._held_visual = SpawnPrefab("nw_wand_visual")
     inst._held_visual.entity:SetParent(owner.entity)
-    inst._held_visual._look:set(inst._nw_look:value())
-    inst._held_visual._broken:set(inst._nw_broken:value())
+    inst._held_visual:SetLook(inst._nw_look:value(),inst._nw_broken:value())
     owner.AnimState:Show("ARM_carry")
     owner.AnimState:Hide("ARM_normal")
+    Passives.equip(inst,owner)
+    -- Equip fires just before Inventory assigns the hands slot. Light the
+    -- held wand now rather than waiting for the next passive update.
+    if not owner:HasTag("playerghost") and not (owner.components.health and owner.components.health:IsDead()) then
+        inst._held_visual:SetWandGlow(inst._nw_glow_active:value())
+    end
 end
 local function unequip(inst, owner)
-    if inst._held_visual then inst._held_visual:Remove(); inst._held_visual = nil end
+    Passives.unequip(inst)
+    if inst._held_visual and inst._held_visual:IsValid() then inst._held_visual:Remove() end
+    inst._held_visual=nil
     owner.AnimState:Hide("ARM_carry")
     owner.AnimState:Show("ARM_normal")
 end
@@ -33,6 +42,7 @@ local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
+    inst.entity:AddLight()
     inst.entity:AddNetwork()
     MakeInventoryPhysics(inst)
     inst:AddTag("nw_wand")
@@ -60,6 +70,7 @@ local function fn()
     require("nw/recycle_mark").attach(inst,function(glow,item)
         Visual.apply_dropped(glow,item._nw_look:value(),item.components.floater and item.components.floater:IsFloating())
     end)
+    require("nw/wand_glow").bind(inst,false)
     inst.entity:SetPristine()
     inst.displaynamefn=function(self)
         if self.name_author_netid or self:HasTag("nw_customname") then return end
@@ -78,7 +89,9 @@ local function fn()
         require("nw/visual").apply_dropped(inst,inst._nw_look:value(),false)
     end)
     inst:ListenForEvent("onremove", function()
-        if inst._held_visual then inst._held_visual:Remove(); inst._held_visual = nil end
+        Passives.unequip(inst)
+        if inst._held_visual and inst._held_visual:IsValid() then inst._held_visual:Remove() end
+        inst._held_visual=nil
     end)
     inst:AddComponent("inspectable")
     inst:AddComponent("named")
@@ -109,6 +122,7 @@ local function fn()
     inst:DoPeriodicTask(C.update_period,function()
         local wand=inst.components.nw_wand
         local data=wand.data
+        if inst._nw_passives then Passives.tick(inst) end
         if data then
             local r=data.runtime
             if r.mana<data.stats.mana_max or r.remaining_cast>0 or r.remaining_recharge>0 then
@@ -118,4 +132,4 @@ local function fn()
     end)
     return inst
 end
-return Prefab("nw_wand", fn, assets, {"nw_wand_visual","nw_projectile"})
+return Prefab("nw_wand", fn, assets, {"nw_wand_visual","nw_projectile","nw_passive_ghost"})

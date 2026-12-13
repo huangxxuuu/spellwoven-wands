@@ -1,4 +1,5 @@
 local C=require("nw/constants/projectile_runtime")
+local Projectile=require("nw/constants/projectiles")
 local Path=require("nw/beam_path")
 local Geometry=require("nw/geometry")
 local Size=require("nw/projectile_size")
@@ -57,12 +58,13 @@ end
 function M.stop(inst,s,x,z,now)
     if s.beam.ended then return false end
     s.beam.ended=true;s.beam.ended_at=now
+    s.beam.next_burst=now+Projectile.effects.end_beam.end_interval
     s.x,s.z=x,z
     if inst.StopBeamHead then inst:StopBeamHead() end
-    if s.partner and s.partner:IsValid() and s.partner._shot and s.partner._shot.partner==inst then
-        s.partner._shot.partner=nil
+    if s.arc_batch then
+        s.arc_batch[s.arc_index]=nil
+        s.arc_batch=nil
     end
-    s.partner=nil
     inst.Physics:Stop()
     inst.Physics:SetMotorVel(0,0,0)
     inst.Physics:Teleport(x,0,z)
@@ -111,6 +113,13 @@ function M.step(inst,s,now,cache,query,hit)
         end
     end
     if beam.ended and #beam.segments==0 then inst:Remove();return false end
+    if beam.ended and #beam.segments>0 and s.p and s.p.end_damage
+        and beam.next_burst and now+C.collision.time_epsilon>=beam.next_burst then
+        beam.next_burst=beam.next_burst+Projectile.effects.end_beam.end_interval
+        require("nw/expanded_hits").end_burst(s,s.x,s.z)
+        if not inst:IsValid() then return false end
+        if not Effects.live(s.owner) then inst:Remove();return false end
+    end
     return true
 end
 

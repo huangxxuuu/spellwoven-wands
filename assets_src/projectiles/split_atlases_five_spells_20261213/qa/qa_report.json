@@ -1,0 +1,87 @@
+{
+  "chain_lightning": {
+    "size": [
+      1536,
+      1024
+    ],
+    "transparent_pct": 79.99,
+    "v_divider_hits": [
+      0,
+      0,
+      0
+    ],
+    "h_divider_hits": [
+      0,
+      0
+    ],
+    "empty_cells": []
+  },
+  "gust": {
+    "size": [
+      1536,
+      1024
+    ],
+    "transparent_pct": 45.33,
+    "v_divider_hits": [
+      0,
+      0,
+      0
+    ],
+    "h_divider_hits": [
+      0,
+      0
+    ],
+    "empty_cells": []
+  },
+  "spore_ball": {
+    "size": [
+      1536,
+      1024
+    ],
+    "transparent_pct": 51.57,
+    "v_divider_hits": [
+      0,
+      0,
+      0
+    ],
+    "h_divider_hits": [
+      0,
+      0
+    ],
+    "empty_cells": []
+  },
+  "grow_orb": {
+    "size": [
+      1536,
+      1024
+    ],
+    "transparent_pct": 49.02,
+    "v_divider_hits": [
+      0,
+      0,
+      0
+    ],
+    "h_divider_hits": [
+      0,
+      0
+    ],
+    "empty_cells": []
+  },
+  "heal_bolt": {
+    "size": [
+      1536,
+      1024
+    ],
+    "transparent_pct": 52.31,
+    "v_divider_hits": [
+      4,
+      0,
+      0
+    ],
+    "h_divider_hits": [
+      36,
+      0
+    ],
+    "empty_cells": []
+  }
+}

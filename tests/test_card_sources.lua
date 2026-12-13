@@ -4,7 +4,7 @@ local Catalog=require("nw/natural_loot")
 local Engraving=require("nw/constants/acquisition").engraving_drops
 local function never() error("an ineligible victory rolled the fallback") end
 local function weight(id) return R.weights[R.tiers[id]] end
-assert(#R.pool==191)
+assert(#R.pool==198)
 local seen={}
 local n=0
 for _,id in ipairs(R.pool) do
@@ -12,10 +12,13 @@ for _,id in ipairs(R.pool) do
     if id~="edge_propsign" then
         n=n+1
         assert(S.finish_card(201,nil,false,1,function(size)
-            if size then assert(size==190);return n end
+            if size then assert(size==197);return n end
             return .00009999
         end)==id)
     end
+end
+for _,card in ipairs(require("nw/additional_spells")) do
+    assert(seen[card.id] and not seen[card.art_id] and R.tiers[card.id]==card.tier,card.id)
 end
 assert(not seen.trigger_hit and not seen.trigger_timer and not seen.weak_homing)
 assert(not S.finish_card(200,nil,false,1,never))

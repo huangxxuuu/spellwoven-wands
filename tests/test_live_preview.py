@@ -47,7 +47,7 @@ class PreviewTests(unittest.TestCase):
         revision = stage / 'live/r1'
         (revision / 'anim').mkdir(parents=True)
         banks = {key: 'nw_preview_' + key + '_r1' for key in
-                 ('spark', 'world', 'elemental', 'tools', 'fields', 'electric')}
+                 ('spark', 'world', 'elemental', 'tools', 'fields', 'electric', *live_preview.EXTRA_BANKS.values())}
         (stage / 'live/current.txt').write_text('r1 ' + ' '.join(banks.values()) + '\n', encoding='utf8')
         (revision / 'visual.lua').write_text(live_preview.visual_source(banks), encoding='utf8')
         for bank in banks.values():
@@ -58,7 +58,9 @@ class PreviewTests(unittest.TestCase):
 GLOBAL=_G; FRAMES=1/30; DEGREES=math.pi/180
 AddClassPostConstruct=function(name,fn) assert(name=='widgets/controls') end
 ANIM_ORIENTATION={BillBoard=1,OnGround=2}
+LAYER_BACKGROUND=3
 TheCamera={heading=0,pitch=35}; now=0
+function TheCamera:GetRightVec() return {x=0,z=1} end
 TheNet={IsDedicated=function() return false end,IsServerPaused=function() return false end}
 function GetTime() return now end
 tasks={};entities={};loaded={};unloads=0
@@ -80,6 +82,7 @@ TheWorld={DoPeriodicTask=function(self,period,fn)
  local t={fn=fn,Cancel=function(self) self.cancelled=true end};tasks[#tasks+1]=t;return t
 end}
 eventable(TheWorld)
+TheWorld.components={ambientlighting={GetVisualAmbientValue=function() return 1 end}}
 function CreateEntity()
  local e=eventable({valid=true,entity={},Transform={},AnimState={},components={},x=0,y=0,z=0,r=0,own_tasks={}})
  local noop=function() end
@@ -93,7 +96,10 @@ function CreateEntity()
  e.Transform.SetFourFaced=noop
  e.Transform.SetScale=function(_,x,y,z) e.scale=x;assert(x==y and y==z) end
  for _,k in ipairs({'SetBank','SetBuild','SetOrientation','SetLightOverride','PlayAnimation','OverrideSymbol','SetTime','SetDeltaTimeMultiplier',
-  'SetFinalOffset','SetSortWorldOffset','SetBloomEffectHandle','SetMultColour','PushAnimation'}) do e.AnimState[k]=noop end
+  'SetFinalOffset','SetSortWorldOffset','SetBloomEffectHandle','SetMultColour','PushAnimation',
+  'SetLayer','SetSortOrder','Pause'}) do e.AnimState[k]=noop end
+ e.AnimState.GetMultColour=function() return 1,1,1,1 end
+ e.AnimState.OverrideMultColour=function(_,r,g,b,a) e.mask=a end
  e.AnimState.SetBank=function(_,bank) e.bank=bank end
  e.AnimState.PlayAnimation=function(_,name,loop) e.anim=name;e.loop=loop end
  e.AnimState.SetScale=function(_,x,y) e.scale_x=x;e.scale_y=y end
@@ -196,7 +202,7 @@ for _,id in ipairs({'fire','frost'}) do
  assert(head and tail,id..' preview missed its animated head or detached tail')
  local assetcount=0
  for _,assets in pairs(loaded) do assetcount=assetcount+#assets end
- assert(assetcount==9,'preview must register six isolated banks, native laser, shadow and shock')
+ assert(assetcount==16,'preview needs the full isolated fields, beam pair and native dependencies')
  nw_preview_refresh()
  for i=1,5 do advance() end
 end
@@ -213,7 +219,12 @@ for id,part in pairs(beam._nw_beam_visual.parts) do
  if id>lastid then lastid,last=id,part end
 end
 local lastfx=last and last.fx._nw_beam_slices[1]
-assert(lastfx and lastfx.bank=='nw_end_beam' and lastfx.anim:match('^beam_'))
+assert(lastfx and lastfx.bank=='nw_preview_beam_r1' and lastfx.anim:match('^beam_'))
+local terminal=false
+for _,e in ipairs(entities) do
+ if e.valid and e.bank=='nw_preview_beam_head_r1' and e.anim=='blast_peak' then terminal=true end
+end
+assert(terminal,'the isolated beam must include the dedicated burst')
 assert(math.abs(last.radius-.3)<.00001,'beam width ignored preview size')
 local length,width,x,z=last.length,lastfx.scale_y,last.x2,last.z2
 for i=1,38 do advance() end
@@ -246,10 +257,16 @@ for _,id in ipairs({'crystal_mine','sleep_crystal','payload_egg','moon_fall','de
   local count,large,small,motes=0,0,0,0
   local first
   for _,e in ipairs(entities) do
-   if e.valid and not e.hidden and e.anim and e.anim:match('^'..(id=='guard_ring' and 'guard' or 'vital')..'_member_') then
+   if e.valid and e._nw_field_members and id=='guard_ring' then
+    for _,part in ipairs(e._nw_field_members.members) do
+     assert(math.abs(part.scale-1.7)<1e-6 and part.fx and part.fx.anim:match('^shield_'),'shield size or pose mismatches the real field')
+     assert(part.fx.bank=='nw_preview_guard_ring_r1','guard used production art')
+     first=first or part
+     count=count+1
+    end
+   elseif e.valid and not e.hidden and e.anim and e.anim:match('^vital_member_') then
     assert(e.bank:match('^nw_preview_fields_'),'member used production bank')
-    if id=='guard_ring' then assert(e.scale==5,'shield size mismatches real field')
-    elseif e.scale==2.5 then large=large+1
+    if e.scale==2.5 then large=large+1
     else
      assert(e.scale>=2.5*.36 and e.scale<=2.5*.62,'small mushroom lost its authored size range')
      small=small+1
@@ -270,7 +287,26 @@ for _,id in ipairs({'crystal_mine','sleep_crystal','payload_egg','moon_fall','de
   end
  end
  -- Exercise pulse/end/restart and local-only ending FX, including spirit deer.
- for i=1,120 do advance() end
+ local remaining=120
+ if id=='storm_cloud' then
+  -- At .4 s now. Sample each of the three .8 s pulses after its deferred
+  -- first draw, then check that this pulse has cleared before the next.
+  for pulse=1,3 do
+   for i=1,15 do advance() end
+   local pieces={}
+   for _,e in ipairs(entities) do
+    if e.valid and e.anim and e.anim:match('^arc_%d+$') then
+     assert(e.bank=='nw_preview_electric_r1','native preview pulse routed to the wrong bank')
+     pieces[#pieces+1]=e
+    end
+   end
+   assert(#pieces>0,'native preview pulse missing: '..pulse)
+   for i=1,9 do advance() end
+   for _,e in ipairs(pieces) do assert(not e.valid,'preview arc survived its proxy') end
+   remaining=remaining-24
+  end
+ end
+ for i=1,remaining do advance() end
  nw_preview_refresh()
 end
 nw_preview_stop()

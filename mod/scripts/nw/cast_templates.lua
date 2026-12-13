@@ -34,7 +34,7 @@ function M.resolver()
         local p=Copy(original)
         if fraction~=1 then
             p.effect_scale=fraction
-            for _,field in ipairs({"damage","jump_damage","burn_damage","end_damage","planar","heal"}) do
+            for _,field in ipairs({"damage","jump_damage","burn_damage","end_damage","growth_damage","planar","heal"}) do
                 if p[field] then p[field]=p[field]*fraction end
             end
         end
@@ -43,7 +43,7 @@ function M.resolver()
             p.freeze,p.flags.heal_ally,p.flags.leech,p.flags.knockback=nil,nil,nil,nil
             p.secondary=true
             p.suppress_support=p.kind=="note" or p.id=="vital_ring" or p.id=="vortex"
-                or p.id=="rain_cloud" or p.id=="guard_ring" or p.id=="detonate"
+                or p.id=="rain_cloud" or p.id=="freeze_field" or p.id=="guard_ring" or p.id=="detonate"
         end
         scaled[key]=p
         return p

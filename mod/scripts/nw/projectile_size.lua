@@ -1,6 +1,8 @@
 local C=require("nw/constants/projectile_runtime").size
+local Halo=require("nw/constants/modifiers").effects.halo
 local M={}
 function M.factor(p) return p and p.size_mult or 1 end
+function M.halo_radius(p) return Halo.radius*M.factor(p) end
 function M.radius(p,age)
     return ((p and p.hit_radius or C.hit_radius)+(p and p.id=="grow_orb" and C.grow_radius*math.min(C.grow_max_age,age or 0) or 0))*M.factor(p)
 end

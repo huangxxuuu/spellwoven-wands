@@ -1,0 +1,659 @@
+{
+  "bank": "nw_deer_decoy_layers",
+  "source": "assets_src/projectiles/split_atlases_eleven_spells_20261213/deer_decoy-split-atlas-01-clean.png",
+  "sha256": "b157a2d309337e65e0dda20f0e860c16db889f3021c135097c70bdfcbf9c4cba",
+  "parts": {
+    "ring_base_a": {
+      "source": "assets_src/projectiles/deer_decoy_rings_hd_20261213/ring_base_hd-01-clean.png",
+      "sha256": "23da6b279a5038313f7c01708e9a55e15df90c506b0b6a3da9eba3218388f582",
+      "box": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "pivot": [
+        509.9,
+        502.2
+      ],
+      "ink": [
+        41,
+        74,
+        985,
+        946
+      ],
+      "basis": [
+        836.7,
+        792.3
+      ]
+    },
+    "taunt_wave": {
+      "cell": [
+        1,
+        3
+      ],
+      "box": [
+        768,
+        0,
+        1152,
+        341
+      ],
+      "ink": [
+        18,
+        2,
+        348,
+        338
+      ],
+      "pivot": [
+        182.5,
+        183.8
+      ],
+      "basis": [
+        270.3,
+        252.0
+      ]
+    },
+    "end_burst_ring": {
+      "source": "assets_src/projectiles/deer_decoy_rings_hd_20261213/end_burst_ring_hd-01-clean.png",
+      "sha256": "cb125b97b6df2b07a98ff692dc074e78c9a5be6236c2c2efb7297460605757df",
+      "box": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "pivot": [
+        511.3,
+        510.5
+      ],
+      "ink": [
+        57,
+        55,
+        988,
+        940
+      ],
+      "basis": [
+        764.5,
+        724.1
+      ]
+    },
+    "inward_wisp_a": {
+      "cell": [
+        2,
+        1
+      ],
+      "box": [
+        0,
+        341,
+        384,
+        683
+      ],
+      "ink": [
+        70,
+        72,
+        367,
+        320
+      ],
+      "pivot": [
+        218.5,
+        196.0
+      ],
+      "basis": [
+        297,
+        297
+      ]
+    },
+    "inward_wisp_b": {
+      "cell": [
+        2,
+        2
+      ],
+      "box": [
+        384,
+        341,
+        768,
+        683
+      ],
+      "ink": [
+        74,
+        67,
+        337,
+        303
+      ],
+      "pivot": [
+        205.5,
+        185.0
+      ],
+      "basis": [
+        263,
+        263
+      ]
+    },
+    "body_arc_a": {
+      "cell": [
+        2,
+        3
+      ],
+      "box": [
+        768,
+        341,
+        1152,
+        683
+      ],
+      "ink": [
+        21,
+        113,
+        351,
+        260
+      ],
+      "pivot": [
+        186.0,
+        186.5
+      ],
+      "basis": [
+        330,
+        330
+      ]
+    },
+    "body_arc_b": {
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1152,
+        341,
+        1536,
+        683
+      ],
+      "ink": [
+        33,
+        89,
+        346,
+        285
+      ],
+      "pivot": [
+        189.5,
+        187.0
+      ],
+      "basis": [
+        313,
+        313
+      ]
+    },
+    "spirit_motes": {
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        0,
+        683,
+        384,
+        1024
+      ],
+      "ink": [
+        99,
+        80,
+        319,
+        262
+      ],
+      "pivot": [
+        209.0,
+        171.0
+      ],
+      "basis": [
+        220,
+        220
+      ]
+    },
+    "antler_wisps": {
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        384,
+        683,
+        768,
+        1024
+      ],
+      "ink": [
+        38,
+        40,
+        343,
+        283
+      ],
+      "pivot": [
+        190.5,
+        161.5
+      ],
+      "basis": [
+        305,
+        305
+      ]
+    },
+    "burst_flash": {
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        768,
+        683,
+        1152,
+        1024
+      ],
+      "ink": [
+        46,
+        34,
+        320,
+        281
+      ],
+      "pivot": [
+        181,
+        161
+      ],
+      "basis": [
+        274,
+        274
+      ]
+    },
+    "burst_scatter": {
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1152,
+        683,
+        1536,
+        1024
+      ],
+      "ink": [
+        19,
+        38,
+        344,
+        294
+      ],
+      "pivot": [
+        181.5,
+        166.0
+      ],
+      "basis": [
+        325,
+        325
+      ]
+    },
+    "mote_1": {
+      "parent": "spirit_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        95,
+        765,
+        160,
+        830
+      ],
+      "ink": [
+        4,
+        3,
+        61,
+        61
+      ],
+      "pivot": [
+        31,
+        31
+      ],
+      "basis": [
+        57,
+        57
+      ]
+    },
+    "mote_2": {
+      "parent": "spirit_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        259,
+        810,
+        323,
+        875
+      ],
+      "ink": [
+        4,
+        3,
+        60,
+        61
+      ],
+      "pivot": [
+        31,
+        32
+      ],
+      "basis": [
+        56,
+        56
+      ]
+    },
+    "mote_3": {
+      "parent": "spirit_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        184,
+        892,
+        244,
+        949
+      ],
+      "ink": [
+        4,
+        3,
+        56,
+        53
+      ],
+      "pivot": [
+        28,
+        27
+      ],
+      "basis": [
+        52,
+        52
+      ]
+    },
+    "mote_4": {
+      "parent": "spirit_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        218,
+        760,
+        250,
+        790
+      ],
+      "ink": [
+        4,
+        3,
+        28,
+        26
+      ],
+      "pivot": [
+        15,
+        13
+      ],
+      "basis": [
+        24,
+        24
+      ]
+    },
+    "mote_5": {
+      "parent": "spirit_motes",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        105,
+        874,
+        135,
+        902
+      ],
+      "ink": [
+        4,
+        3,
+        26,
+        24
+      ],
+      "pivot": [
+        14,
+        12
+      ],
+      "basis": [
+        22,
+        22
+      ]
+    },
+    "curl_1": {
+      "parent": "antler_wisps",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        418,
+        736,
+        492,
+        890
+      ],
+      "ink": [
+        4,
+        4,
+        71,
+        150
+      ],
+      "pivot": [
+        37,
+        69
+      ],
+      "basis": [
+        67,
+        67
+      ]
+    },
+    "curl_2": {
+      "parent": "antler_wisps",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        547,
+        719,
+        652,
+        918
+      ],
+      "ink": [
+        2,
+        4,
+        102,
+        195
+      ],
+      "pivot": [
+        50,
+        95
+      ],
+      "basis": [
+        100,
+        100
+      ]
+    },
+    "curl_3": {
+      "parent": "antler_wisps",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        659,
+        790,
+        729,
+        949
+      ],
+      "ink": [
+        2,
+        5,
+        68,
+        156
+      ],
+      "pivot": [
+        36,
+        81
+      ],
+      "basis": [
+        66,
+        66
+      ]
+    },
+    "curl_4": {
+      "parent": "antler_wisps",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        469,
+        861,
+        531,
+        968
+      ],
+      "ink": [
+        3,
+        3,
+        60,
+        105
+      ],
+      "pivot": [
+        31,
+        54
+      ],
+      "basis": [
+        57,
+        57
+      ]
+    },
+    "shred_1": {
+      "parent": "burst_scatter",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1206,
+        738,
+        1303,
+        792
+      ],
+      "ink": [
+        2,
+        4,
+        94,
+        50
+      ],
+      "pivot": [
+        53,
+        21
+      ],
+      "basis": [
+        92,
+        92
+      ]
+    },
+    "shred_2": {
+      "parent": "burst_scatter",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1379,
+        744,
+        1454,
+        820
+      ],
+      "ink": [
+        4,
+        4,
+        72,
+        74
+      ],
+      "pivot": [
+        36,
+        35
+      ],
+      "basis": [
+        68,
+        68
+      ]
+    },
+    "shred_3": {
+      "parent": "burst_scatter",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1168,
+        871,
+        1264,
+        934
+      ],
+      "ink": [
+        3,
+        4,
+        93,
+        60
+      ],
+      "pivot": [
+        39,
+        26
+      ],
+      "basis": [
+        90,
+        90
+      ]
+    },
+    "shred_4": {
+      "parent": "burst_scatter",
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1403,
+        889,
+        1464,
+        968
+      ],
+      "ink": [
+        3,
+        3,
+        57,
+        77
+      ],
+      "pivot": [
+        36,
+        39
+      ],
+      "basis": [
+        54,
+        54
+      ]
+    }
+  },
+  "fps": 30,
+  "units_per_world_unit": 150,
+  "spin": [
+    "burst_flash",
+    "burst_scatter",
+    "inward_wisp_a",
+    "inward_wisp_b",
+    "shred_1",
+    "shred_2",
+    "shred_3",
+    "shred_4"
+  ],
+  "round": [
+    "end_burst_ring",
+    "ring_base_a",
+    "taunt_wave"
+  ],
+  "angle_steps": 32,
+  "clips": 24
+}

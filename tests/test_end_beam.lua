@@ -86,8 +86,8 @@ assert(a.damage==12 and b.damage==12 and c.damage==12 and e.payloads==3 and e.ex
 assert(e.valid and not e._shot.beam.ended and #e._shot.beam.segments==1)
 local d=target(5);candidates[#candidates+1]=d
 local blast_count=blasts
-local partner={valid=true,_shot={partner=e},IsValid=function(self) return self.valid end}
-e._shot.partner=partner
+local batch={e._shot,{},count=2}
+e._shot.arc_batch,e._shot.arc_index=batch,1
 -- Avoid exercising unrelated arc rendering; the finish still unpairs it.
 local Hits=require("nw/expanded_hits")
 local original_step=Hits.step;Hits.step=noop
@@ -95,7 +95,7 @@ step(e,.2,6)
 Hits.step=original_step
 assert(e.valid and e._shot.beam.ended and e._shot.payload_finished and blasts==blast_count+1)
 assert(e.head_stops==1 and e.stopped==1 and e._shot.group.remaining==1)
-assert(not e._shot.partner and not partner._shot.partner)
+assert(not e._shot.arc_batch and not batch[1] and batch[2])
 assert(d.damage==12 and e.payloads==4 and e.explosions==4)
 local newcomer=target(5.8);candidates[#candidates+1]=newcomer
 step(e,.3)
@@ -105,12 +105,12 @@ step(e,.59)
 assert(a.damage==12 and e.payloads==5)
 step(e,.6)
 assert(a.damage==24 and b.damage==24 and c.damage==24 and d.damage==12 and newcomer.damage==12)
-assert(e.payloads==8 and e.explosions==8 and blasts==blast_count+1,"residue must not repeat endpoint explosions")
+assert(e.payloads==8 and e.explosions==8 and blasts==blast_count+1,"endpoint pulses must wait one second")
 candidates={}
 step(e,1.11)
 assert(next(e._shot.beam.next_hit)==nil and next(e._shot.hit)==nil,"expired target history must not grow with beam lifetime")
-step(e,1.7)
-assert(not e.valid and e.removed==1 and e._shot.group.remaining==0 and blasts==blast_count+1)
+step(e,1.2);step(e,1.7)
+assert(not e.valid and e.removed==1 and e._shot.group.remaining==0 and blasts==blast_count+2)
 
 -- A doubled-back path has two overlapping segments, but hits only once per
 -- target per interval. The new front also cannot bypass an old segment's gate.
@@ -192,7 +192,7 @@ end
 Effects.blast=real_blast
 step(e,.1,2)
 assert(e.valid and e._shot.beam.ended and #visuals==1
-    and visuals[1].name=="nw_soft_blast_fx" and visuals[1].x==2 and visuals[1].z==0,
+    and visuals[1].name=="nw_end_beam_burst_fx" and visuals[1].x==2 and visuals[1].z==0,
     "an empty endpoint still explodes immediately")
 step(e,.2);step(e,1.7)
 assert(not e.valid and #visuals==1,"residue removal must not replay the endpoint visual")
@@ -282,14 +282,14 @@ print("end beam: periodic payloads, shared cooldown, lingering cleanup, giant/si
 -- motor ceiling shortening it. The lingering path retains its own hit clock.
 local Compiler=require("nw/compiler")
 local saved_direct,saved_blast=Effects.direct,Effects.blast
-for count,expected_speed in ipairs({26,41,62.5,93.75,95}) do
+for count,expected_speed in ipairs({28,44,67,95,95}) do
     local w=require("nw/generator").starter()
     w.stats.mana_max=10000;w.stats.draw_count=1;w.cards={}
     for n=1,count-1 do w.cards[#w.cards+1]={spell_id="speed_up",card_uid="up"..n} end
     w.cards[#w.cards+1]={spell_id="end_beam",card_uid="beam"}
     w.runtime=Compiler.initial(w.cards,w.stats,1)
     local descriptor=assert(Compiler.compile(w)).blocks[1].projectiles[1]
-    near(descriptor.speed,expected_speed);near(descriptor.lifetime,.75)
+    near(descriptor.speed,expected_speed);near(descriptor.lifetime,.5)
     owner.Transform.GetWorldPosition=function() return 0,0,0 end
     local beam=shot(descriptor.lifetime,descriptor.flags,descriptor.size_mult)
     beam._shot.p=descriptor;beam._shot.damage=descriptor.damage
@@ -308,23 +308,23 @@ for count,expected_speed in ipairs({26,41,62.5,93.75,95}) do
         local angle=-beam.rotation*DEGREES
         step(beam,frame/30,beam.x+math.cos(angle)*beam.speed/30,beam.z+math.sin(angle)*beam.speed/30)
     end
-    local endpoint=expected_speed*.75
+    local endpoint=expected_speed*.5
     near(beam._shot.x,endpoint);near(beam._shot.z,0)
     assert(#bursts==1 and beam.head_stops==1)
-    near(bursts[1].x,endpoint);near(bursts[1].damage,16);near(bursts[1].radius,1.5)
+    near(bursts[1].x,endpoint);near(bursts[1].damage,25);near(bursts[1].radius,1.5)
     local segments=beam._shot.beam.segments
     local final_born=segments[#segments].born
     while frame/30<final_born+1.5-1e-6 do
         frame=frame+1;step(beam,frame/30)
         if frame/30<final_born+1.5-1e-6 then assert(beam.valid,"final residue expired early") end
     end
-    assert(not beam.valid and beam.removed==1 and #bursts==1)
+    assert(not beam.valid and beam.removed==1 and #bursts==2)
     assert(#contacts>=2,"the target must exercise lingering repeat damage")
     for index,contact in ipairs(contacts) do
-        near(contact.damage,12)
+        near(contact.damage,10)
         if index>1 then near(contact.time-contacts[index-1].time,.5) end
     end
-    near(victim.damage,#contacts*12)
+    near(victim.damage,#contacts*10)
 end
 Effects.direct,Effects.blast=saved_direct,saved_blast
-print("end beam compiled speed: 0-4 acceleration cards, 19.5/30.75/46.875/70.3125/71.25 endpoints, unchanged burst/residue/hit cadence")
+print("end beam compiled speed: 0-4 acceleration cards, 14/22/33.5/47.5/47.5 endpoints, unchanged burst/residue/hit cadence")

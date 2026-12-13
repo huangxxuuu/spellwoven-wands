@@ -15,16 +15,11 @@ local function viewer_has_nightvision()
     return player:HasTag("canseeindark") or inventory and inventory:EquipHasTag("nightvision")
 end
 
-local function ambient_at(fx)
+-- A group of detached particles can share the viewer and world sample for a tick.
+function M.ambient_floor()
     if viewer_has_nightvision() then return M.threshold end
-    local light=0
-    if TheSim and TheSim.GetLightAtPoint and fx.Transform and fx.Transform.GetWorldPosition then
-        local x,y,z=fx.Transform:GetWorldPosition()
-        light=TheSim:GetLightAtPoint(x,y,z) or 0
-    end
     local ambient=TheWorld and TheWorld.components and TheWorld.components.ambientlighting
-    if ambient then light=math.max(light,ambient:GetVisualAmbientValue()) end
-    return math.max(0,light)
+    return ambient and math.max(0,ambient:GetVisualAmbientValue()) or 0
 end
 
 local function strength(state,light,now)
@@ -39,6 +34,16 @@ local function strength(state,light,now)
     local elapsed=math.max(0,now-state.dark_since)
     if elapsed>=M.fade_time-.000001 then return 0 end
     return state.dark_from*(1-elapsed/M.fade_time)
+end
+
+function M.strength_at(state,x,y,z,now,ambient,cutoff)
+    local light=ambient or M.ambient_floor()
+    if light<M.threshold and x and TheSim and TheSim.GetLightAtPoint then
+        light=math.max(light,TheSim:GetLightAtPoint(x,y,z) or 0)
+    end
+    if cutoff and light<M.threshold then light=0 end
+    state.strength=strength(state,light,now)
+    return state.strength
 end
 
 local function set_material(fx,settings,value)
@@ -85,8 +90,9 @@ function M.update(fx,options)
     if options then state.options=options end
     local settings=state.options or {}
     if state.native and not state.ready then return end
-    local value=strength(state,ambient_at(fx),GetTime and GetTime() or 0)
-    state.strength=value
+    local x,y,z
+    if fx.Transform and fx.Transform.GetWorldPosition then x,y,z=fx.Transform:GetWorldPosition() end
+    local value=M.strength_at(state,x,y,z,GetTime and GetTime() or 0)
     if state.native then
         set_native_mask(fx,value)
     else

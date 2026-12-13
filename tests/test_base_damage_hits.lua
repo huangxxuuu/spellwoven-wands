@@ -35,5 +35,7 @@ s={p={flags={halo={}},effect_scale=.45},x=0,z=0,context={}}
 H.step(s,0);close(hits[#hits],1.35)
 H.electric=function(_,_,_,_,n) hits[#hits+1]=n end
 s={p={flags={twin_arc={effect_damage=6}},effect_scale=.45},x=0,z=0,height=1,
-    context={arcs={}},partner={IsValid=function() return true end,Transform={GetWorldPosition=function() return 1,0,0 end}}}
+    context={},owner=enemy,inst=enemy,arc_index=1,arc_budget={count=2,first=1,last=0}}
+GetTick=function() return 0 end
+s.arc_batch={s,{inst={IsValid=function() return true end,Transform={GetWorldPosition=function() return 1,0,0 end}}},count=2}
 H.step(s,0);close(hits[#hits],2.7)

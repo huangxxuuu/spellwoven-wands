@@ -1,21 +1,37 @@
 local M={order={"spark","arrow","heavy","scatter","double","triple","speed_up","speed_down","damage_up","precision",
-    "fire","frost","sine","spiral","homing","bounce","pierce","explosion","chain","knockback","leech","light",
-    "trigger_hit","trigger_timer","weak_homing"}}
+    "fire","frost","sine","spiral","homing","bounce","pierce","explosion","chain","knockback","leech","light"}}
 local Info=require("nw/spell_info")
 M.names=Info.names;M.short=Info.short;M.playable=Info.playable
-local retired_code=193
+local migrated={
+    spark_vfx="spark",
+    trigger_hit="spark_hit",
+    trigger_timer="spark_timer",
+    weak_homing="homing_rotate",
+    target_players_all="target_players_other",
+}
+local retired_codes={
+    [23]="spark_hit",
+    [24]="spark_timer",
+    [25]="homing_rotate",
+    [193]="target_players_other",
+    [229]="spark",
+}
 M.codes={}
-M.bycode={[retired_code]="target_players_other"}
+M.bycode={}
+for code,id in pairs(retired_codes) do M.bycode[code]=id end
 function M.migrate_id(id)
-    return id=="target_players_all" and "target_players_other" or id
+    return migrated[id] or id
 end
-for i,id in ipairs(M.order) do M.codes[id]=i;M.bycode[i]=id end
+local next_code=0
+local function assign(id)
+    repeat next_code=next_code+1 until not retired_codes[next_code]
+    M.codes[id]=next_code;M.bycode[next_code]=id
+end
+for _,id in ipairs(M.order) do assign(id) end
 for _,id in ipairs(require("nw/definitions").order) do
     if not M.codes[id] then
         M.order[#M.order+1]=id
-        local code=#M.order
-        if code>=retired_code then code=code+1 end
-        M.codes[id]=code;M.bycode[code]=id
+        assign(id)
     end
 end
 function M.encode(cards,capacity)

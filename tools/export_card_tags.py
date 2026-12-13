@@ -12,7 +12,6 @@ local Info=require("nw/spell_info")
 local Cards=require("nw/cards")
 local Visual=require("nw/card_visuals").cards
 local Retired=require("nw/engraved_spells").retired
-local legacy={trigger_hit=true,trigger_timer=true,weak_homing=true}
 local stations={}
 for _,entry in ipairs(require("nw/acquisition").menu_entries) do
     if entry.card then
@@ -28,7 +27,7 @@ for id,d in pairs(require("nw/definitions").spells) do
     end
     rows[#rows+1]={id=id,name=Info.names[id],effect=Info.effects[id],
         class=Visual[id] and Visual[id].primary_class,kind=d.kind,tags=tags,code=Cards.codes[id],
-        public=not Retired[id] and not legacy[id],stations=stations[id] or {}}
+        public=not Retired[id],stations=stations[id] or {}}
 end
 table.sort(rows,function(a,b) return (a.code or 100000)<(b.code or 100000) end)
 return rows

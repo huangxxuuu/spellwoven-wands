@@ -1,11 +1,14 @@
 return {
     frame=1/30,
-    bank="nw_elemental_flight",
+    directions=128,
     profiles={
-    bee_swarm={count=3,radius=.64,depth=.95,height=.9,bob=.10,speed=1.4},
-    fireflies={count=2,radius=.36,depth=.78,height=.9,bob=.09,speed=1.0},
+    bee_swarm={count=3,radius=.52,radius_step=.05,depth=.88,height=.08,bob=.06,speed=1.35,speed_step=0,
+        native_bank="bee",native_build="bee_build",native_anim="walk_loop",native_frames=30,
+        same_direction=true,spread_time=.14,pulse_amp=.22,pulse_rate=3.1,pulse_step=.43,
+        radial_amp=.09,radial_rate=2.4,radial_step=.37,
+        layer_heights={-.06,.06,.18},playback=1.25,playback_step=.05,
+        shadow={.65,.40}},
 },
-    firefly_minimum_height=.10,
     radius_step=.07,
     speed_step=.23,
     bob_rate=2.3,

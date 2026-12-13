@@ -6,7 +6,12 @@ local tasks,fxs,controllers={},{},{}
 GetTime=function() return now end
 FRAMES=1/30
 ANIM_ORIENTATION={BillBoard=2,OnGround=1}
-TheCamera={heading=0}
+LAYER_BACKGROUND=3
+TheCamera={heading=0,pitch=35}
+function TheCamera:GetRightVec()
+    local a=math.rad(self.heading)
+    return {x=-math.sin(a),z=math.cos(a)}
+end
 TheNet={IsDedicated=function() return dedicated end}
 local noop=function() end
 local function net()
@@ -15,7 +20,7 @@ local function net()
     function n:value() return self.v end
     return n
 end
-net_float=net;net_tinybyte=net;net_smallbyte=net;net_ushortint=net
+net_float=net;net_tinybyte=net;net_smallbyte=net;net_ushortint=net;net_string=net
 local function entity()
     guid=guid+1;created=created+1
     local e={GUID=guid,valid=true,visible=true,x=0,y=0,z=0,scale=1,components={},events={},clips={}}
@@ -72,6 +77,7 @@ local function entity()
         AddNetwork=function() e.networked=true end,AddPhysics=function() e.physical=true end,
         SetParent=function(_,p) e.parent=p.inst end,inst=e},{__index=function() return noop end})
     e.Transform={GetWorldPosition=function() return e.x,e.y,e.z end,
+        SetRotation=function(_,angle) e.rotation=angle end,
         SetPosition=function(_,x,y,z) e.x,e.y,e.z=x,y,z end,
         SetScale=function(_,x,y,z) assert(x==y and y==z);e.scale=x end,
         GetScale=function() return e.scale,e.scale,e.scale end,SetFourFaced=noop}
@@ -79,6 +85,13 @@ local function entity()
         SetBank=function(_,name) e.bank=name end,
         SetScale=function(_,x,y) e.artscale={x,y} end,
         SetOrientation=function(_,orientation) e.orientation=orientation end,
+        SetMultColour=function(_,r,g,b,a) e.alpha=a end,
+        GetMultColour=function()
+            if e.mask then return unpack(e.mask) end
+            return .8,.9,1,e.alpha or 1
+        end,
+        OverrideMultColour=function(_,r,g,b,a) e.mask=r and {r,g,b,a} or nil end,
+        SetLayer=function(_,n) e.layer=n end,
         SetFinalOffset=function(_,offset) e.finaloffset=offset end,
         PlayAnimation=function(_,name,loop) e.anim=name;e.clips[#e.clips+1]={name=name,at=now,loop=loop,playback=e.playback or 1} end,
         PushAnimation=function(_,name,loop) e.queued=name;e.clips[#e.clips].queued=name end,
@@ -89,6 +102,7 @@ local function entity()
 end
 CreateEntity=entity
 TheWorld=entity();TheWorld.ismastersim=true
+TheWorld.components.ambientlighting={GetVisualAmbientValue=function() return 1 end}
 TheSim={FindEntities=function() return {} end,GetTimeScale=function() return timeScale end}
 local function wallframe(dt)
     for _,e in ipairs(controllers) do
@@ -144,17 +158,17 @@ local function field(id,p,loading)
     Stages.start(e,id,p,loading);return e,p
 end
 local function active(s)
-    local n=0;for _,part in ipairs(s.members) do if part.fx.valid then n=n+1 end end;return n
+    local n=0;for _,part in ipairs(s.members) do if part.fx and part.fx.valid then n=n+1 end end;return n
 end
 
 -- World positions do not depend on camera or parent rotation. Compiled radius
--- is already giant-scaled: 7.5 remains 7.5, while each shield is 2 * 2.5 large.
+-- is already giant-scaled: 7.5 remains 7.5, while each shield is .68 * 2.5 large.
 local guard=field("guard_ring",{id="guard_ring",radius=7.5,size_mult=2.5})
 guard._nw_guard_left=2
 advance(.1)
 local gs=guard._nw_field_members
 local a=gs.members[1]
-near((a.x^2+a.z^2)^.5,7.5);near(a.scale,5)
+near((a.x^2+a.z^2)^.5,7.5);near(a.scale,1.7)
 local before={a.x,a.z}
 TheCamera.heading=135;guard.rotation=180
 -- Evaluate at the same world time, with the actual shared callback.
@@ -192,25 +206,57 @@ for _,key in ipairs({"phase","seq","size","radius","count","age","seed"}) do
     late["_nw_stage_"..key]:set(guard["_nw_stage_"..key]:value())
 end
 Stages.attach(late,"guard_ring");advance(.3)
-assert(late._nw_field_members.members[1].fx.anim=="guard_member_idle")
+assert(late._nw_field_members.members[1].fx.anim:match("^shield_"))
 late:Remove()
 assert(Guard.consume(guard,entity()) and guard._nw_guard_left==1)
 advance(.34)
 near(gs.started,start)
-assert(gs.members[2].fx.anim=="guard_member_end" and gs.members[1].fx.valid)
+local shatter=gs.members[2].fx
+assert(shatter.anim=="shatter_burst" and gs.members[1].fx.valid)
+assert(gs.ink.slots.glow1 and gs.ink.slots.wave2 and gs.ink.slots.wood2_4)
 advance(.7)
 assert(active(gs)==1,"consumed shield must finish independently")
 local shatters=0
-for _,clip in ipairs(gs.members[2].fx.clips) do if clip.name=="guard_member_end" then shatters=shatters+1 end end
+for _,clip in ipairs(shatter.clips) do if clip.name=="shatter_burst" then shatters=shatters+1 end end
 assert(shatters==1,"remaining shield's idle update cannot restart the retired shield's shatter")
 assert(Guard.consume(guard,entity()) and not guard.valid)
 local ending=fxs[#fxs]
 local old_controller=gs.pool.controller
 advance(.74)
 assert(active(ending._nw_field_members)==1,"last shield end must not resurrect the consumed shield")
-assert(ending._nw_field_members.members[1].fx.anim=="guard_member_end")
+assert(ending._nw_field_members.members[1].fx.anim=="shatter_burst")
 advance(1.05)
 assert(not ending.valid and not TheWorld._nw_field_members and not old_controller.valid)
+
+-- No simulation tick need elapse between two intercepted projectiles.
+-- Only the new end proxy may reach the replica. It must show both parries
+-- exactly once and keep the old burst at the earlier world position.
+do
+    local quick=field("guard_ring",{id="guard_ring",radius=2.5})
+    quick._nw_guard_left=2
+    quick.Transform:SetPosition(12,0,4)
+    assert(Guard.consume(quick,entity()))
+    quick.Transform:SetPosition(22,0,5)
+    assert(Guard.consume(quick,entity()))
+    local ending=fxs[#fxs]
+    assert(ending._nw_stage_phase:value()==Stages.phase.shatter)
+    near(ending._nw_guard_first_x:value(),12)
+    near(ending._nw_guard_first_z:value(),4)
+    wallframe(0);wallframe(1/60)
+    local view=ending._nw_field_members
+    assert(view.ink.slots.wood1_1 and view.ink.slots.wood2_1)
+    assert(view.members[2].x<15 and view.members[1].x>19)
+    ending:Remove()
+    assert(view.ink.total==0 and not TheWorld._nw_field_members)
+    local timeout=field("guard_ring",{id="guard_ring",radius=2.5})
+    Stages.finish(timeout);timeout:Remove()
+    ending=fxs[#fxs]
+    wallframe(0);wallframe(1/60)
+    view=ending._nw_field_members
+    assert(active(view)==2 and not view.ink.slots.wood1_1 and not view.ink.slots.wood2_1)
+    assert(ending._nw_stage_phase:value()==Stages.phase.finish)
+    ending:Remove()
+end
 
 -- A raw removal cleans members and the shared task immediately, with no end.
 local raw=field("vital_ring")
@@ -321,27 +367,48 @@ local moon,mp=field("moon_fall",{id="moon_fall",radius=2,field_lifetime_mult=3,f
 local launched=now
 Fields.actions.moon_fall(moon,owner,mp,0,0)
 advance(launched+2.15);assert(moon.anim=="moon_fall_warning" and blasts==0)
+near(moon._nw_field_layers.duration,2.4)
+assert(not moon._nw_field_layers.ink.slots.meteor)
 advance(launched+2.17);assert(moon.anim=="moon_fall_fall" and blasts==0)
+assert(moon._nw_field_layers.ink.slots.meteor and moon._nw_field_layers.ink.slots.flame)
 advance(launched+2.4);assert(not moon.valid and blasts==1)
+local impact=fxs[#fxs]
+assert(not moon._nw_field_layers and impact._nw_field_layers.phase=="end")
+advance(launched+2.5)
+near(impact._nw_field_layers.ink.slots.wave.fx.artscale[1],4)
+assert(impact._nw_field_layers.ink.slots.debris8)
+advance(launched+2.90)
+assert(not impact.valid and not impact._nw_field_layers and blasts==1)
 local falls=0;for _,clip in ipairs(moon.clips) do if clip.name=="moon_fall_fall" then falls=falls+1 end end
 assert(falls==1)
 
--- Footprints track actual compiled radius, with giant applied only once to
--- both the gameplay anchor and its independent ending visual.
--- Moon measures the solid body (100 px), excluding its surrounding flame tail.
-for id,width in pairs({shock_ring=191,vortex=220,moon_fall=100}) do
-    for _,size in ipairs({1,2.5}) do
+-- The transparent anchor no longer supplies the radius. Check the actual
+-- detached ground sprite in world units for a reduced and an enlarged cast.
+for id,clip in pairs({shock_ring="arc_ring_",vortex="outer_ring_a",moon_fall="countdown_ring",deer_decoy="ring_base_"}) do
+    for _,size in ipairs({.4,1,2.5}) do
         local radius=2.3*size
         local e=field(id,{id=id,radius=radius,size_mult=size,flags={}})
-        local orientation=id=="moon_fall" and ANIM_ORIENTATION.BillBoard or ANIM_ORIENTATION.OnGround
-        assert(e.orientation==orientation,"circular fields must project on the actual ground plane")
-        local expected=radius*2*(id=="moon_fall" and .6 or 1)
-        near(width/150*e.artscale[1]*e.scale,expected)
+        if id=="vortex" then Stages.pulse(e) end
+        local layers=e._nw_field_layers
+        local function edge()
+            for _,part in pairs(layers.ink.slots) do
+                if part.clip:find("^"..clip) then return part.fx end
+            end
+        end
+        local border=assert(edge(),id.." has no visible boundary at activation")
+        assert(border.orientation==ANIM_ORIENTATION.OnGround and border.layer==LAYER_BACKGROUND)
+        assert(not border.networked and not border.physical and border.y==0)
+        near(border.artscale[1]*border.scale,2*radius)
+        near(border.artscale[2]*border.scale,2*radius)
+        e:Hide();layers.refresh()
+        assert(not border.valid and layers.ink.total==0)
+        e:Show();e.Transform:SetPosition(8,0,-6);layers.refresh()
+        near(edge().x,8);near(edge().z,-6)
         if id=="moon_fall" then
             local shadow=e._nw_moon_shadow
             assert(shadow and shadow.valid and not shadow.networked and not shadow.physical)
             assert(shadow.orientation==ANIM_ORIENTATION.OnGround)
-            near(609.30005/150*shadow.scale*e.scale,expected)
+            near(609.30005/150*shadow.scale*e.scale,2*radius*.6)
             near(609.30005,296.77435*shadow.artscale[2])
             local late=entity();Stages.setup(late,id)
             late._nw_moon_radius:set(e._nw_moon_radius:value())
@@ -349,11 +416,20 @@ for id,width in pairs({shock_ring=191,vortex=220,moon_fall=100}) do
             near(late._nw_moon_shadow.scale,shadow.scale)
             late:Remove();assert(not late._nw_moon_shadow.valid)
         end
+        local previous=#fxs
         Stages.finish(e)
-        local ending=fxs[#fxs]
-        assert(ending.orientation==orientation,"ending visual must use the same ground plane as the active field")
-        near(width/150*ending.artscale[1]*ending.scale,expected)
+        if id=="vortex" then
+            assert(#fxs==previous,"vortex must retire with its last active frame")
+        else
+            local ending=fxs[#fxs]
+            assert(#fxs==previous+1 and ending._nw_field_layers.phase=="end")
+            near(ending._nw_field_layers.radius,radius)
+            near(ending._nw_field_layers.size,size)
+            near(ending.x,8);near(ending.z,-6)
+            ending:Remove()
+        end
         e:Remove()
+        assert(not e._nw_field_layers and layers.ink.total==0)
         if id=="moon_fall" then assert(not e._nw_moon_shadow.valid) end
     end
 end
@@ -365,6 +441,49 @@ for _,id in ipairs({"crystal_mine","sleep_crystal","payload_egg","moon_fall","de
     Stages.effect_state(upright,id,"end",1,2,1,0,1)
     assert(upright.orientation==ANIM_ORIENTATION.BillBoard,"other bodies and endings must remain upright")
     upright:Remove()
+end
+
+-- The existing deer is on the network root. Only its local mask follows
+-- light, including the first replicated frame and the separately spawned spin.
+do
+    local ambient=TheWorld.components.ambientlighting
+    local viewer,old,oldlight=ThePlayer,ambient.GetVisualAmbientValue,TheSim.GetLightAtPoint
+    local light=0
+    ThePlayer=nil
+    ambient.GetVisualAmbientValue=function() return 0 end
+    TheSim.GetLightAtPoint=function() return light end
+    local e=entity()
+    Stages.setup(e,"deer_decoy")
+    e.alpha=.74
+    Stages.attach(e,"deer_decoy")
+    near(e.mask[4],0)
+    Stages.start(e,"deer_decoy",{id="deer_decoy",radius=3,flags={}})
+    local s=e._nw_field_layers
+    near(e.mask[4],0)
+    light=.025;s.refresh()
+    near(e.mask[1],.8);near(e.mask[4],.37)
+    light=.05;s.refresh()
+    assert(not e.mask)
+    light=0;s.refresh()
+    assert(not e.mask)
+    advance(now+.1);s.refresh()
+    near(e.mask[4],.37)
+    advance(now+.1);s.refresh()
+    near(e.mask[4],0)
+    ThePlayer={IsValid=function() return true end,HasTag=function(_,tag) return tag=="canseeindark" end}
+    s.refresh()
+    assert(not e.mask and e.alpha==.74)
+    e.visible=false;s.refresh()
+    near(e.mask[4],0)
+    ThePlayer=nil;e.visible=true;s.refresh()
+    near(e.mask[4],0)
+    Stages.finish(e)
+    local done=fxs[#fxs]
+    assert(done.anim=="deer_decoy_end" and done.mask[4]==0)
+    e:Remove();assert(not e.mask)
+    light=.05;done._nw_field_layers.refresh();assert(not done.mask)
+    done:Remove()
+    ThePlayer,ambient.GetVisualAmbientValue,TheSim.GetLightAtPoint=viewer,old,oldlight
 end
 
 -- Deer expiry makes one direct spin contact and retires gameplay immediately;
@@ -385,7 +504,7 @@ end
 local Hits=require("nw/expanded_hits")
 local card
 for _,v in ipairs(require("nw/expansion")) do if v.id=="deer_decoy" then card=v end end
-assert(card and card.damage==5)
+assert(card and card.damage==10)
 owner:AddComponent("combat")
 local target=entity();target:AddComponent("health");target:AddComponent("combat");target.x=1
 local player=entity();player:AddTag("player");player:AddComponent("health");player:AddComponent("combat");player.x=2
@@ -397,7 +516,7 @@ Effects.scan=function() return {target,player,far,placement,structure} end
 local damage={}
 local original_direct=Effects.direct
 Effects.direct=function(caster,e,p)
-    assert(caster==owner and p.damage==5)
+    assert(caster==owner and p.damage==10)
     if e==player then assert(p.flags.targets.self and p.flags.targets.players_other) end
     damage[e]=(damage[e] or 0)+1
 end
@@ -413,8 +532,8 @@ assert(not deer.valid and blasts==prior_blasts and damage[target]==1 and damage[
 assert(not damage[far] and not damage[placement] and not damage[structure])
 local tail=fxs[#fxs]
 assert(tail.valid and tail.anim=="deer_decoy_end" and not tail.components.health and not tail.components.combat)
-advance(launched+6.49);assert(tail.valid)
-advance(launched+6.5);assert(not tail.valid and damage[target]==1 and damage[player]==1)
+advance(launched+6.89);assert(tail.valid)
+advance(launched+6.9);assert(not tail.valid and damage[target]==1 and damage[player]==1)
 Effects.direct=original_direct
 Effects.scan=function() return {} end
 
@@ -520,10 +639,14 @@ loaded:Remove()
 
 -- Unload and dedicated-server paths cannot leak local sprites/tasks.
 local unload=field("vital_ring");advance(now+.04)
+local soil=field("moon_fall")
+local soilart=soil._nw_field_layers.ink
+assert(soilart.total>0)
 local us=unload._nw_field_members
 local unload_controller=us.pool.controller
 TheWorld:PushEvent("onremove")
 assert(active(us)==0 and not unload._nw_field_members and not TheWorld._nw_field_members and not unload_controller.valid)
+assert(soilart.total==0 and not soil._nw_field_layers and not TheWorld._nw_field_layers and not TheWorld._nw_trail_budget)
 dedicated=true
 local plain=entity();Stages.setup(plain,"guard_ring")
 local total=created
@@ -531,4 +654,10 @@ assert(not Members.attach(plain,"guard_ring") and created==total)
 local moon_server=entity();Stages.setup(moon_server,"moon_fall")
 total=created;Stages.attach(moon_server,"moon_fall")
 assert(created==total and not moon_server._nw_moon_shadow,"dedicated servers must not create local shadows")
+for _,id in ipairs({"deer_decoy","shock_ring","vortex","moon_fall"}) do
+    local anchor=entity()
+    total=created
+    Stages.setup(anchor,id);Stages.attach(anchor,id);Stages.start(anchor,id,{id=id,flags={},radius=3})
+    assert(created==total and not anchor._nw_field_layers and not TheWorld._nw_field_layers)
+end
 print("field stages: real timing, giant world members, shield consumption, late join, raw removal, unload and dedicated cleanup")

@@ -15,6 +15,30 @@ for id in pairs(roster.retired) do
     retired=retired+1
 end
 assert(retired==31 and cards.codes.edge_voidcloth_scythe<cards.codes.target_self)
+-- Every obtainable engraving must have an explicit price, including native
+-- projectiles and zero-damage utility casts. Check the actual compiler path.
+local prices=require("nw/constants/engraved_costs")
+local active=0
+for id,c in pairs(require("nw/arsenal").weapons) do
+    if not roster.retired[id] then
+        active=active+1
+        local price=assert(prices[c.source_weapon],id)
+        local w=require("nw/generator").starter()
+        w.stats.mana_max=price.mana
+        w.cards={{spell_id=id,card_uid="1"}}
+        w.runtime=compile.initial(w.cards,w.stats,1)
+        local plan=assert(compile.compile(w),id)
+        assert(plan.mana_spent==price.mana and plan.next_state.mana==0,id)
+        assert(plan.blocks[1].delay==(price.delay or require("nw/constants/projectiles").engraved_special.chum_delay),id)
+        assert(math.abs(plan.next_state.remaining_recharge-w.stats.recharge-price.recharge)<1e-6,id)
+        if c.cooldown then assert(plan.cooldown>=c.cooldown,id) end
+    end
+end
+assert(active==60)
+assert(defs.edge_spear_wathgrithr_lightning_charged.mana>defs.edge_spear_wathgrithr_lightning.mana)
+assert(defs.edge_handpillow_steelwool.mana>defs.edge_handpillow_petals.mana)
+assert(defs.edge_fumarolepickaxe.mana>defs.edge_pickaxe.mana)
+assert(defs.edge_staff_tornado.recharge>defs.edge_firestaff.recharge)
 for _,row in ipairs(roster.extra) do
     local id="edge_"..row[1]
     assert(cards.codes[id]>205 and acquisition.by_name["nw_inscribe_"..id].station=="nw_engraver")

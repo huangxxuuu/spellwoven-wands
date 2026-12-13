@@ -32,7 +32,7 @@ local function reference(outputs)
                 local limited=secondary or (src.copy_damage and copy>1)
                 if fraction~=1 then
                     p.effect_scale=fraction
-                    for _,key in ipairs({"damage","jump_damage","burn_damage","end_damage","planar","heal"}) do
+                    for _,key in ipairs({"damage","jump_damage","burn_damage","end_damage","growth_damage","planar","heal"}) do
                         if p[key] then p[key]=p[key]*fraction end
                     end
                 end
@@ -41,7 +41,7 @@ local function reference(outputs)
                     p.freeze,p.flags.heal_ally,p.flags.leech,p.flags.knockback=nil,nil,nil,nil
                     p.secondary=true
                     p.suppress_support=p.kind=="note" or p.id=="vital_ring" or p.id=="vortex"
-                        or p.id=="rain_cloud" or p.id=="guard_ring" or p.id=="detonate"
+                        or p.id=="rain_cloud" or p.id=="freeze_field" or p.id=="guard_ring" or p.id=="detonate"
                 end
                 if p.payload then p.payload=visit(p.payload,fraction,limited) end
                 b.projectiles[#b.projectiles+1]=p
@@ -151,8 +151,9 @@ p=execute({"repeat_4","spark_hit","repeat_4","frost"})
 assert(#shots==4 and p.projectile_count==20)
 for i=1,4 do assert(shots[i]._shot.fire(0,0,1,0)) end
 assert(#shots==20 and #p.blocks==2)
+assert(p.blocks[1].copy_damage==.60 and p.blocks[2].copy_damage==.60)
 for i=5,20 do
-    assert(math.abs(shots[i].p.damage-9*.45*.45)<1e-9)
+    assert(math.abs(shots[i].p.damage-8*.60*.60)<1e-9)
     assert((shots[i].p.freeze~=nil)==(i==5))
 end
 assert(shots[6].p==shots[9].p and shots[2].p==shots[3].p)
@@ -184,14 +185,15 @@ clear();E.set_projectile_limit(0)
 -- Save compact nested payloads with inherited variants; never copy live state.
 local nested=plan({"repeat_4","payload_egg","repeat_4","spark_hit","frost"})
 local child=nested.blocks[1].projectiles[1].payload
+-- A saved parent can still contribute its historical 45% scale.
 local stored=E.store_payload(nested.blocks,child,.45,true,19)
 assert(#stored.blocks==2 and stored.blocks[1].copies==4 and stored.projectile_count==8)
 assert(not stored.angles and stored.payload_scale==.45 and stored.payload_secondary)
 local frozen=U.copy(stored)
 assert(E.execute(stored,owner,0,0,1,0,1.75))
-assert(#shots==4 and shots[1].p.secondary and math.abs(shots[1].p.damage-18*.45*.45)<1e-9)
+assert(#shots==4 and shots[1].p.secondary and math.abs(shots[1].p.damage-18*.45*.60)<1e-9)
 assert(shots[1]._shot.fire(0,0,1,0))
-assert(#shots==5 and not shots[5].p.freeze and math.abs(shots[5].p.damage-9*.45*.45)<1e-9)
+assert(#shots==5 and not shots[5].p.freeze and math.abs(shots[5].p.damage-8*.45*.60)<1e-9)
 equal(stored.blocks,frozen.blocks)
 stored.blocks[1].projectiles[1].damage=-1
 assert(nested.blocks[child].projectiles[1].damage==18)

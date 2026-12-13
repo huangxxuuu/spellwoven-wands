@@ -97,8 +97,8 @@ local cleaned=0
 local function launch(lifetime,size,flags)
     now=0;tasks={};shots={};available=true;reverse_ties=false;cleaned=0
     local inst=sentry.fn()
-    inst:Launch(owner,{id="spore_sentry",radius=5*(size or 1),size_mult=size,damage=12,flags=flags or {},
-        field_lifetime_mult=(lifetime or 5.7)/5.7},0,0,1,0,function() cleaned=cleaned+1 end)
+    inst:Launch(owner,{id="spore_sentry",radius=4*(size or 1),size_mult=size,damage=8,flags=flags or {},
+        field_lifetime_mult=(lifetime or 11.7)/11.7},0,0,1,0,function() cleaned=cleaned+1 end)
     assert(inst.anim=="spore_grow" and inst.queued=="spore_idle")
     return inst
 end
@@ -108,20 +108,20 @@ advance(.59);assert(#events(ordinary,"spore_fire")==0 and #shots==0)
 advance(.6);near(events(ordinary,"spore_fire")[1],.6)
 advance(.79);assert(#shots==0)
 advance(.8);near(shots[1],.8)
-advance(2.4)
-assert(#shots==3 and ordinary.anim=="spore_fire" and #events(ordinary,"spore_wilt")==0)
-for i=1,3 do near(shots[i],i*.8);near(events(ordinary,"spore_fire")[i],i*.8-.2) end
-advance(2.59);assert(ordinary.anim=="spore_fire" and ordinary.valid)
-advance(2.6);near(events(ordinary,"spore_wilt")[1],2.6)
-advance(2.89);assert(ordinary.valid)
-advance(2.9);assert(not ordinary.valid and #shots==3 and cleaned==1)
-advance(6);assert(#shots==3 and cleaned==1)
+advance(11.2)
+assert(#shots==14 and ordinary.anim=="spore_fire" and #events(ordinary,"spore_wilt")==0)
+for i=1,14 do near(shots[i],i*.8);near(events(ordinary,"spore_fire")[i],i*.8-.2) end
+advance(11.39);assert(ordinary.anim=="spore_fire" and ordinary.valid)
+advance(11.4);near(events(ordinary,"spore_wilt")[1],11.4)
+advance(11.69);assert(ordinary.valid)
+advance(11.7);assert(not ordinary.valid and #shots==14 and cleaned==1)
+advance(15);assert(#shots==14 and cleaned==1)
 
 -- Expiry during the already-pending final recoil cannot schedule two wilts.
-local overlapping=launch(2.5)
-advance(2.5);assert(#shots==3 and overlapping.anim=="spore_fire")
-advance(2.6);assert(#events(overlapping,"spore_wilt")==1)
-advance(3);assert(not overlapping.valid and cleaned==1 and #shots==3)
+local overlapping=launch(11.3)
+advance(11.3);assert(#shots==14 and overlapping.anim=="spore_fire")
+advance(11.4);assert(#events(overlapping,"spore_wilt")==1)
+advance(12);assert(not overlapping.valid and cleaned==1 and #shots==14)
 
 -- A wind-up may finish visually after expiry, but its projectile is cancelled.
 local cancelled=launch(.7)
@@ -147,10 +147,10 @@ assert(#shots==3 and #events(removed,"spore_wilt")==0 and cleaned==1)
 -- A target still in the original disk must not trigger a shrunk sentry; moving
 -- it into the smaller disk resumes the unchanged attack and recoil timing.
 target.x=3
-local small=launch(nil,.4)
+local small=launch(nil,2/3)
 advance(1);assert(#shots==0 and #events(small,"spore_fire")==0)
 target.x=1
-advance(1.5);assert(#shots==1 and small.scale==.4)
+advance(1.5);assert(#shots==1 and small.scale==2/3)
 -- The sentry shares selection with ordinary contact/sensing, including natural
 -- objects which have neither combat nor health. Recheck the selector at fire.
 local health,combat=target.components.health,target.components.combat

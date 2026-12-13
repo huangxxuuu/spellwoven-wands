@@ -7,9 +7,17 @@ local RNG = require("nw/rng")
 local D = require("nw/definitions")
 local Limits = require("nw/spell_limits")
 local M = {}
+-- Passive cards keep their physical slots and UIDs, but never enter a
+-- draw pile. This also keeps shuffle RNG and wrap/reload timing unchanged.
+function M.is_passive(card,definitions)
+    local d=(definitions or D.spells)[card.spell_id]
+    return d and d.kind=="passive"
+end
 function M.initial(cards, stats, seed)
     local deck = {}
-    for _, card in ipairs(cards) do if card then deck[#deck+1] = card.card_uid end end
+    for _, card in ipairs(cards) do
+        if card and not M.is_passive(card) then deck[#deck+1] = card.card_uid end
+    end
     local rng = RNG.new(seed or 1)
     if stats.shuffle then rng:shuffle(deck) end
     return { mana = stats.mana_max, deck = deck, discard = {}, reload_delta = 0,
@@ -26,8 +34,9 @@ function M.compile(wand, definitions, limits)
     local cards, slots = {}, {}
     for i, c in ipairs(wand.cards) do
         if c then
-            if cards[c.card_uid] then return nil, "DUPLICATE_CARD" end
-            cards[c.card_uid], slots[c.card_uid] = c, i
+            if slots[c.card_uid] then return nil, "DUPLICATE_CARD" end
+            slots[c.card_uid]=i
+            if not M.is_passive(c,definitions) then cards[c.card_uid]=c end
         end
     end
     local seen = {}
@@ -134,11 +143,11 @@ function M.compile(wand, definitions, limits)
                             end
                         end
                     end
-                elseif d.kind == "projectile" or d.kind == "trigger" or d.kind=="melee" or d.kind=="instant" or d.kind=="field" or d.kind=="note" then
+                elseif d.kind == "projectile" or d.kind=="melee" or d.kind=="instant" or d.kind=="field" or d.kind=="note" then
                     local p = U.copy(d)
                     p.journal_id=cards[id].spell_id
                     b.projectiles[#b.projectiles+1] = p
-                    if d.kind=="projectile" or d.kind=="trigger" or d.id=="chain" and b.imprint=="hit" then
+                    if d.kind=="projectile" or d.id=="chain" and b.imprint=="hit" then
                         p.event=p.event or b.imprint
                         if p.event=="timer" then p.time=p.time or Modifier.trigger.time end
                         b.imprint=nil
@@ -172,8 +181,9 @@ function M.compile(wand, definitions, limits)
         for _, p in ipairs(b.projectiles) do
             cooldown_floor=math.max(cooldown_floor,p.cooldown or 0)
             if p.damage and not p.no_impact_damage then p.damage = math.max(0, math.min(Bounds.max_damage, (p.damage + m.damage_add/(p.id=="star_vortex" and Projectile.cards.star_vortex.count or 1))*(m.damage_mult or 1))) end
+            if p.growth_damage then p.growth_damage=p.growth_damage*(m.damage_mult or 1) end
             if p.jump_damage then p.jump_damage = math.max(0, math.min(Bounds.max_damage, p.jump_damage + m.damage_add)) end
-            local travels = p.kind=="projectile" or p.kind=="trigger"
+            local travels = p.kind=="projectile"
             if p.engraving=="voidcloth_boomerang" then p.growth_mult=m.damage_mult or 1 end
             if travels then
                 p.speed = math.max(Bounds.min_speed, math.min(Limits.max_speed, p.speed * m.speed_mult + m.speed_add))
@@ -182,8 +192,10 @@ function M.compile(wand, definitions, limits)
                 p.lifetime = math.max(Bounds.min_lifetime, lifetime * m.lifetime_mult)
                 p.flight_lifetime_mult = m.lifetime_mult
             end
-            if p.kind=="field" then
+            if p.kind=="field" or p.id=="flashback" then
                 p.field_lifetime_mult=m.lifetime_mult
+            end
+            if p.kind=="field" then
                 p.child_modifiers={speed_mult=m.speed_mult,speed_add=m.speed_add,lifetime_mult=m.lifetime_mult}
                 p.speed=math.min(Limits.max_speed,(p.speed or 0)*m.speed_mult+m.speed_add)
                 p.field_drive=p.speed>0

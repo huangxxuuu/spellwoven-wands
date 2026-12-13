@@ -25,11 +25,11 @@ def load_bank(path):
     return obj
 
 shared=load_bank(ROOT/'mod/anim/nw_card_piles.zip')
-layout_data=json.loads((ROOT/'assets_src/spell_cards_composed/v4_split_piles/manifest.json').read_text(encoding='utf8'))
+layout_data=json.loads((ROOT/'assets_src/spell_cards_composed/v5_thick_split_piles/manifest.json').read_text(encoding='utf8'))
 layouts={row['key']:row for row in layout_data['layouts']}
 assert len(layouts)==201 and len(shared.clips)==201
 shared_names=set(shared.build['names'].values())
-# Three standalone papers, three pile papers, six blocks, three shadows and a face placeholder.
+# Three standalone papers, three pile papers, six blocks, fifteen shadows and a face placeholder.
 assert shared_names==set(layout_data['materials'])|{'face'}
 for clip in shared.clips:
     expected=layouts[clip['name']]['elements']
@@ -98,7 +98,7 @@ for index,(ident,name) in enumerate(examples):
     review.paste(out,(x,y-30),out)
     draw.text((x+15,y+325),name,font=font,fill='#eee5cf')
 review.save(ROOT/'test_reports/card_resources_compiled.png')
-report={'passed':True,'public_icons_matched':len(rows),'inventory_elements':len(elements),'ground_clips':clips_checked,'shared_layouts':len(layouts),'shared_paper_assets':12,'shared_shadows':3,
+report={'passed':True,'public_icons_matched':len(rows),'inventory_elements':len(elements),'ground_clips':clips_checked,'shared_layouts':len(layouts),'shared_paper_assets':12,'shared_shadows':layout_data['shadow_assets'],
         'lua_syntax':'passed','slot_order_and_compatibility':'passed','texture_headers_and_sampler_pages':'passed','full_game_tests':'not run'}
 (ROOT/'test_reports/card_resources_validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
 print(report)

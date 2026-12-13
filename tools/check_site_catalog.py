@@ -19,8 +19,9 @@ from native_animation import texture
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES = ("fun", "balanced", "balanced_loot")
-MATERIAL_GUIDES = {"nw_blank": "index.html#blank-cards", "nw_beast_core": "index.html#core-refining",
-                   "nw_overlord_core": "index.html#core-refining", "nw_dust": "index.html#start"}
+MATERIAL_GUIDES = {key: f"materials.html#{key}" for key in (
+    "nw_blank", "nw_beast_core", "nw_overlord_core", "nw_dust"
+)}
 
 
 class PageIds(HTMLParser):
@@ -50,7 +51,7 @@ def check_materials(data, language, directory):
             assert list(image.size) == record["size"], (prefab, "material icon size")
             assert image.getchannel("A").getbbox(), (prefab, "blank material icon")
     page = PageIds()
-    page_path = directory / ("en/index.html" if language == "en" else "index.html")
+    page_path = directory / ("en/materials.html" if language == "en" else "materials.html")
     page.feed(page_path.read_text(encoding="utf8"))
     domains = {"zh": {"dontstarve.huijiwiki.com"},
                "en": {"dontstarve.fandom.com", "dontstarve.wiki.gg"}}[language]
@@ -207,7 +208,8 @@ def check_atlas(directory):
     compiled = texture((ROOT / "mod/images/inventoryimages/nw_icons.tex").read_bytes())
     assert compiled.size == source.size, "Compiled atlas size differs"
     tiles = {}
-    occupied = set()
+    visuals = runtime("zh").eval('require("nw/card_visuals").cards')
+    occupied = {}
     for element in atlas.findall(".//Element"):
         name = element.get("name")
         if not name.startswith("nw_spell_"):
@@ -216,8 +218,9 @@ def check_atlas(directory):
         col, row = u1 * 16, (1 - v2) * 16
         assert col.is_integer() and row.is_integer() and abs(u2 - u1 - 1 / 16) < 1e-9 and abs(v2 - v1 - 1 / 16) < 1e-9, (name, "non-grid UV")
         index = int(row * 16 + col)
-        assert 0 <= index < 256 and index not in occupied, (name, "duplicate/out-of-range UV")
-        occupied.add(index)
+        spell_id = name.removeprefix("nw_spell_").removesuffix(".tex")
+        art_id = visuals[spell_id].art_id or spell_id
+        assert 0 <= index < 256 and occupied.setdefault(index, art_id) == art_id, (name, "duplicate/out-of-range UV")
         w, h = source.size
         box = tuple(round(v) for v in (u1 * w, (1 - v2) * h, u2 * w, (1 - v1) * h))
         pixels = np.array(source.crop(box)).astype(float)

@@ -116,6 +116,21 @@ for _,field in ipairs({"buried","defeated","hostile"}) do
     assert(not e._nw_fog_boss_wait and not e._brainstopped,"phase change releases waiting: "..field)
 end
 e=entity();Wait.start(e,0,no_move);assert(e.walks==0,"failed navigation never falls back to unsafe movement");Wait.stop(e)
+-- A string of short hit reactions must not indefinitely postpone clearing.
+e=entity();Wait.start(e,0,no_move)
+for i=1,5 do
+    e.sg.currentstate.name="hit";e.tags={busy=true}
+    local walks=e.walks
+    tick(e,i*.4,i)
+    assert(not e._nw_fog_boss_body and e.walks==walks)
+    if i<5 then
+        e.sg.currentstate.name="idle";e.tags=nil
+        tick(e,i*.4+.1,i+.2)
+    end
+end
+e.sg.currentstate.name="idle";e.tags=nil
+tick(e,2.1,5.1)
+assert(e._nw_fog_boss_body and not e.inside)
 -- Time spent in a committed external/native attack is not panic time.
 e=entity();Wait.start(e,0,no_move);tick(e,1,1)
 e.sg.currentstate.name="attack";e.tags={busy=true};e._nw_fog_boss_cast={}

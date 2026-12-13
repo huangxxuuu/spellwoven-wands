@@ -1,7 +1,6 @@
 local Copy=require("nw/util").copy
 local groups={
     projectile=require("nw/constants/projectiles").cards,
-    trigger=require("nw/constants/projectiles").cards,
     field=require("nw/constants/fields").cards,
     modifier=require("nw/constants/modifiers").cards,
     multicast=require("nw/constants/multicast").cards,

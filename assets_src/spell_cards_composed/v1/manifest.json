@@ -16,14 +16,14 @@
           1092
         ],
         "position": [
-          236,
-          219
+          283,
+          267
         ],
         "fitted_size": [
-          553,
-          554
+          459,
+          459
         ],
-        "uniform_scale": 0.6016772460937498,
+        "uniform_scale": 0.4989197308084238,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -35,14 +35,14 @@
           1092
         ],
         "position": [
-          204,
-          188
+          252,
+          235
         ],
         "fitted_size": [
-          617,
-          617
+          521,
+          522
         ],
-        "uniform_scale": 0.6709350585937499,
+        "uniform_scale": 0.5674247409986413,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -116,14 +116,14 @@
           1159
         ],
         "position": [
-          263,
-          243
+          309,
+          290
         ],
         "fitted_size": [
-          498,
-          506
+          406,
+          412
         ],
-        "uniform_scale": 0.4792246741706161,
+        "uniform_scale": 0.3902453439721564,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -135,14 +135,14 @@
           1159
         ],
         "position": [
-          228,
-          208
+          275,
+          255
         ],
         "fitted_size": [
-          569,
-          577
+          475,
+          482
         ],
-        "uniform_scale": 0.5471148363447869,
+        "uniform_scale": 0.45649432575533166,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -166,14 +166,14 @@
           1137
         ],
         "position": [
-          285,
-          235
+          326,
+          283
         ],
         "fitted_size": [
-          455,
-          522
+          372,
+          427
         ],
-        "uniform_scale": 0.5102939997250733,
+        "uniform_scale": 0.41785434040505876,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -185,14 +185,14 @@
           1137
         ],
         "position": [
-          259,
-          206
+          299,
+          251
         ],
         "fitted_size": [
-          506,
-          581
+          427,
+          491
         ],
-        "uniform_scale": 0.5682063038398094,
+        "uniform_scale": 0.4794901828262463,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -905,44 +905,44 @@
       "name": "连锁闪电",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/chain.png",
-      "source_sha256": "1226fde04f06939456c3de71d484f1acb456586e00d84aa2ef4ee03d5a3546a5",
+      "source": "assets_src/spell_card_subjects/chain_violet_20261213/chain-2-clean.png",
+      "source_sha256": "7f0360d57d7e929018c50f3e505373723bb828282309cf2782047dbf1bbe5bee",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          79,
-          68,
-          1145,
-          1212
+          23,
+          14,
+          1008,
+          1022
         ],
         "position": [
           145,
-          118
+          136
         ],
         "fitted_size": [
           735,
-          789
+          752
         ],
-        "uniform_scale": 0.6892988725142046,
+        "uniform_scale": 0.7459987095424107,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          79,
-          68,
-          1145,
-          1212
+          23,
+          14,
+          1008,
+          1022
         ],
         "position": [
-          122,
-          94
+          105,
+          96
         ],
         "fitted_size": [
-          780,
-          837
+          814,
+          833
         ],
-        "uniform_scale": 0.731853479772181,
+        "uniform_scale": 0.8259864443824404,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -1355,44 +1355,44 @@
       "name": "碰撞触发修饰",
       "primary_class": "control",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/imprint_hit.png",
-      "source_sha256": "ab26b67f82600dfa510f8d4b55505e582a901052b157e8f0805cf49d935d3389",
+      "source": "assets_src/spell_card_subjects/trigger_imprints_redesign_20261213/imprint_hit_c-01.png",
+      "source_sha256": "cd0b33d7800b7acd9ec4bff6248a4d3b383c5b139dae86022c92a580355272f2",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          36,
-          109,
-          1167,
-          1164
+          14,
+          70,
+          982,
+          979
         ],
         "position": [
-          149,
-          173
+          194,
+          214
         ],
         "fitted_size": [
-          727,
-          678
+          636,
+          597
         ],
-        "uniform_scale": 0.6427218895059682,
+        "uniform_scale": 0.6566554045874224,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          36,
-          109,
-          1167,
-          1164
+          14,
+          70,
+          982,
+          979
         ],
         "position": [
-          112,
-          139
+          206,
+          225
         ],
         "fitted_size": [
-          800,
-          747
+          613,
+          575
         ],
-        "uniform_scale": 0.7076829824270556,
+        "uniform_scale": 0.6328957297585225,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -1405,44 +1405,44 @@
       "name": "定时触发修饰",
       "primary_class": "control",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/imprint_timer.png",
-      "source_sha256": "3a7e0039cf4121cc6e32be0722572ad167cd5e0796acc1d785148c8b7ee26811",
+      "source": "assets_src/spell_card_subjects/trigger_imprints_redesign_20261213/imprint_timer_a-01.png",
+      "source_sha256": "ee180afe1bbf17a08c39cf054b2a1502752d6b9a1157b171fe841023abf0d0cb",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          20,
-          60,
-          1238,
-          1225
+          125,
+          15,
+          886,
+          1020
         ],
         "position": [
-          208,
+          292,
           222
         ],
         "fitted_size": [
-          608,
+          440,
           581
         ],
-        "uniform_scale": 0.49882114955357154,
+        "uniform_scale": 0.5782395638992538,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          20,
-          60,
-          1238,
-          1225
+          125,
+          15,
+          886,
+          1020
         ],
         "position": [
-          217,
+          298,
           230
         ],
         "fitted_size": [
-          591,
+          428,
           565
         ],
-        "uniform_scale": 0.48529275227062807,
+        "uniform_scale": 0.5625618003731343,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -1516,14 +1516,14 @@
           1092
         ],
         "position": [
-          236,
-          219
+          283,
+          267
         ],
         "fitted_size": [
-          553,
-          554
+          459,
+          459
         ],
-        "uniform_scale": 0.6016772460937498,
+        "uniform_scale": 0.4989197308084238,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1535,14 +1535,14 @@
           1092
         ],
         "position": [
-          204,
-          188
+          252,
+          235
         ],
         "fitted_size": [
-          617,
-          617
+          521,
+          522
         ],
-        "uniform_scale": 0.6709350585937499,
+        "uniform_scale": 0.5674247409986413,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1566,14 +1566,14 @@
           1092
         ],
         "position": [
-          236,
-          219
+          283,
+          267
         ],
         "fitted_size": [
-          553,
-          554
+          459,
+          459
         ],
-        "uniform_scale": 0.6016772460937498,
+        "uniform_scale": 0.4989197308084238,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1585,14 +1585,14 @@
           1092
         ],
         "position": [
-          204,
-          188
+          252,
+          235
         ],
         "fitted_size": [
-          617,
-          617
+          521,
+          522
         ],
-        "uniform_scale": 0.6709350585937499,
+        "uniform_scale": 0.5674247409986413,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1716,14 +1716,14 @@
           1159
         ],
         "position": [
-          263,
-          243
+          309,
+          290
         ],
         "fitted_size": [
-          498,
-          506
+          406,
+          412
         ],
-        "uniform_scale": 0.4792246741706161,
+        "uniform_scale": 0.3902453439721564,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1735,14 +1735,14 @@
           1159
         ],
         "position": [
-          228,
-          208
+          275,
+          255
         ],
         "fitted_size": [
-          569,
-          577
+          475,
+          482
         ],
-        "uniform_scale": 0.5471148363447869,
+        "uniform_scale": 0.45649432575533166,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1766,14 +1766,14 @@
           1159
         ],
         "position": [
-          263,
-          243
+          309,
+          290
         ],
         "fitted_size": [
-          498,
-          506
+          406,
+          412
         ],
-        "uniform_scale": 0.4792246741706161,
+        "uniform_scale": 0.3902453439721564,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1785,14 +1785,14 @@
           1159
         ],
         "position": [
-          228,
-          208
+          275,
+          255
         ],
         "fitted_size": [
-          569,
-          577
+          475,
+          482
         ],
-        "uniform_scale": 0.5471148363447869,
+        "uniform_scale": 0.45649432575533166,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1816,14 +1816,14 @@
           1137
         ],
         "position": [
-          285,
-          235
+          326,
+          283
         ],
         "fitted_size": [
-          455,
-          522
+          372,
+          427
         ],
-        "uniform_scale": 0.5102939997250733,
+        "uniform_scale": 0.41785434040505876,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1835,14 +1835,14 @@
           1137
         ],
         "position": [
-          259,
-          206
+          299,
+          251
         ],
         "fitted_size": [
-          506,
-          581
+          427,
+          491
         ],
-        "uniform_scale": 0.5682063038398094,
+        "uniform_scale": 0.4794901828262463,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1866,14 +1866,14 @@
           1137
         ],
         "position": [
-          285,
-          235
+          326,
+          283
         ],
         "fitted_size": [
-          455,
-          522
+          372,
+          427
         ],
-        "uniform_scale": 0.5102939997250733,
+        "uniform_scale": 0.41785434040505876,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -1885,14 +1885,14 @@
           1137
         ],
         "position": [
-          259,
-          206
+          299,
+          251
         ],
         "fitted_size": [
-          506,
-          581
+          427,
+          491
         ],
-        "uniform_scale": 0.5682063038398094,
+        "uniform_scale": 0.4794901828262463,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -2655,44 +2655,44 @@
       "name": "风压弹",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/gust.png",
-      "source_sha256": "9c2c5c09539565ccc51ce235840173c6cf56011b1643b0d85eaf5e7ff1375639",
+      "source": "assets_src/spell_card_subjects/gust_wind_20261213/gust-03.png",
+      "source_sha256": "985e9fefd0532f491be4263ee8311cfac72f37fb93f67d9e52409243c83b7756",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          45,
-          258,
-          1201,
-          973
+          8,
+          134,
+          1016,
+          910
         ],
         "position": [
           145,
-          285
+          229
         ],
         "fitted_size": [
           735,
-          454
+          566
         ],
-        "uniform_scale": 0.6356371394490702,
+        "uniform_scale": 0.7289648146856399,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          45,
-          258,
-          1201,
-          973
+          8,
+          134,
+          1016,
+          910
         ],
         "position": [
           105,
-          261
+          199
         ],
         "fitted_size": [
           814,
-          503
+          626
         ],
-        "uniform_scale": 0.7038115504703718,
+        "uniform_scale": 0.8071489606584822,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -2705,44 +2705,44 @@
       "name": "蘑菇孢球",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/spore_ball.png",
-      "source_sha256": "09798057673de39cdb4768fbad2a8ee1d80cd27f0ae7d4822dca7a0a816b93b6",
+      "source": "assets_src/spell_card_subjects/spore_ball_20261213/spore-02.png",
+      "source_sha256": "9920c2ff2d4c0c0d927a32ffd3c938c5770db3e27789a6151d8e3a580942531a",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          105,
-          225,
-          1113,
-          1041
+          84,
+          16,
+          939,
+          1012
         ],
         "position": [
-          145,
-          215
+          170,
+          113
         ],
         "fitted_size": [
-          735,
-          595
+          685,
+          798
         ],
-        "uniform_scale": 0.7289648146856399,
+        "uniform_scale": 0.8010542168674699,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          105,
-          225,
-          1113,
-          1041
+          84,
+          16,
+          939,
+          1012
         ],
         "position": [
-          105,
-          183
+          153,
+          94
         ],
         "fitted_size": [
-          814,
-          659
+          719,
+          837
         ],
-        "uniform_scale": 0.8071489606584822,
+        "uniform_scale": 0.8406027920274851,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -2955,44 +2955,44 @@
       "name": "蓄势光球",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/grow_orb.png",
-      "source_sha256": "b62c3440f76faff3667b319de1a4810d86cdd02801f0b5bf93a00b2f7d36b25a",
+      "source": "assets_src/spell_card_subjects/grow_orb_20261213/grow_orb-01.png",
+      "source_sha256": "b20cc63400ad1633addde17437c7e1300651d8f67ec6ca0a4d9c9216d00536d5",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          51,
-          319,
-          1191,
-          944
+          52,
+          38,
+          975,
+          997
         ],
         "position": [
           145,
-          311
+          131
         ],
         "fitted_size": [
           735,
-          403
+          763
         ],
-        "uniform_scale": 0.6445583624588815,
+        "uniform_scale": 0.7960917133733055,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          51,
-          319,
-          1191,
-          944
+          52,
+          38,
+          975,
+          997
         ],
         "position": [
-          105,
-          289
+          109,
+          94
         ],
         "fitted_size": [
-          814,
-          446
+          806,
+          837
         ],
-        "uniform_scale": 0.7136896073190789,
+        "uniform_scale": 0.8730348079868352,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -3005,44 +3005,44 @@
       "name": "愈合弹",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/projectiles_controls/heal_bolt.png",
-      "source_sha256": "38daa095ec403aea029310231155540182dd24862d619ef166c080ff1898d52e",
+      "source": "assets_src/spell_card_subjects/heal_bolt_20261213/heal_bolt-02.png",
+      "source_sha256": "d5532fb42b1e99ae7780bffbfd0086a0da8c0a16050ab2bc2af827a75644d32a",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          52,
-          302,
-          1206,
-          993
+          38,
+          82,
+          986,
+          901
         ],
         "position": [
           145,
-          292
+          195
         ],
         "fitted_size": [
           735,
-          440
+          635
         ],
-        "uniform_scale": 0.6367387636075607,
+        "uniform_scale": 0.7751018282733385,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          52,
-          302,
-          1206,
-          993
+          38,
+          82,
+          986,
+          901
         ],
         "position": [
           105,
-          269
+          161
         ],
         "fitted_size": [
           814,
-          487
+          703
         ],
-        "uniform_scale": 0.7050313278542026,
+        "uniform_scale": 0.8582343379153483,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -3316,14 +3316,14 @@
           1202
         ],
         "position": [
-          259,
-          209
+          310,
+          267
         ],
         "fitted_size": [
-          506,
-          574
+          404,
+          458
         ],
-        "uniform_scale": 0.5072884718998675,
+        "uniform_scale": 0.4046417802967507,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -3335,14 +3335,14 @@
           1202
         ],
         "position": [
-          204,
-          147
+          259,
+          209
         ],
         "fitted_size": [
-          617,
-          699
+          506,
+          574
         ],
-        "uniform_scale": 0.6178448016826922,
+        "uniform_scale": 0.5072884718998675,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -4305,44 +4305,44 @@
       "name": "空心载荷卵",
       "primary_class": "basic",
       "mechanism_badge": "break",
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/fields/payload_egg.png",
-      "source_sha256": "576a246a8a710fbda3e9405dad81d2e913bb6b0115aaaab579e8bbc0ec9bcc69",
+      "source": "assets_src/spell_card_subjects/payload_egg_redesign_20261213/payload_egg_a-01.png",
+      "source_sha256": "12fd4904558247a6f7195261ccfb7dcac127e4c545a11d8f5580e0a8b97d79cd",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          168,
-          28,
-          1082,
-          1233
+          115,
+          41,
+          899,
+          1008
         ],
         "position": [
-          350,
-          282
+          339,
+          283
         ],
         "fitted_size": [
-          325,
-          429
+          347,
+          427
         ],
-        "uniform_scale": 0.35562880899896265,
+        "uniform_scale": 0.44205273033544473,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          168,
-          28,
-          1082,
-          1233
+          115,
+          41,
+          899,
+          1008
         ],
         "position": [
-          318,
-          240
+          310,
+          247
         ],
         "fitted_size": [
-          388,
-          512
+          404,
+          498
         ],
-        "uniform_scale": 0.4245992446836099,
+        "uniform_scale": 0.5151064725794985,
         "reserve_badge": true,
         "inside_safe_mask": true
       },
@@ -4355,44 +4355,44 @@
       "name": "萤虫伴飞",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/fields/fireflies.png",
-      "source_sha256": "e0d81a101867d38cb9c5776e401e7ba5a1095199417823b0ed16e227985ba30a",
+      "source": "assets_src/spell_card_subjects/fireflies_redesign_20261213/fireflies_a-01.png",
+      "source_sha256": "0e7c5e42c63b30ad02765521b7a12fdfb90de8169db3d708353a1f56d8503c07",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          83,
-          235,
-          1197,
-          1000
+          67,
+          88,
+          961,
+          917
         ],
         "position": [
           145,
-          260
+          172
         ],
         "fitted_size": [
           735,
-          505
+          681
         ],
-        "uniform_scale": 0.659601914904062,
+        "uniform_scale": 0.8219200595113255,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          83,
-          235,
-          1197,
-          1000
+          67,
+          88,
+          961,
+          917
         ],
         "position": [
           105,
-          233
+          135
         ],
         "fitted_size": [
           814,
-          559
+          754
         ],
-        "uniform_scale": 0.7303466358561488,
+        "uniform_scale": 0.9100739959102349,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -4405,44 +4405,44 @@
       "name": "电击环",
       "primary_class": "basic",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/fields/shock_ring.png",
-      "source_sha256": "62f0e730077db136ef3adbe76f2664e3c906369c8c3c4f3dba62c17c2b3ce2eb",
+      "source": "assets_src/spell_card_subjects/shock_ring_20261213/shock_ring-01-clean.png",
+      "source_sha256": "ef54a105410831ba8ad2da7d8237708dfa90bdfe082624d7b7cdf418eb1a9e3f",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          72,
-          20,
-          1195,
-          1199
+          11,
+          7,
+          1008,
+          1016
         ],
         "position": [
           145,
-          127
+          140
         ],
         "fitted_size": [
           735,
-          771
+          744
         ],
-        "uniform_scale": 0.654321848163168,
+        "uniform_scale": 0.7369939586688553,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          72,
-          20,
-          1195,
-          1199
+          11,
+          7,
+          1008,
+          1016
         ],
         "position": [
-          114,
-          94
+          105,
+          101
         ],
         "fitted_size": [
-          797,
-          837
+          814,
+          823
         ],
-        "uniform_scale": 0.7101275494990456,
+        "uniform_scale": 0.8160444185920465,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -4655,44 +4655,44 @@
       "name": "双弹电弧",
       "primary_class": "modifier",
       "mechanism_badge": null,
-      "source": "assets_src/spell_card_subjects/v3_full_catalog/fields/twin_arc.png",
-      "source_sha256": "cec36f4ec04f310bb42b915334ef7f508adc41689ed581c3adbead4ad226052e",
+      "source": "assets_src/spell_card_subjects/twin_arc_20261213/twin_arc-02.png",
+      "source_sha256": "2235bfd1de1e04e4b2330cf08b41c30f77eaa542763cd4f99502ca971a860898",
       "origin": "needs_generation",
       "layout": {
         "source_bbox": [
-          60,
-          123,
-          1204,
-          1154
+          63,
+          106,
+          960,
+          945
         ],
         "position": [
-          188,
+          199,
           220
         ],
         "fitted_size": [
-          649,
+          626,
           585
         ],
-        "uniform_scale": 0.567487255176464,
+        "uniform_scale": 0.6973394387541806,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
       "inventory_layout": {
         "source_bbox": [
-          60,
-          123,
-          1204,
-          1154
+          63,
+          106,
+          960,
+          945
         ],
         "position": [
-          168,
+          180,
           202
         ],
         "fitted_size": [
-          688,
-          620
+          664,
+          621
         ],
-        "uniform_scale": 0.6009860805698208,
+        "uniform_scale": 0.7400947494251672,
         "reserve_badge": false,
         "inside_safe_mask": true
       },
@@ -9649,26 +9649,376 @@
       "album": "album/lightning_trail.png",
       "inventory": "inventory_64/lightning_trail.png",
       "ground": "ground/lightning_trail.png"
+    },
+    {
+      "id": "cursed_orb",
+      "name": "诅咒球",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/cursed_orb-02.png",
+      "source_sha256": "d49fb8f847a341824dfd9efa6756112b7ec4c4d1a9ac081e507903385cd819fc",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          67,
+          90,
+          972,
+          950
+        ],
+        "position": [
+          145,
+          163
+        ],
+        "fitted_size": [
+          735,
+          698
+        ],
+        "uniform_scale": 0.8119298709426795,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          67,
+          90,
+          972,
+          950
+        ],
+        "position": [
+          105,
+          126
+        ],
+        "fitted_size": [
+          814,
+          773
+        ],
+        "uniform_scale": 0.899012323031768,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/cursed_orb.png",
+      "inventory": "inventory_64/cursed_orb.png",
+      "ground": "ground/cursed_orb.png"
+    },
+    {
+      "id": "swapper",
+      "name": "换位弹",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/swapper-02.png",
+      "source_sha256": "b22ca1aa8725ec6e6e83f11d97a9179c1095582906d21a56c691f4cb053f2f5a",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          49,
+          100,
+          980,
+          985
+        ],
+        "position": [
+          145,
+          163
+        ],
+        "fitted_size": [
+          735,
+          698
+        ],
+        "uniform_scale": 0.7892551377047531,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          49,
+          100,
+          980,
+          985
+        ],
+        "position": [
+          105,
+          126
+        ],
+        "fitted_size": [
+          814,
+          773
+        ],
+        "uniform_scale": 0.8739056416151987,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/swapper.png",
+      "inventory": "inventory_64/swapper.png",
+      "ground": "ground/swapper.png"
+    },
+    {
+      "id": "freeze_field",
+      "name": "冰冻领域",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/freeze_field-02.png",
+      "source_sha256": "df7e52b2e8fb314849f7d957da173ce60a523f0af602cf98a51eef9f3a77a919",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          40,
+          13,
+          988,
+          1011
+        ],
+        "position": [
+          145,
+          125
+        ],
+        "fitted_size": [
+          735,
+          774
+        ],
+        "uniform_scale": 0.7751022552918336,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          40,
+          13,
+          988,
+          1011
+        ],
+        "position": [
+          115,
+          94
+        ],
+        "fitted_size": [
+          795,
+          837
+        ],
+        "uniform_scale": 0.8389182172939627,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/freeze_field.png",
+      "inventory": "inventory_64/freeze_field.png",
+      "ground": "ground/freeze_field.png"
+    },
+    {
+      "id": "death_cross",
+      "name": "死亡十字",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/death_cross-03.png",
+      "source_sha256": "d3b16a660f354365f40bc4b425dbcd7e2a611e3827cc7ad49e4db3b32ba2bd8f",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          22,
+          4,
+          1002,
+          1021
+        ],
+        "position": [
+          145,
+          131
+        ],
+        "fitted_size": [
+          735,
+          763
+        ],
+        "uniform_scale": 0.7497822179203538,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          22,
+          4,
+          1002,
+          1021
+        ],
+        "position": [
+          109,
+          94
+        ],
+        "fitted_size": [
+          807,
+          837
+        ],
+        "uniform_scale": 0.823245212251106,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/death_cross.png",
+      "inventory": "inventory_64/death_cross.png",
+      "ground": "ground/death_cross.png"
+    },
+    {
+      "id": "flashback",
+      "name": "闪回",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/flashback-02.png",
+      "source_sha256": "b4c04b3bda67a6eebd178f324f7c411937d89d12cbf12add5c142a2b6c66da99",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          43,
+          57,
+          981,
+          985
+        ],
+        "position": [
+          145,
+          149
+        ],
+        "fitted_size": [
+          735,
+          727
+        ],
+        "uniform_scale": 0.7833651739905384,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          43,
+          57,
+          981,
+          985
+        ],
+        "position": [
+          105,
+          110
+        ],
+        "fitted_size": [
+          814,
+          805
+        ],
+        "uniform_scale": 0.867383957722548,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/flashback.png",
+      "inventory": "inventory_64/flashback.png",
+      "ground": "ground/flashback.png"
+    },
+    {
+      "id": "torch",
+      "name": "发光",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/torch-05.png",
+      "source_sha256": "eb83e9dc2efb4dce5c98c9c2f985f3a7500088b745fbd7402814e51746569528",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          263,
+          59,
+          879,
+          854
+        ],
+        "position": [
+          206,
+          117
+        ],
+        "fitted_size": [
+          612,
+          790
+        ],
+        "uniform_scale": 0.9936390772405663,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          263,
+          59,
+          879,
+          854
+        ],
+        "position": [
+          188,
+          94
+        ],
+        "fitted_size": [
+          649,
+          837
+        ],
+        "uniform_scale": 1.053132554540094,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/torch.png",
+      "inventory": "inventory_64/torch.png",
+      "ground": "ground/torch.png"
+    },
+    {
+      "id": "tiny_ghost",
+      "name": "小幽灵",
+      "primary_class": "basic",
+      "mechanism_badge": null,
+      "source": "assets_src/spell_card_subjects/seven_new_spells_20261213/tiny_ghost-02.png",
+      "source_sha256": "ddd1d122d9afef1403b5778c8812c5efc2eb351cc9660138850be714b36db530",
+      "origin": "selected_extension",
+      "layout": {
+        "source_bbox": [
+          242,
+          54,
+          786,
+          993
+        ],
+        "position": [
+          281,
+          113
+        ],
+        "fitted_size": [
+          462,
+          798
+        ],
+        "uniform_scale": 0.8496805111821085,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "inventory_layout": {
+        "source_bbox": [
+          242,
+          54,
+          786,
+          993
+        ],
+        "position": [
+          270,
+          94
+        ],
+        "fitted_size": [
+          485,
+          837
+        ],
+        "uniform_scale": 0.8916297985722842,
+        "reserve_badge": false,
+        "inside_safe_mask": true
+      },
+      "album": "album/tiny_ghost.png",
+      "inventory": "inventory_64/tiny_ghost.png",
+      "ground": "ground/tiny_ghost.png"
     }
   ],
   "counts": {
-    "basic": 127,
+    "basic": 134,
     "control": 12,
     "modifier": 54
   },
   "badges": {
-    "none": 179,
+    "none": 186,
     "hit": 6,
     "timer": 7,
     "break": 1
   },
   "badge_bbox_64": [
-    43,
-    44,
-    61,
-    62
+    39.5,
+    40.5,
+    61.5,
+    62.5
   ],
-  "badge_inside_fraction": 0.7234130506145972,
+  "badge_inside_fraction": 0.7356730486969568,
   "piles": {
     "combinations": 12,
     "tiers": 3,

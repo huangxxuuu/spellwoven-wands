@@ -1,0 +1,21 @@
+-- Append only. The position of each existing card is part of the save/network format.
+return {
+    {id="cursed_orb",kind="projectile",tier=2,
+        mana=10,delay=.08,recharge=.06,speed=14,lifetime=1.15,halfangle=2,
+        damage=11,echo_damage=26,mark_duration=4},
+    {id="swapper",kind="projectile",tier=3,
+        mana=18,delay=.07,recharge=.25,speed=23,lifetime=.53,halfangle=0,
+        damage=0,no_impact_damage=true},
+    {id="freeze_field",kind="field",tier=2,
+        mana=24,delay=.13,recharge=.24,radius=3,aim_range=8,duration=3,pulses=3,
+        freeze=.45,damage=0,no_impact_damage=true},
+    {id="death_cross",kind="field",tier=3,
+        mana=30,delay=.19,recharge=.3,radius=3.5,width=.5,
+        strike_delay=1.1,damage=52},
+    {id="flashback",kind="instant",tier=2,
+        mana=16,delay=-.04,recharge=.28,return_delay=3,no_impact_damage=true},
+    {id="torch",kind="passive",tier=1,
+        mana=0,delay=0,radius=2},
+    {id="tiny_ghost",kind="passive",tier=3,
+        mana=0,delay=0,radius=6,interval=2,damage=6},
+}

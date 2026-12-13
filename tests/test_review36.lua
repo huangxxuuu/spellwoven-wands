@@ -9,7 +9,7 @@ end
 local F=require("nw/field_effects")
 local field=plan("explosion","homing","pierce","damage_up","speed_up","long_life","spore_sentry")
 local thorn=F.shot(field,"spore_sentry",14,.36)
-assert(thorn.damage==16 and thorn.flags.explosive_hit and thorn.flags.homing and thorn.flags.pierce)
+assert(thorn.damage==18 and thorn.flags.explosive_hit and thorn.flags.homing and thorn.flags.pierce)
 assert(thorn.speed==23 and math.abs(F.time(field,10)-13.5)<1e-6)
 thorn.flags.homing.radius=100;assert(field.flags.homing.radius==8,"emitted shots own their modifier tables")
 assert(not D.crystal_mine.aim_range and not D.sleep_crystal.aim_range)

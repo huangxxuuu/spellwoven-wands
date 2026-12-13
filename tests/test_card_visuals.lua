@@ -4,8 +4,18 @@ local V=require("nw/card_visuals")
 ANIM_ORIENTATION={BillBoard=7}
 LAYER_BACKGROUND=1
 Asset=function(kind,path) return {kind=kind,path=path} end
-local highest=0;for _,code in pairs(Cards.codes) do highest=math.max(highest,code) end
+local highest=0
+for _,id in ipairs(Cards.order) do
+    highest=math.max(highest,Cards.codes[V.cards[id].art_id or id])
+end
 assert(#G.assets()==math.ceil(highest/V.page_size)+1)
+local used={}
+for _,card in ipairs(require("nw/additional_spells")) do
+    local art=V.cards[card.id].art_id or card.id
+    assert(art==card.id and not used[art],card.id)
+    assert(Cards.codes[card.id]==Cards.codes[art] and Cards.bycode[Cards.codes[art]]==art)
+    used[art]=true
+end
 local function surface(slots)
     return G.surface({GetNumSlots=function() return 25 end,
         GetItemInSlot=function(_,i) return slots[i] and {spell_id=slots[i]} end})

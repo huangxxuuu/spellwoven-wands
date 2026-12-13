@@ -1,0 +1,442 @@
+{
+  "bank": "nw_glass_disc",
+  "source": "assets_src/projectiles/split_atlases_eleven_spells_20261213/glass_disc-split-atlas-01-clean.png",
+  "sha256": "44b34c554e8a26b9beddea44bc65fb13bb01db89f133f0bcad435a00982a5564",
+  "parts": {
+    "disc_1": {
+      "cell": [
+        1,
+        1
+      ],
+      "box": [
+        0,
+        0,
+        384,
+        341
+      ],
+      "ink": [
+        59,
+        32,
+        369,
+        335
+      ],
+      "pivot": [
+        214.5,
+        184
+      ]
+    },
+    "disc_2": {
+      "cell": [
+        1,
+        2
+      ],
+      "box": [
+        384,
+        0,
+        768,
+        341
+      ],
+      "ink": [
+        41,
+        29,
+        354,
+        335
+      ],
+      "pivot": [
+        196.25,
+        183.25
+      ]
+    },
+    "disc_3": {
+      "cell": [
+        1,
+        3
+      ],
+      "box": [
+        768,
+        0,
+        1152,
+        341
+      ],
+      "ink": [
+        37,
+        29,
+        349,
+        333
+      ],
+      "pivot": [
+        193.75,
+        182.75
+      ]
+    },
+    "spin_ring": {
+      "cell": [
+        1,
+        4
+      ],
+      "box": [
+        1152,
+        0,
+        1536,
+        341
+      ],
+      "ink": [
+        40,
+        35,
+        329,
+        322
+      ],
+      "pivot": [
+        185,
+        179
+      ],
+      "glint_box": [
+        25,
+        19,
+        345,
+        339
+      ],
+      "tile_world_width": 1.417301038062284,
+      "glints": {
+        "lower": {
+          "tile": 0,
+          "pixels": 5565,
+          "radius_px": 132.786,
+          "angle_up_deg": -58.042
+        },
+        "upper": {
+          "tile": 1,
+          "pixels": 4538,
+          "radius_px": 132.062,
+          "angle_up_deg": 74.987
+        },
+        "left": {
+          "tile": 2,
+          "pixels": 3329,
+          "radius_px": 127.904,
+          "angle_up_deg": 171.255
+        }
+      }
+    },
+    "cut_a": {
+      "cell": [
+        2,
+        1
+      ],
+      "box": [
+        0,
+        341,
+        384,
+        683
+      ],
+      "ink": [
+        42,
+        148,
+        382,
+        202
+      ],
+      "pivot": [
+        212.0,
+        175.0
+      ]
+    },
+    "cut_b": {
+      "cell": [
+        2,
+        2
+      ],
+      "box": [
+        384,
+        341,
+        768,
+        683
+      ],
+      "ink": [
+        59,
+        165,
+        369,
+        185
+      ],
+      "pivot": [
+        214.0,
+        175.0
+      ]
+    },
+    "return_arc": {
+      "cell": [
+        2,
+        3
+      ],
+      "box": [
+        768,
+        341,
+        1152,
+        683
+      ],
+      "ink": [
+        66,
+        64,
+        304,
+        285
+      ],
+      "pivot": [
+        193,
+        174
+      ]
+    },
+    "pierce_slash": {
+      "cell": [
+        2,
+        4
+      ],
+      "box": [
+        1152,
+        341,
+        1536,
+        683
+      ],
+      "ink": [
+        107,
+        73,
+        324,
+        287
+      ],
+      "pivot": [
+        312,
+        169
+      ]
+    },
+    "glass_shards": {
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        0,
+        683,
+        384,
+        1024
+      ],
+      "ink": [
+        85,
+        82,
+        306,
+        230
+      ],
+      "pivot": [
+        195.5,
+        156.0
+      ]
+    },
+    "lunar_motes": {
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        384,
+        683,
+        768,
+        1024
+      ],
+      "ink": [
+        108,
+        87,
+        282,
+        234
+      ],
+      "pivot": [
+        195.0,
+        160.5
+      ]
+    },
+    "hit_flash": {
+      "cell": [
+        3,
+        3
+      ],
+      "box": [
+        768,
+        683,
+        1152,
+        1024
+      ],
+      "ink": [
+        62,
+        50,
+        314,
+        251
+      ],
+      "pivot": [
+        176,
+        155
+      ]
+    },
+    "hit_shatter": {
+      "cell": [
+        3,
+        4
+      ],
+      "box": [
+        1152,
+        683,
+        1536,
+        1024
+      ],
+      "ink": [
+        43,
+        39,
+        322,
+        269
+      ],
+      "pivot": [
+        179,
+        154
+      ]
+    },
+    "shard_long": {
+      "parent": "glass_shards",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        180,
+        760,
+        311,
+        818
+      ],
+      "ink": [
+        6,
+        5,
+        126,
+        53
+      ],
+      "pivot": [
+        65.5,
+        29
+      ]
+    },
+    "shard_mid": {
+      "parent": "glass_shards",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        80,
+        833,
+        181,
+        886
+      ],
+      "ink": [
+        5,
+        5,
+        96,
+        47
+      ],
+      "pivot": [
+        50.5,
+        26.5
+      ]
+    },
+    "shard_short": {
+      "parent": "glass_shards",
+      "cell": [
+        3,
+        1
+      ],
+      "box": [
+        226,
+        880,
+        303,
+        918
+      ],
+      "ink": [
+        5,
+        7,
+        72,
+        33
+      ],
+      "pivot": [
+        38.5,
+        19
+      ]
+    },
+    "mote_star": {
+      "parent": "lunar_motes",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        485,
+        764,
+        565,
+        846
+      ],
+      "ink": [
+        7,
+        6,
+        74,
+        74
+      ],
+      "pivot": [
+        40,
+        41
+      ]
+    },
+    "mote_diamond": {
+      "parent": "lunar_motes",
+      "cell": [
+        3,
+        2
+      ],
+      "box": [
+        500,
+        882,
+        549,
+        910
+      ],
+      "ink": [
+        7,
+        7,
+        43,
+        22
+      ],
+      "pivot": [
+        24.5,
+        14
+      ]
+    }
+  },
+  "fps": 30,
+  "units_per_world_unit": 150,
+  "directions": 128,
+  "stages": 1,
+  "head_frames": 24,
+  "impact_frames": 6,
+  "spin": [
+    "return_arc",
+    "shard_long",
+    "shard_mid",
+    "shard_short"
+  ],
+  "particles": {
+    "dust": [
+      "shard_long",
+      "shard_mid",
+      "mote_star",
+      "mote_diamond"
+    ],
+    "glint": [
+      "lower",
+      "upper",
+      "left",
+      null
+    ]
+  },
+  "tile_size": 128,
+  "clips": 396,
+  "pierce_frames": 6
+}

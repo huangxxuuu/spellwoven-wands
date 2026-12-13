@@ -37,7 +37,13 @@ function M.run(owner,x,z)
         end
         owner.components.inventory:GiveItem(testwand);owner.components.inventory:Equip(testwand)
         local ok,why,plan=c:CanCast(owner)
-        local cost=orbit and 223 or 213
+        -- Use the intended slots before save/load, not the compiled hand:
+        -- duplicate repeat cards each cost mana once, empty slots cost none.
+        local defs=require("nw/definitions").spells
+        local cost=0
+        for _,id in ipairs(ids) do
+            if id then cost=cost+defs[id].mana end
+        end
         assert(ok and plan.mana_required==cost and plan.mana_spent==cost and plan.projectile_count==72,
             "NW_MANA_SCREENSHOT: readiness "..tostring(why))
         local previous={};for _,e in pairs(Ents) do previous[e]=true end

@@ -101,7 +101,7 @@ clear();Live.configure("fields",0);E.set_projectile_limit(0)
 Class=function(ctor) local t={};t.__index=t;return setmetatable(t,{__call=function(_,...) local o=setmetatable({},t);ctor(o,...);return o end}) end
 EQUIPSLOTS={HANDS="hands"}
 local function net() return {set=function(self,v) self.v=v end,value=function(self) return self.v end} end
-local inst={_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),components={},AddTag=function() end,RemoveTag=function() end}
+local inst={SetWandGlow=function() return false end,_nw_capacity=net(),_nw_mana=net(),_nw_ready=net(),components={},AddTag=function() end,RemoveTag=function() end}
 local component=require("components/nw_wand")(inst);inst.components.nw_wand=component;component:InitializePrototype()
 owner.components.inventory={GetEquippedItem=function() return inst end}
 owner.components.health={IsDead=function() return false end}

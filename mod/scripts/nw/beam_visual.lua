@@ -2,6 +2,9 @@ local C=require("nw/constants/visuals/beam_visual")
 local Path=require("nw/beam_path")
 local Front=require("nw/beam_front")
 local Glow=require("nw/projectile_glow")
+local Budget=require("nw/trail_budget")
+local Flight=require("nw/elemental_flight")
+local BASE_RADIUS=require("nw/constants/projectile_runtime").size.hit_radius
 local M={}
 local FRAME=C.frame
 local BANK=C.bank
@@ -18,15 +21,40 @@ local HEAD_PERIOD=C.head_period
 local HEAD_RATE=C.head_rate
 local HEAD_SORT_RADIUS=STAR_SCALE*C.head_sort_pixels/C.head_pixels
 local HEAD_CONNECTOR_LENGTH=C.head_connector_length
+local START_TAPER_RADIUS=C.start_taper_radius
 local CONNECTOR_NATIVE_LENGTH=C.connector_native_length
 local CONNECTOR_RESERVE=C.connector_reserve
 local JOIN_EPS=C.join_eps
 local JOIN_OVERLAP=C.join_overlap
-local VISIBLE={visible=true}
-local HIDDEN={visible=false}
 local NATIVE_PERIOD=MATERIAL_FRAMES/C.animation_fps
 local TIP_MAX_DISTANCE=Path.front_max_distance
 local TIP_MAX_AGE=Path.front_max_age
+
+-- Light override alone can leave a coloured silhouette against dark ground.
+-- Sample every visible piece at its final world position; the viewer's ambient
+-- floor and clock are the only values shared by the batch.
+function M.shade(fx,alpha,ambient,clock,visible)
+    if visible==false then
+        if not fx._nw_beam_hidden then fx:Hide();fx._nw_beam_hidden=true end
+        return
+    elseif fx._nw_beam_hidden then fx:Show();fx._nw_beam_hidden=nil end
+    local state=fx._nw_beam_light or {}
+    fx._nw_beam_light=state
+    local x,y,z=fx.Transform:GetWorldPosition()
+    local value=Glow.strength_at(state,x,y,z,clock,ambient)
+    fx.AnimState:SetLightOverride(value)
+    fx.AnimState:SetMultColour(1,1,1,alpha*value)
+end
+
+local function play(fx,phase,animation)
+    local head=animation:sub(1,4)=="head"
+    if fx._nw_beam_clip~=animation then
+        fx._nw_beam_clip=animation
+        fx.AnimState:PlayAnimation(animation,true)
+        if head then fx.AnimState:SetDeltaTimeMultiplier(HEAD_RATE) end
+    else return end
+    fx.AnimState:SetTime(head and (phase*HEAD_RATE)%HEAD_PERIOD or phase%NATIVE_PERIOD)
+end
 
 local function new_piece(phase,animation)
     local fx=CreateEntity()
@@ -34,23 +62,36 @@ local function new_piece(phase,animation)
     fx.entity:AddTransform();fx.entity:AddAnimState()
     fx.entity:SetCanSleep(false)
     fx:AddTag("FX");fx:AddTag("NOCLICK");fx.persists=false
-    local isbeam=animation:sub(1,5)=="beam_"
-    local ishead=animation=="head"
+    local isbeam=animation:sub(1,5)=="beam_" or animation:sub(1,5)=="fade_"
+    local ishead=animation:sub(1,4)=="head"
     local bank=isbeam and BANK or HEAD_BANK
     fx.AnimState:SetBank(bank);fx.AnimState:SetBuild(bank)
     fx.AnimState:SetOrientation(ishead and ANIM_ORIENTATION.BillBoard or ANIM_ORIENTATION.OnGround)
     fx.AnimState:SetFinalOffset(ishead and C.head_offset or isbeam and C.beam_offset or C.connector_offset)
     fx.AnimState:SetMultColour(1,1,1,1)
-    fx.AnimState:PlayAnimation(animation,true)
-    if ishead then fx.AnimState:SetDeltaTimeMultiplier(HEAD_RATE) end
-    fx.AnimState:SetTime(ishead and (phase*HEAD_RATE)%HEAD_PERIOD or phase%NATIVE_PERIOD)
+    play(fx,phase,animation)
     return fx
 end
 
-local function beam_piece(id,phase)
-    local animation="beam_"..((id-1)%MATERIAL_SLICES).."_part_"
+local function discard_fx(fx)
+    if fx:IsValid() then fx:Remove() end
+end
+
+local function clip_name(id,index,count)
+    local stem="beam_"..((id-1)%MATERIAL_SLICES)
+    return count==1 and stem or stem.."_part_"..(index-1)
+end
+
+local function beam_piece(s,id,phase)
+    -- The full-span clip has the identical UV window and clock. When the
+    -- detail budget is full, retain the path with a single local light sample.
+    local count=Budget.can_emit(s.inst,SUBDIVISIONS) and SUBDIVISIONS or 1
     local slices={}
-    for index=1,SUBDIVISIONS do slices[index]=new_piece(phase,animation..(index-1)) end
+    for index=1,count do
+        local fx=new_piece(phase,clip_name(id,index,count))
+        if count>1 then Budget.track(fx,phase,discard_fx) end
+        slices[index]=fx
+    end
     slices[1]._nw_beam_slices=slices
     return slices[1]
 end
@@ -59,8 +100,10 @@ local function discard_piece(part)
     if not part then return end
     local slices=part.fx._nw_beam_slices
     if slices then
-        for _,fx in ipairs(slices) do if fx:IsValid() then fx:Remove() end end
-    elseif part.fx:IsValid() then part.fx:Remove() end
+        for _,fx in ipairs(slices) do
+            if fx._trail_record then Budget.remove(fx) else discard_fx(fx) end
+        end
+    else discard_fx(part.fx) end
 end
 
 local function sort_at_head(fx,s,x,z,x1,z1,x2,z2,halfwidth)
@@ -74,7 +117,7 @@ local function sort_at_head(fx,s,x,z,x1,z1,x2,z2,halfwidth)
         local dx,dz=qx-px,qz-pz
         local length_sq=dx*dx+dz*dz
         local t=length_sq>0 and math.max(0,math.min(1,-(px*dx+pz*dz)/length_sq)) or 0
-        if (px+t*dx)^2+(pz+t*dz)^2<=(anchor.radius*HEAD_SORT_RADIUS+halfwidth)^2 then
+        if (px+t*dx)^2+(pz+t*dz)^2<=(math.max(BASE_RADIUS,anchor.radius)*HEAD_SORT_RADIUS+halfwidth)^2 then
             fx.AnimState:SetSortWorldOffset(hx-x,0,hz-z)
             return
         end
@@ -82,48 +125,152 @@ local function sort_at_head(fx,s,x,z,x1,z1,x2,z2,halfwidth)
     fx.AnimState:SetSortWorldOffset(0,0,0)
 end
 
+local function clamp(value)
+    return math.max(0,math.min(1,value))
+end
+
+local function smoothstep(value)
+    local t=clamp(value)
+    return t*t*(3-2*t)
+end
+
+local function connected(left,right)
+    return left and right and right.id==left.id+1
+        and math.abs(left.x2-right.x1)<=JOIN_EPS
+        and math.abs(left.z2-right.z1)<=JOIN_EPS
+end
+
+local function sync_chains(s,now)
+    local ids={}
+    for id in pairs(s.parts) do ids[#ids+1]=id end
+    table.sort(ids)
+    for _,id in ipairs(ids) do
+        local part=s.parts[id]
+        local previous=s.parts[id-1]
+        if connected(previous,part) then
+            part.start_born=math.min(part.born,previous.born)
+            part.origin_dist=previous.origin_dist+previous.length
+            part.chain_root=previous.chain_root
+        else
+            if part.start_born==nil then part.start_born=part.born-FRAME
+            else part.start_born=math.min(part.start_born,part.born) end
+            if part.origin_dist==nil then
+                part.origin_dist=(id==1 or now-part.born<Path.hold) and 0 or math.huge
+            end
+            part.chain_root=part.chain_root or id
+        end
+    end
+    return ids
+end
+
+local function taper_length(part,s)
+    local target=START_TAPER_RADIUS*part.radius
+    local connector=s.connector
+    if connector and connector.chain_root==part.chain_root and connector.junction_dist then
+        return math.min(target,math.max(.001,connector.junction_dist))
+    end
+    return target
+end
+
+local function profile_at(part,dist,born_at,now,s)
+    local age=math.max(0,now-born_at)
+    local age_w=Path.width(age)
+    if age>=Path.lifetime-.000001 or age_w<=0 then return 0,0 end
+    local start_w=1
+    if dist<math.huge then
+        local span=taper_length(part,s)
+        if span>0 and dist<span then start_w=clamp(dist/span) end
+    end
+    return smoothstep(age_w)*smoothstep(start_w),age_w*start_w
+end
+
 local function visible_length(part,s)
     return math.max(0,part.length-(s.front_clips[part.id] or 0))
 end
 
-local function join_overlap(left,right,s)
-    if not left or not right or right.id~=left.id+1 then return 0 end
+local function join_overlap(left,right,s,now)
+    if not connected(left,right) then return 0 end
     local a,b=visible_length(left,s),visible_length(right,s)
     if a<=.001 or b<=.001 then return 0 end
     local ux,uz=(left.x2-left.x1)/left.length,(left.z2-left.z1)/left.length
     local vx,vz=(right.x2-right.x1)/right.length,(right.z2-right.z1)/right.length
     if math.abs(left.x1+ux*a-right.x1)>JOIN_EPS
         or math.abs(left.z1+uz*a-right.z1)>JOIN_EPS then return 0 end
-    local base=left.width>=1 and right.width>=1
+    local joint_scale,joint_alpha=profile_at(left,(left.origin_dist or math.huge)+left.length,left.born,now,s)
+    if joint_scale<=0 or joint_alpha<=0 then return 0 end
+    local base=joint_alpha>=1
         and math.min(JOIN_OVERLAP,C.overlap_fraction*math.min(a,b)/SUBDIVISIONS) or 0
     local dot=math.max(-1,math.min(1,ux*vx+uz*vz))
-    local halfwidth=BEAM_WIDTH_SCALE*math.max(left.radius*left.width,right.radius*right.width)
+    local halfwidth=BEAM_WIDTH_SCALE*math.max(left.radius,right.radius)*joint_scale
     local turn=halfwidth*math.sqrt((1-dot)/math.max(.000001,1+dot))
     return math.min(base+turn,halfwidth,C.join_length_limit*math.min(a,b))
 end
 
-local function draw(part,height,width,clip,s)
+local function draw(part,height,clip,s,now)
     local length=math.max(0,part.length-(clip or 0))
     local ux,uz=(part.x2-part.x1)/part.length,(part.z2-part.z1)/part.length
-    local piece_length=length/SUBDIVISIONS
-    local overlap=width>=1 and math.min(JOIN_OVERLAP,C.overlap_fraction*piece_length) or 0
+    if not part.fx:IsValid() then
+        discard_piece(part)
+        part.fx=beam_piece(s,part.id,now)
+    end
+    local slices=part.fx._nw_beam_slices
+    local count=#slices
+    local piece_length=length/count
     local previous=s.parts[part.id-1]
     local following=s.parts[part.id+1] or s.tip and s.tip.id==part.id+1 and s.tip
-    local back=join_overlap(previous,part,s)
-    local forward=join_overlap(part,following,s)
+    local back=join_overlap(previous,part,s,now)
+    local forward=join_overlap(part,following,s,now)
     local rotation=-math.deg(math.atan2(part.z2-part.z1,part.x2-part.x1))
-    for index,fx in ipairs(part.fx._nw_beam_slices) do
-        local begin=(index-1)*piece_length-(index==1 and back or overlap)
-        local finish=index*piece_length+(index==SUBDIVISIONS and forward or overlap)
-        local ax,az=part.x1+ux*begin,part.z1+uz*begin
-        local bx,bz=part.x1+ux*finish,part.z1+uz*finish
-        local x,z=(ax+bx)*.5,(az+bz)*.5
-        fx.Transform:SetPosition(x,height,z)
-        fx.Transform:SetRotation(rotation)
-        fx.AnimState:SetScale((finish-begin)/(NATIVE_LENGTH/SUBDIVISIONS),2*part.radius*width*BEAM_WIDTH_SCALE/NATIVE_WIDTH)
-        fx.AnimState:SetMultColour(1,1,1,width)
-        sort_at_head(fx,s,x,z,ax,az,bx,bz,part.radius*width*BEAM_WIDTH_SCALE)
-        Glow.update(fx,length>.001 and VISIBLE or HIDDEN)
+    local start_born=part.start_born or part.born
+    local span_born=part.born-start_born
+    local origin_dist=part.origin_dist or math.huge
+    local cutoff_born=now-Path.lifetime
+    local max_overlap=math.min(JOIN_OVERLAP,C.overlap_fraction*piece_length)
+    for index,fx in ipairs(slices) do
+        local raw_begin=(index-1)*piece_length
+        local raw_finish=index*piece_length
+        local u0=raw_begin/part.length
+        local u1=raw_finish/part.length
+        local t0=start_born+span_born*u0
+        local t1=start_born+span_born*u1
+        if length<=.001 or t1<=cutoff_born+.000001 then
+            M.shade(fx,0,s.ambient,s.clock,false)
+        else
+            local alive_begin=raw_begin
+            local alive_t0=t0
+            if t0<cutoff_born and span_born>.000001 then
+                local u_cut=(cutoff_born-start_born)/span_born
+                alive_begin=math.max(raw_begin,math.min(raw_finish,u_cut*part.length))
+                alive_t0=cutoff_born
+            end
+            local mid_pos=(alive_begin+raw_finish)*.5
+            local mid_born=(alive_t0+t1)*.5
+            local slice_scale,slice_alpha=profile_at(part,origin_dist+mid_pos,mid_born,now,s)
+            if slice_scale<=0 or slice_alpha<=0 or raw_finish-alive_begin<=.000001 then
+                M.shade(fx,0,s.ambient,s.clock,false)
+            else
+                local trimmed=alive_begin>raw_begin+.000001
+                local left_alpha=not trimmed and index>1
+                    and select(2,profile_at(part,origin_dist+raw_begin,t0,now,s)) or 0
+                local right_alpha=index<count
+                    and select(2,profile_at(part,origin_dist+raw_finish,t1,now,s)) or 0
+                local back_ext=trimmed and 0
+                    or (index==1 and back or (slice_alpha>=1 and left_alpha>=1 and max_overlap or 0))
+                local forward_ext=index==count and forward
+                    or (slice_alpha>=1 and right_alpha>=1 and max_overlap or 0)
+                local begin=alive_begin-back_ext
+                local finish=raw_finish+forward_ext
+                local ax,az=part.x1+ux*begin,part.z1+uz*begin
+                local bx,bz=part.x1+ux*finish,part.z1+uz*finish
+                local x,z=(ax+bx)*.5,(az+bz)*.5
+                local halfwidth=part.radius*slice_scale*BEAM_WIDTH_SCALE
+                fx.Transform:SetPosition(x,height,z)
+                fx.Transform:SetRotation(rotation)
+                fx.AnimState:SetScale((finish-begin)/(NATIVE_LENGTH/count),2*halfwidth/NATIVE_WIDTH)
+                sort_at_head(fx,s,x,z,ax,az,bx,bz,halfwidth)
+                M.shade(fx,slice_alpha,s.ambient,s.clock,true)
+            end
+        end
     end
 end
 
@@ -170,10 +317,13 @@ end
 
 local function refresh_tip(s,now,height)
     local anchor=s.ended and s.endpoint or s.anchor
-    if not anchor or s.ended and not next(s.parts)
+    if not anchor or s.ended and (not s.parts[anchor.id] or s.parts[anchor.id].fading)
         or not s.ended and now-s.received+anchor.age>TIP_MAX_AGE then remove_front(s);return false end
-    local x,_,z=s.inst.Transform:GetWorldPosition()
-    if s.ended then x,z=anchor.x,anchor.z end
+    local x,z=anchor.x,anchor.z
+    if not s.ended then
+        local _
+        x,_,z=s.inst.Transform:GetWorldPosition()
+    end
     local dx,dz=x-anchor.x,z-anchor.z
     local length=math.sqrt(dx*dx+dz*dz)
     if length>TIP_MAX_DISTANCE then remove_front(s);return false end
@@ -190,23 +340,32 @@ local function refresh_tip(s,now,height)
                 part=previous;resolved.length=part.length;resolved.clip=0
             end
             s.front_tail={id=part.id,fx=part.fx,x1=part.x1,z1=part.z1,x2=x,z2=z,
-                length=resolved.length,radius=part.radius,width=part.width}
+                length=resolved.length,radius=part.radius,width=part.width,
+                origin_dist=part.origin_dist,chain_root=part.chain_root}
             s.front_cut=resolved.clip
         end
     end
     s.front_x,s.front_z=x,z
-    if not s.head then s.head={fx=new_piece(now,"head")} end
+    local vx,vz=dx,dz
+    if s.front_tail then
+        vx,vz=x-s.front_tail.x1,z-s.front_tail.z1
+    end
+    if vx*vx+vz*vz<.000001 then vx,vz=anchor.dx,anchor.dz end
+    local face=Flight.motion_direction("end_beam",x,height,z,vx,0,vz,C.directions)
+    local animation="head_dir_"..face
+    if not s.head then s.head={fx=new_piece(now,animation)}
+    else play(s.head.fx,now,animation) end
     local head=s.head.fx
     head.Transform:SetPosition(x,height,z)
-    local headscale=2*anchor.radius*STAR_SCALE/HEAD_WIDTH
+    local headscale=2*math.max(BASE_RADIUS,anchor.radius)*STAR_SCALE/HEAD_WIDTH
     head.AnimState:SetScale(headscale,headscale)
-    Glow.update(head)
+    M.shade(head,1,s.ambient,s.clock)
     if s.ended then remove_tip(s);return true end
     if s.front_tail then remove_tip(s);return true end
     if length<.001 then remove_tip(s);return true end
     local tip_id=anchor.id+1
     if s.tip and s.tip.id~=tip_id then remove_tip(s) end
-    if not s.tip then s.tip={id=tip_id,fx=beam_piece(tip_id,now)} end
+    if not s.tip then s.tip={id=tip_id,fx=beam_piece(s,tip_id,now)} end
     local tip=s.tip
     tip.x1,tip.z1,tip.x2,tip.z2=anchor.x,anchor.z,x,z
     tip.radius,tip.length=anchor.radius,length
@@ -276,43 +435,57 @@ local function front_clips(s,now,height)
     local jz=terminal.z1+(terminal.z2-terminal.z1)*fraction
     local length=math.sqrt((hx-jx)^2+(hz-jz)^2)
     local animation="connector_"..((terminal.id-1)%MATERIAL_SLICES)
-    if not s.connector then s.connector={fx=new_piece(now,animation),animation=animation} end
+    if not s.connector then s.connector={fx=new_piece(now,animation)} end
     local connector=s.connector
-    if connector.animation~=animation then
-        connector.fx.AnimState:PlayAnimation(animation,true)
-        connector.fx.AnimState:SetTime(now%NATIVE_PERIOD)
-        connector.animation=animation
-    end
+    play(connector.fx,now,animation)
     connector.terminal=terminal.id
+    connector.chain_root=terminal.chain_root
+    connector.junction_dist=(terminal.origin_dist or 0)+terminal.length*fraction
     local fx=connector.fx
     fx.Transform:SetPosition((jx+hx)*.5,height,(jz+hz)*.5)
     fx.Transform:SetRotation(-math.deg(math.atan2(hz-jz,hx-jx)))
     fx.AnimState:SetScale(length/CONNECTOR_NATIVE_LENGTH,2*terminal.radius*terminal.width*BEAM_WIDTH_SCALE/NATIVE_WIDTH)
-    fx.AnimState:SetMultColour(1,1,1,terminal.width)
     fx.AnimState:SetSortWorldOffset(hx-(jx+hx)*.5,0,hz-(jz+hz)*.5)
-    Glow.update(fx)
+    M.shade(fx,terminal.width,s.ambient,s.clock)
     return clips,s.tip and clips[s.tip.id] or 0
 end
 
 local function update(s,now)
     if not s.inst:IsValid() then M.detach(s.inst);return false end
     local camera=TheCamera
+    s.ambient=Glow.ambient_floor()
+    s.clock=now
     local heading=(camera and camera.heading or 0)*math.pi/180
     s.sort_c,s.sort_s=math.cos(heading),math.sin(heading)
     s.sort_pitch=math.sin((camera and camera.pitch or C.camera_pitch)*math.pi/180)
     local height=s.inst._height:value()
+    local ids=sync_chains(s,now)
     local remaining=false
-    for id,part in pairs(s.parts) do
+    for _,id in ipairs(ids) do
+        local part=s.parts[id]
         local age=math.max(0,now-part.born)
         local width=Path.width(age)
         if age>=Path.lifetime-.000001 or width<=0 then remove_part(s,id)
-        else part.width=width;remaining=true end
+        else part.width=width;part.fading=age>=Path.hold-.000001;remaining=true end
     end
     local tip=refresh_tip(s,now,height)
-    if s.tip then s.tip.width=1 end
+    if s.tip then
+        s.tip.width=1
+        s.tip.born=now
+        local anchor_part=s.anchor and s.parts[s.anchor.id]
+        if connected(anchor_part,s.tip) then
+            s.tip.start_born=math.min(now,anchor_part.born)
+            s.tip.origin_dist=anchor_part.origin_dist+anchor_part.length
+            s.tip.chain_root=anchor_part.chain_root
+        else
+            s.tip.start_born=now-FRAME
+            s.tip.origin_dist=0
+            s.tip.chain_root=s.tip.id
+        end
+    end
     local clips,tipclip=front_clips(s,now,height)
-    for id,part in pairs(s.parts) do draw(part,height,part.width,clips[id],s) end
-    if s.tip then draw(s.tip,height,1,tipclip,s) end
+    for id,part in pairs(s.parts) do draw(part,height,clips[id],s,now) end
+    if s.tip then draw(s.tip,height,tipclip,s,now) end
     return remaining or tip or not s.ended and s.anchor and now-s.received+s.anchor.age<=TIP_MAX_AGE
 end
 
@@ -359,6 +532,7 @@ function M.refresh(inst)
     if TheNet:IsDedicated() or not inst._beam_path then return end
     local s=inst._nw_beam_visual
     if not s then return M.attach(inst) end
+    if inst._launch_heading and inst._launch_heading:value()==0 then return end
     s.ended=s.ended or inst._beam_ended:value()
     if s.ended then remove_tip(s) end
     local snapshot=Path.decode(inst._beam_path:value())
@@ -379,7 +553,7 @@ function M.refresh(inst)
                 if segment.age<Path.lifetime and segment.radius>0 and length>.001 then
                     local born=now-segment.age
                     if not part then
-                        part={id=id,fx=beam_piece(id,now),born=born}
+                        part={id=id,fx=beam_piece(s,id,now),born=born}
                         s.parts[id]=part
                     elseif born<part.born then
                         part.born=born
@@ -417,6 +591,21 @@ function M.attach(inst)
     s.world:ListenForEvent("onremove",s.onworldremove)
     M.refresh(inst)
     return s
+end
+
+-- A swept contact is a brief wisp, distinct from the actual endpoint event.
+-- The shared impact prefab owns the cue, its position and its lifetime.
+function M.contact(inst,visual,age)
+    if TheNet:IsDedicated() then return end
+    local face=Flight.direction(inst._heading:value(),"end_beam",C.directions)
+    if visual._nw_beam_face~=face then
+        visual._nw_beam_face=face
+        visual.AnimState:PlayAnimation("contact_dir_"..face,true)
+    end
+    local t=math.min(1,age/(6*FRAME))
+    local scale=math.max(1,inst._size:value())*(.56+.38*t)
+    visual.Transform:SetScale(scale,scale,scale)
+    M.shade(visual,.85*(1-t)^2,Glow.ambient_floor(),GetTime())
 end
 
 return M

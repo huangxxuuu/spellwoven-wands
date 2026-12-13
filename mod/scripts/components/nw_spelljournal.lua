@@ -98,6 +98,17 @@ function Journal:Collect(id)
         self.times.collected=row.collected_at
     end
 end
+function Journal:RecordPassive(id)
+    local row=self.cards[id]
+    if row and row.used_at then return end
+    local d=require("nw/definitions").spells[id]
+    if not d or d.kind~="passive" then return end
+    row=self:Card(id)
+    if row then
+        row.used_at=timestamp()
+        self.times.used=row.used_at
+    end
+end
 function Journal:RecordCast(data,plan)
     local at=timestamp()
     increment(self,"casts",1,at,self.times)
@@ -221,7 +232,7 @@ function Journal:GetSummary()
     local collected,used=0,0
     for _,row in pairs(self.cards) do
         if row.collected then collected=collected+1 end
-        if (row.casts or 0)>0 then used=used+1 end
+        if row.used_at or (row.casts or 0)>0 then used=used+1 end
     end
     return {collected=collected,used=used,total=#Cards.order,casts=self.casts,damage=self.damage,
         hits=self.hits,max_hit=self.max_hit,best_damage=U.copy(self.best_damage),times=U.copy(self.times),
