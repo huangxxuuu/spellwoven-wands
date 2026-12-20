@@ -5,18 +5,22 @@ function M.attach(screen,label)
     local L=Settings.text
     local Widget=require("widgets/widget")
     local Spinner=require("widgets/spinner")
+    local Skin=require("nw/ui_skin")
     local root=screen.proot
     local panel=root:AddChild(Widget("nw_performance"));panel:Hide()
     screen.performance=panel;panel.rows={};panel.page=1
+    Skin.icon(panel,"strip",C.notice_width+28,C.notice_height,0,C.notice_y)
     panel.notice=label(panel,C.notice_size,L("当前世界设置，仅管理员可修改（需开启开发者选项）。\n仅运行时生效，世界重启后恢复模组配置。",
-        "Current world settings. Only admins with developer mode can edit.\nRuntime only; restart restores mod configuration."),0,C.notice_y,C.notice_width,C.notice_height)
-    local status=label(panel,C.notice_size,"",0,C.status_y,C.notice_width,C.status_height)
+        "Current world settings. Only admins with developer mode can edit.\nRuntime only; restart restores mod configuration."),0,C.notice_y,C.notice_width,C.notice_height,Skin.gold)
+    local status=label(panel,C.notice_size,"",0,C.status_y,C.notice_width,C.status_height,Skin.muted)
     local refresh
     for row=1,#Settings.specs do
         local y=C.row_y-(row-1)*C.row_step
+        screen.row_background(panel,row,y,C.row_step)
         local title=label(panel,C.label_size,"",C.label_x,y,C.label_width,C.label_height);title:SetHAlign(ANCHOR_LEFT)
         local spinner=panel:AddChild(Spinner({{text="",data=1}},C.spinner_width,C.spinner_height,{font=UIFONT,size=C.spinner_size},false,nil,nil,true))
         spinner:SetPosition(C.spinner_x,y);spinner:SetWrapEnabled(true)
+        Skin.spinner(spinner)
         panel.rows[row]={title=title,spinner=spinner}
         spinner:SetOnChangedFn(function(index)
             if panel.refreshing or not Settings.synced or not Settings.allowed then return end

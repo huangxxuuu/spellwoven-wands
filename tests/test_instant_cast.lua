@@ -61,6 +61,7 @@ end
 function wand.components.nw_wand:Cast(doer,point,prepared)
     assert(prepared==plan and point==pos)
     assert(not Cast.available(equipped,doer,pos),"nested execution must be rejected")
+    if cast_result=="throw" then error("cast interrupted") end
     if cast_result then count=count+1 end
     return cast_result,"test"
 end
@@ -79,6 +80,10 @@ assert(Cast.perform(action()) and count==2)
 tick=tick+1;cast_result=false
 assert(not Cast.perform(action()))
 assert(posecasts==2,"failed casts cannot produce recoil")
+cast_result="throw"
+local completed,err=pcall(Cast.perform,action())
+assert(not completed and err:find("cast interrupted") and not player._nw_instant_casting)
+assert(player._nw_instant_cast_tick~=tick and posecasts==2)
 cast_result=true;assert(Cast.perform(action()) and count==3,"failed cast must not consume successful tick")
 assert(posecasts==3)
 tick=tick+1

@@ -4,7 +4,7 @@ local Widget=require("widgets/widget")
 local Image=require("widgets/image")
 local UIAnim=require("widgets/uianim")
 local Text=require("widgets/text")
-local Frame=require("widgets/nw_wandframe")
+local Skin=require("nw/ui_skin")
 local Row=require("widgets/nw_slotrow")
 local WIDTH,PAD,SLOT=C.width,C.pad,C.slot
 local INNER=WIDTH-PAD*2
@@ -15,9 +15,7 @@ local Panel=Class(Widget,function(self)
     Widget._ctor(self,"nw_itemhint")
     self:SetClickable(false)
     self.width=WIDTH
-    self.frame=self:AddChild(Frame())
-    self.frame:SetClickable(false)
-    for _,part in ipairs(self.frame.pieces) do part:SetClickable(false) end
+    self.frame=Skin.panel(self,"modal",WIDTH,72,0,0,C.frame_edge)
     self.body=self:AddChild(Widget("details"))
     self.body:SetClickable(false)
 end)
@@ -42,18 +40,16 @@ local function line(body,y)
     local img=body:AddChild(Image("images/global.xml","square.tex"))
     img:SetSize(INNER,C.rule_height);img:SetTint(unpack(C.rule_colour))
     img:SetPosition(INNER/2,-y);img:SetClickable(false)
+    Skin.icon(body,"diamond",8,9,INNER/2,-y)
 end
 local function badges(body,items,x,top,width)
     local dx,dy,rowheight=0,0,0
     for _,str in ipairs(items) do
         local badge=body:AddChild(Widget("hint_badge"))
         badge:SetClickable(false)
-        local border=badge:AddChild(Image("images/global.xml","square.tex"))
-        local fill=badge:AddChild(Image("images/global.xml","square.tex"))
+        local plate=Skin.icon(badge,"badge",1,1)
         local text=badge:AddChild(Text(UIFONT,C.badge_font_size))
-        border:SetClickable(false);fill:SetClickable(false);text:SetClickable(false)
-        border:SetTint(unpack(C.badge_border_colour))
-        fill:SetTint(unpack(C.badge_fill_colour))
+        text:SetClickable(false)
         text:SetColour(unpack(VALUE))
         text:SetString(str)
         local measured=text:GetRegionSize()
@@ -63,7 +59,7 @@ local function badges(body,items,x,top,width)
         if dx>0 and dx+w>width then dx=0;dy=dy+rowheight+C.badge_gap;rowheight=0 end
         badge.width,badge.height=w,h
         badge:SetPosition(x+dx+w/2,-top-dy-h/2)
-        border:SetSize(w,h);fill:SetSize(w-C.badge_border_width,h-C.badge_border_width)
+        plate:SetSize(w,h)
         text:SetRegionSize(w-C.badge_padding_x,h-C.badge_padding_y)
         dx=dx+w+C.badge_gap;rowheight=math.max(rowheight,h)
     end
@@ -79,7 +75,7 @@ function Panel:Display(data)
         local state=art:GetAnimState()
         require("nw/visual").apply({AnimState=state},data.wand_look,"preview",data.wand_broken)
         art:SetPosition(unpack(C.wand_preview_position))
-        top=label(body,data.title,C.wand_text_x,0,INNER-C.wand_text_x,C.title_size,VALUE,true)
+        top=label(body,data.title,C.wand_text_x,0,INNER-C.wand_text_x,C.title_size,Skin.gold,true)
         if data.wand_broken then
             top=top+label(body,data.subtitle,C.wand_text_x,top,INNER-C.wand_text_x,C.subtitle_size,LABEL,true)
         else
@@ -90,15 +86,17 @@ function Panel:Display(data)
         local art=body:AddChild(Image(data.atlas,data.icon))
         art:SetSize(unpack(C.icon_size));art:SetPosition(unpack(C.icon_position));art:SetClickable(false)
         local tagwidth=C.tag_width
-        top=label(body,data.title,C.icon_text_x,0,INNER-C.icon_text_x-tagwidth-C.title_tag_gap,C.title_size,VALUE,true)
+        top=label(body,data.title,C.icon_text_x,0,INNER-C.icon_text_x-tagwidth-C.title_tag_gap,C.title_size,Skin.gold,true)
         local tags=0
         if data.tags then
             tags=badges(body,data.tags,INNER-tagwidth,0,tagwidth)
         end
         top=math.max(C.icon_header_height,top,tags)
     else
-        top=label(body,data.title,0,0,INNER,C.plain_title_size,VALUE)
+        top=label(body,data.title,0,0,INNER,C.plain_title_size,Skin.gold,true)
     end
+    -- The header follows wrapped titles and additional rows of spell tags.
+    Skin.icon(body,"header",INNER+16,top+14,INNER/2,1-top/2):MoveToBack()
     if data.effect then
         top=top+C.effect_gap
         top=top+label(body,data.effect,0,top,INNER,C.value_size,VALUE,true)
@@ -109,7 +107,11 @@ function Panel:Display(data)
         local labelwidth=columns==1 and C.english_label_width or C.label_width
         for i,entry in ipairs(data.fields) do
             local x=(i-1)%columns*INNER/columns
-            local y=top+math.floor((i-1)/columns)*C.field_row_height
+            local row=math.floor((i-1)/columns)
+            local y=top+row*C.field_row_height
+            if x==0 then
+                Skin.row(body,row+1,INNER+8,C.field_row_height,INNER/2,-y-C.field_row_height/2)
+            end
             label(body,entry[1],x,y,labelwidth,C.label_size,LABEL)
             label(body,entry[2],x+labelwidth,y,INNER/columns-labelwidth,C.value_size,VALUE)
         end
@@ -121,8 +123,8 @@ function Panel:Display(data)
         end
         if data.slots then
             line(body,top+C.slots_rule_gap);top=top+C.slots_gap
-            label(body,T("已装法术"),0,top,C.label_width,C.label_size,LABEL)
-            label(body,data.count,INNER-C.icon_text_x,top,C.icon_text_x,C.label_size,LABEL)
+            label(body,T("已装法术"),0,top,C.english_label_width,C.label_size,Skin.gold)
+            label(body,data.count,INNER-C.icon_text_x,top,C.icon_text_x,C.label_size,Skin.gold)
             top=top+C.field_row_height
             local row=body:AddChild(Row(SLOT))
             row:SetCards(data.slots)

@@ -2,6 +2,7 @@
 -- its expiry and listeners, including when either participant disappears.
 local Target=require("nw/targeting")
 local Effects=require("nw/spell_effects")
+local Components=require("nw/spell_components")
 local M={}
 
 function M.contact(s,e,x,z)
@@ -11,7 +12,7 @@ function M.contact(s,e,x,z)
         or not Effects.live(owner) or not Target.selected(owner,e,p.flags) then return end
     local marks=e._nw_curses
     local previous=marks and marks[owner]
-    if p.id=="cursed_orb" then
+    if Components.of(p).curse then
         if p.secondary then return end
         if previous and previous:IsValid() then previous:Remove() end
         local mark=SpawnPrefab("nw_curse_mark")
@@ -21,6 +22,7 @@ function M.contact(s,e,x,z)
         marks[owner]=mark
         mark:AttachMark(e)
         mark._nw_bonus=p.echo_damage*(p.effect_scale or 1)
+        mark._nw_source=p.journal_id or p.id
         local function clear() mark:Remove() end
         mark:ListenForEvent("death",clear,e)
         mark:ListenForEvent("death",clear,owner)
@@ -31,9 +33,9 @@ function M.contact(s,e,x,z)
         end)
         mark:DoTaskInTime(p.mark_duration,clear)
     elseif previous and previous:IsValid() then
-        local bonus=previous._nw_bonus
+        local bonus,source=previous._nw_bonus,previous._nw_source
         previous:Remove()
-        Target.damage(owner,e,bonus,p.flags,{id="cursed_orb",_nw_root=p._nw_root})
+        Target.damage(owner,e,bonus,p.flags,{id=source,_nw_root=p._nw_root})
         Effects.fx("nw_curse_echo",x,z,1.1)
     end
 end

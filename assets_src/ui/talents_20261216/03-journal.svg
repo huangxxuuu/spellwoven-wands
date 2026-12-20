@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <!-- Shared Materials -->
+    <radialGradient id="scrimBg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#1E1815"/>
+      <stop offset="65%" stop-color="#120E0C"/>
+      <stop offset="100%" stop-color="#090706"/>
+    </radialGradient>
+    <linearGradient id="woodFrameV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6B4C33"/>
+      <stop offset="18%" stop-color="#553A26"/>
+      <stop offset="85%" stop-color="#442E1D"/>
+      <stop offset="100%" stop-color="#312014"/>
+    </linearGradient>
+    <linearGradient id="modalInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#221B16"/>
+      <stop offset="45%" stop-color="#1C1612"/>
+      <stop offset="100%" stop-color="#15100D"/>
+    </linearGradient>
+    <linearGradient id="headerBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#30241B"/>
+      <stop offset="100%" stop-color="#221913"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0CE7C"/>
+      <stop offset="45%" stop-color="#CE9A3E"/>
+      <stop offset="100%" stop-color="#875E1E"/>
+    </linearGradient>
+    <linearGradient id="progressGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A6B20"/>
+      <stop offset="65%" stop-color="#D9A643"/>
+      <stop offset="100%" stop-color="#F6D782"/>
+    </linearGradient>
+    <linearGradient id="crimsonCloth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9A313E"/>
+      <stop offset="55%" stop-color="#78222D"/>
+      <stop offset="100%" stop-color="#4C131B"/>
+    </linearGradient>
+    <linearGradient id="woodBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#433226"/>
+      <stop offset="100%" stop-color="#2B2018"/>
+    </linearGradient>
+    <linearGradient id="kpiGoldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D2216"/>
+      <stop offset="100%" stop-color="#1B140F"/>
+    </linearGradient>
+
+    <!-- Reusable 4-point Compass Star Emblem -->
+    <g id="compass-star">
+      <circle cx="0" cy="0" r="14" fill="none" stroke="#D9A84C" stroke-width="1.8"/>
+      <polygon points="0,-19 3.6,-4.2 18,0 3.6,4.2 0,19 -3.6,4.2 -18,0 -3.6,-4.2" fill="#E9C36A" stroke="#140E0A" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="0,-19 3.6,-4.2 0,0 -3.6,-4.2" fill="#FFF0BE"/>
+      <polygon points="0,0 18,0 3.6,4.2" fill="#B57E27"/>
+      <circle cx="0" cy="0" r="3" fill="#78222D" stroke="#140E0A" stroke-width="1.4"/>
+    </g>
+
+    <!-- Reusable Hand-Drawn Check Diamond -->
+    <g id="check-diamond">
+      <polygon points="0,-7 7,0 0,7 -7,0" fill="#2A442E" stroke="#6DB878" stroke-width="1.4"/>
+      <path d="M-3,0 L-0.8,2.4 L3.4,-2.2" fill="none" stroke="#C5F2CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <!-- ==================== FULLSCREEN DARKENED GAME SCRIM (1280x720) ==================== -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#scrimBg)"/>
+  <path d="M0,720 L0,430 L28,465 L14,475 L46,540 L26,550 L68,645 L95,720 Z" fill="#0B0908" opacity="0.65"/>
+  <path d="M1280,720 L1280,390 L1246,445 L1260,460 L1220,545 L1238,560 L1195,650 L1170,720 Z" fill="#0B0908" opacity="0.65"/>
+
+  <!-- ==================== SHARED CENTRAL MODAL WINDOW (x=104, y=46, w=1072, h=628) ==================== -->
+  <polygon points="124,62 1170,62 1188,80 1188,668 1170,686 124,686 106,668 106,80" fill="#050303" opacity="0.72"/>
+
+  <!-- Hanging Purple Bookmark (bottom-right) -->
+  <g transform="translate(1098, 666)">
+    <polygon points="-14,-8 14,-8 18,38 0,24 -16,38" fill="#5D2B78" stroke="#0E0907" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="-9,-8 -4,-8 -5,26 -10,30" fill="#7D419E" opacity="0.65"/>
+    <polygon points="0,12 7,21 0,30 -7,21" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2"/>
+    <circle cx="0" cy="21" r="2.2" fill="#2A1238"/>
+  </g>
+
+  <!-- Outer Beveled Wood Frame -->
+  <polygon points="124,46 1156,46 1176,66 1176,654 1156,674 124,674 104,654 104,66" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M128,52 L1152,52 L1170,70" fill="none" stroke="#8C6746" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M110,650 L128,668 L1152,668" fill="none" stroke="#22150D" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M260,48 L266,57 M490,48 L484,56 M820,48 L826,57 M1020,48 L1015,56 M106,220 L115,226 M106,480 L115,474 M1174,260 L1165,266 M1174,510 L1165,503 M340,672 L346,663 M790,672 L784,663" stroke="#180F0A" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Inner Modal Field -->
+  <polygon points="130,60 1150,60 1162,72 1162,648 1150,660 130,660 118,648 118,72" fill="url(#modalInner)" stroke="#120C09" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="134,65 1146,65 1157,76 1157,644 1146,655 134,655 123,644 123,76" fill="none" stroke="#6E5128" stroke-width="1.3" opacity="0.8"/>
+
+  <!-- Brass Corner Clasps -->
+  <polygon points="102,64 122,44 156,44 156,57 129,57 117,69 117,96 102,96" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="144" cy="50.5" r="2.5" fill="#3B260F"/><circle cx="109.5" cy="84" r="2.5" fill="#3B260F"/>
+  <polygon points="1178,64 1158,44 1124,44 1124,57 1151,57 1163,69 1163,96 1178,96" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="1136" cy="50.5" r="2.5" fill="#3B260F"/><circle cx="1170.5" cy="84" r="2.5" fill="#3B260F"/>
+  <polygon points="102,656 122,676 156,676 156,663 129,663 117,651 117,624 102,624" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="144" cy="669.5" r="2.5" fill="#3B260F"/><circle cx="109.5" cy="636" r="2.5" fill="#3B260F"/>
+  <polygon points="1178,656 1158,676 1124,676 1124,663 1151,663 1163,651 1163,624 1178,624" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="1136" cy="669.5" r="2.5" fill="#3B260F"/><circle cx="1170.5" cy="636" r="2.5" fill="#3B260F"/>
+
+  <!-- ==================== HEADER BAR & TABS ==================== -->
+  <polygon points="124,75 135,65 1145,65 1156,75 1156,125 124,125" fill="url(#headerBar)"/>
+  <line x1="124" y1="125" x2="1156" y2="125" stroke="#0E0907" stroke-width="3"/>
+  <line x1="124" y1="127.5" x2="1156" y2="127.5" stroke="#7A5A2C" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- Crimson Draped Banner (Top-Left) -->
+  <g transform="translate(158, 65)">
+    <path d="M-24,-10 L24,-10 L28,64 L12,52 L0,72 L-12,52 L-26,64 Z" fill="url(#crimsonCloth)" stroke="#0E0907" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-19,-10 L-19,54 M19,-10 L19,54" stroke="#B68336" stroke-width="1.3" opacity="0.7"/>
+    <use href="#compass-star" xlink:href="#compass-star" transform="translate(0, 22) scale(0.9)"/>
+  </g>
+
+  <text x="198" y="104" font-family="KaiTi, STKaiti, 'Microsoft YaHei', SimSun, serif" font-size="30" font-weight="bold" fill="#F7ECD8" letter-spacing="2">奥术天赋</text>
+
+  <!-- Tab 1: 天赋装配 (Inactive) -->
+  <g transform="translate(362, 78)">
+    <polygon points="7,0 147,0 154,8 154,47 0,47 0,8" fill="#1B1511" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M8,3 L146,3" stroke="#53402F" stroke-width="1.2"/>
+    <text x="77" y="31" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" fill="#CFC0AC">天赋装配</text>
+  </g>
+
+  <!-- Tab 2: 领悟天赋 (Inactive + Badge 1) -->
+  <g transform="translate(526, 78)">
+    <polygon points="7,0 151,0 158,8 158,47 0,47 0,8" fill="#1B1511" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M8,3 L150,3" stroke="#53402F" stroke-width="1.2"/>
+    <text x="68" y="31" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" fill="#CFC0AC">领悟天赋</text>
+    <polygon points="122,12 135,12 142,23 135,34 122,34 115,23" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2"/>
+    <text x="128.5" y="28.5" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="13" font-weight="bold" fill="#1C1208">1</text>
+  </g>
+
+  <!-- Tab 3: 法术记录 (ACTIVE) -->
+  <g transform="translate(694, 74)">
+    <polygon points="8,0 136,0 144,9 144,53 0,53 0,9" fill="#291F18" stroke="#0E0907" stroke-width="2.8" stroke-linejoin="round"/>
+    <polygon points="10,2 134,2 140,8 140,12 4,12 4,8" fill="url(#brassGrad)"/>
+    <rect x="3" y="48" width="138" height="7" fill="#211A15"/>
+    <text x="72" y="37" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#F5D78A">法术记录</text>
+  </g>
+
+  <!-- Status Pill: 奥术台旁 · 可编辑 -->
+  <g transform="translate(888, 80)">
+    <polygon points="8,0 198,0 206,8 206,26 198,34 8,34 0,26 0,8" fill="#18241A" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="9,2 197,2 204,9 204,25 197,32 9,32 2,25 2,9" fill="none" stroke="#4D7A54" stroke-width="1.2"/>
+    <polygon points="18,10 24,17 18,24 12,17" fill="#78D487" stroke="#101A12" stroke-width="1.5"/>
+    <text x="114" y="22.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" font-weight="bold" fill="#B8E8BE">奥术台旁 · 可编辑</text>
+  </g>
+
+  <!-- Close Button -->
+  <g transform="translate(1110, 80)">
+    <polygon points="7,0 27,0 34,7 34,27 27,34 7,34 0,27 0,7" fill="#3B2320" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="8,2 26,2 32,8 32,26 26,32 8,32 2,26 2,8" fill="none" stroke="#8C5949" stroke-width="1.2"/>
+    <path d="M11,11 L23,23 M23,11 L11,23" stroke="#F0DFCA" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== TOP SUMMARY KPIs & MILESTONE PROGRESSION ==================== -->
+  <!-- KPI 1 (Primary): 已使用 12 种 (Drives Growth) -->
+  <g transform="translate(148, 138)">
+    <polygon points="10,0 164,0 174,10 174,114 164,124 10,124 0,114 0,10" fill="url(#kpiGoldBg)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="12,3.5 162,3.5 170.5,12 170.5,112 162,120.5 12,120.5 3.5,112 3.5,12" fill="none" stroke="#B68336" stroke-width="1.4"/>
+    <polygon points="18,16 22,20 18,24 14,20" fill="#F2CE74"/>
+    <text x="29" y="24.5" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" font-weight="bold" fill="#E6C272">推动天赋成长</text>
+    <text x="87" y="70" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="33" font-weight="bold" fill="#FFF0C4">12 <tspan font-size="17" fill="#E5C47A">种</tspan></text>
+    <text x="87" y="95" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#E8D8BE">已使用法术</text>
+    <text x="87" y="113" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#B59E7B">距下次领悟差 3 种</text>
+  </g>
+
+  <!-- KPI 2 (Secondary): 累计施法总次数 (Clearly separated!) -->
+  <g transform="translate(332, 138)">
+    <polygon points="10,0 138,0 148,10 148,114 138,124 10,124 0,114 0,10" fill="#181310" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="12,3.5 136,3.5 144.5,12 144.5,112 136,120.5 12,120.5 3.5,112 3.5,12" fill="none" stroke="#4D3D30" stroke-width="1.2"/>
+    <text x="74" y="24.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12" fill="#9A8875">施法总计</text>
+    <text x="74" y="69" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="28" font-weight="bold" fill="#E3D4BF">348 <tspan font-size="14" fill="#A69480">次</tspan></text>
+    <text x="74" y="95" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#BFB09B">施法总次数</text>
+    <text x="74" y="113" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#7D6E5F">仅作累计统计</text>
+  </g>
+
+  <!-- RIGHT PANEL: MILESTONE PROGRESSION TRACK (x=492, y=138, w=640, h=124) -->
+  <g transform="translate(492, 138)">
+    <polygon points="10,0 630,0 640,10 640,114 630,124 10,124 0,114 0,10" fill="#181310" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="12,3.5 628,3.5 636.5,12 636.5,112 628,120.5 12,120.5 3.5,112 3.5,12" fill="none" stroke="#5C4630" stroke-width="1.3"/>
+
+    <!-- Header & Rule Summary -->
+    <text x="20" y="27" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="19" font-weight="bold" fill="#E8CA94">种类成长里程碑</text>
+    <text x="620" y="26" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#B5A18A">每 5 种新法术 +1 次领悟 · 10 / 20 种开放第 2 / 3 槽</text>
+
+    <!-- Progress Track Coordinates: x=36 (0) to x=604 (25) -> width 568, 22.72px per spell -->
+    <!-- 0:36, 5:150, 10:263, 12:309, 15:377, 20:490, 25:604 -->
+
+    <!-- Track Background Trench -->
+    <polygon points="36,58 604,58 608,62 608,68 604,72 36,72 32,68 32,62" fill="#0F0B09" stroke="#3E3024" stroke-width="1.6"/>
+    <!-- Filled Gold Progress Bar up to 12 (x=309) -->
+    <polygon points="37,60 309,60 309,70 37,70 34,67 34,63" fill="url(#progressGold)"/>
+    <!-- Crisp highlight line along top of filled bar -->
+    <line x1="38" y1="62" x2="306" y2="62" stroke="#FFF1BD" stroke-width="1.4" opacity="0.75"/>
+
+    <!-- Current Pointer Badge at 12 (x=309) -->
+    <polygon points="309,52 317,65 309,78 301,65" fill="#FFF1BD" stroke="#0E0907" stroke-width="2.2"/>
+    <polygon points="274,34 344,34 348,38 348,50 344,54 274,54 270,50 270,38" fill="#3D2B16" stroke="#DFB15B" stroke-width="1.4"/>
+    <text x="309" y="48" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="bold" fill="#FFF0C4">当前 12 种</text>
+
+    <!-- Milestone Node: 0 (x=36) -->
+    <circle cx="36" cy="65" r="5" fill="#8C672A" stroke="#0E0907" stroke-width="1.8"/>
+    <text x="36" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12" fill="#8D7C69">0</text>
+
+    <!-- Milestone Node: 5 (x=150, Achieved) -->
+    <polygon points="150,55 160,65 150,75 140,65" fill="#E6B954" stroke="#0E0907" stroke-width="2.2"/>
+    <path d="M146.5,65 L149.2,67.8 L154,62.5" fill="none" stroke="#1C1208" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="150" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold" fill="#EBD094">5 种</text>
+    <text x="150" y="109" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11" fill="#9E8B74">+1 领悟</text>
+
+    <!-- Milestone Node: 10 (x=263, Achieved + Slot 2) -->
+    <polygon points="263,54 274,65 263,76 252,65" fill="#E6B954" stroke="#0E0907" stroke-width="2.2"/>
+    <path d="M259.5,65 L262.2,67.8 L267,62.5" fill="none" stroke="#1C1208" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="263" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold" fill="#EBD094">10 种</text>
+    <text x="263" y="109" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11" fill="#A2CCA6">开第2槽 · +1领悟</text>
+
+    <!-- Milestone Node: 15 (x=377, NEXT TARGET!) -->
+    <polygon points="377,53 389,65 377,77 365,65" fill="#302315" stroke="#F0CA70" stroke-width="2.4"/>
+    <polygon points="377,59 383,65 377,71 371,65" fill="#F0CA70"/>
+    <text x="377" y="48" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" font-weight="bold" fill="#F2CE74">下次领悟</text>
+    <text x="377" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="13" font-weight="bold" fill="#FFF0C4">15 种</text>
+    <text x="377" y="109" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11" fill="#D4B474">+1 领悟</text>
+
+    <!-- Milestone Node: 20 (x=490, Slot 3 Unlock) -->
+    <polygon points="490,54 501,65 490,76 479,65" fill="#241D18" stroke="#78634C" stroke-width="2.2"/>
+    <circle cx="490" cy="65" r="3" fill="#8C7760"/>
+    <text x="490" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold" fill="#BFB09E">20 种</text>
+    <text x="490" y="109" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11" fill="#A38F7A">开第3槽 · +1领悟</text>
+
+    <!-- Milestone Node: 25 (x=604) -->
+    <polygon points="604,56 613,65 604,74 595,65" fill="#1F1915" stroke="#5A4B3D" stroke-width="2"/>
+    <text x="604" y="92" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12" fill="#8D7C69">25 种</text>
+    <text x="604" y="109" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11" fill="#786858">+1 领悟</text>
+  </g>
+
+  <!-- ==================== MAIN SPELL USAGE LEDGER TABLE (x=148, y=274, w=984, h=318) ==================== -->
+  <g transform="translate(148, 274)">
+    <polygon points="10,0 974,0 984,10 984,308 974,318 10,318 0,308 0,10" fill="#16110E" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="12,3.5 972,3.5 980.5,12 980.5,306 972,314.5 12,314.5 3.5,306 3.5,12" fill="none" stroke="#4D3A2A" stroke-width="1.2"/>
+
+    <!-- Column Header Band -->
+    <polygon points="12,4 972,4 980,12 980,40 4,40 4,12" fill="#261E18"/>
+    <line x1="4" y1="40" x2="980" y2="40" stroke="#0E0907" stroke-width="2"/>
+    <line x1="4" y1="41.5" x2="980" y2="41.5" stroke="#6E5230" stroke-width="1" opacity="0.65"/>
+
+    <text x="26" y="27" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#C9B393">法术</text>
+    <text x="530" y="27" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#C9B393">施法次数</text>
+    <text x="760" y="27" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#C9B393">首次使用（世界天数）</text>
+    <text x="952" y="27" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#C9B393">种类状态</text>
+
+    <!-- ===== ROW 1: 火花弹 (spark.png) ===== -->
+    <g transform="translate(4, 42)">
+      <rect x="0" y="0" width="976" height="45" fill="#1D1713"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/spark.png" xlink:href="../../spell_cards_composed/v1/inventory_64/spark.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">火花弹</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">142 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" fill="#D5C4AE">第 1 天</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+      <line x1="16" y1="45" x2="960" y2="45" stroke="#2D231B" stroke-width="1"/>
+    </g>
+
+    <!-- ===== ROW 2: 魔法箭 (arrow.png) ===== -->
+    <g transform="translate(4, 87)">
+      <rect x="0" y="0" width="976" height="45" fill="#17120F"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/arrow.png" xlink:href="../../spell_cards_composed/v1/inventory_64/arrow.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">魔法箭</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">86 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" fill="#D5C4AE">第 3 天</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+      <line x1="16" y1="45" x2="960" y2="45" stroke="#2D231B" stroke-width="1"/>
+    </g>
+
+    <!-- ===== ROW 3: 火焰弹 (fire.png) ===== -->
+    <g transform="translate(4, 132)">
+      <rect x="0" y="0" width="976" height="45" fill="#1D1713"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/fire.png" xlink:href="../../spell_cards_composed/v1/inventory_64/fire.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">火焰弹</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">54 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" fill="#D5C4AE">第 7 天</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+      <line x1="16" y1="45" x2="960" y2="45" stroke="#2D231B" stroke-width="1"/>
+    </g>
+
+    <!-- ===== ROW 4: 冰霜弹 (frost.png) ===== -->
+    <g transform="translate(4, 177)">
+      <rect x="0" y="0" width="976" height="45" fill="#17120F"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/frost.png" xlink:href="../../spell_cards_composed/v1/inventory_64/frost.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">冰霜弹</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">31 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" fill="#D5C4AE">第 9 天</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+      <line x1="16" y1="45" x2="960" y2="45" stroke="#2D231B" stroke-width="1"/>
+    </g>
+
+    <!-- ===== ROW 5: 双重施法 (double.png) ===== -->
+    <g transform="translate(4, 222)">
+      <rect x="0" y="0" width="976" height="45" fill="#1D1713"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/double.png" xlink:href="../../spell_cards_composed/v1/inventory_64/double.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">双重施法</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">24 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" fill="#D5C4AE">第 14 天</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+      <line x1="16" y1="45" x2="960" y2="45" stroke="#2D231B" stroke-width="1"/>
+    </g>
+
+    <!-- ===== ROW 6: 追踪 (homing.png) — Unknown first-use day shown as "—" ===== -->
+    <g transform="translate(4, 267)">
+      <polygon points="0,0 976,0 976,38 968,46 8,46 0,38" fill="#17120F"/>
+      <image href="../../spell_cards_composed/v1/inventory_64/homing.png" xlink:href="../../spell_cards_composed/v1/inventory_64/homing.png" x="22" y="3.5" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="76" y="28" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F4E7D3">追踪</text>
+      <text x="526" y="28" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F0DFC4">11 <tspan font-size="12.5" font-weight="normal" fill="#A69480">次</tspan></text>
+      <text x="756" y="28" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" fill="#8C7B6A">—</text>
+      <use href="#check-diamond" xlink:href="#check-diamond" transform="translate(888, 22.5)"/>
+      <text x="948" y="27.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A2CCA6">已计入</text>
+    </g>
+  </g>
+
+  <!-- ==================== BOTTOM PAGINATION & NAVIGATION BAR ==================== -->
+  <g transform="translate(148, 604)">
+    <!-- Left Return Button -->
+    <g transform="translate(0, 0)">
+      <polygon points="7,0 135,0 142,7 142,35 135,42 7,42 0,35 0,7" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="9,2.5 133,2.5 139.5,9 139.5,33 133,39.5 9,39.5 2.5,33 2.5,9" fill="none" stroke="#7A5E42" stroke-width="1.2"/>
+      <path d="M25,21 L16,21 M20,16 L15,21 L20,26" fill="none" stroke="#E8D6BE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="80" y="26.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" font-weight="bold" fill="#EFE0CA">返回装配</text>
+    </g>
+
+    <text x="160" y="26.5" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#9A8874">当前显示第 1–6 种 · 共已记录 12 种法术</text>
+
+    <!-- Right Pagination Controls -->
+    <!-- Prev Page (Disabled on Page 1) -->
+    <g transform="translate(624, 0)">
+      <polygon points="6,0 108,0 114,6 114,36 108,42 6,42 0,36 0,6" fill="#1C1612" stroke="#0E0907" stroke-width="2.2"/>
+      <polygon points="8,2 106,2 111.5,8 111.5,34 106,40 8,40 2.5,34 2.5,8" fill="none" stroke="#3D3127" stroke-width="1.1"/>
+      <path d="M23,16 L17,21 L23,26" fill="none" stroke="#6B5E52" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="64" y="26.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" fill="#6E6155">上一页</text>
+    </g>
+
+    <!-- Page Indicator Plaque -->
+    <g transform="translate(750, 0)">
+      <polygon points="6,0 102,0 108,6 108,36 102,42 6,42 0,36 0,6" fill="#15100D" stroke="#5C4630" stroke-width="1.8"/>
+      <text x="54" y="26.5" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="14" font-weight="bold" fill="#EBD39E">第 1 / 2 页</text>
+    </g>
+
+    <!-- Next Page (Active) -->
+    <g transform="translate(870, 0)">
+      <polygon points="6,0 108,0 114,6 114,36 108,42 6,42 0,36 0,6" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.4"/>
+      <polygon points="8,2.5 106,2.5 111.5,8 111.5,34 106,39.5 8,39.5 2.5,34 2.5,8" fill="none" stroke="#9B7748" stroke-width="1.3"/>
+      <text x="50" y="26.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" font-weight="bold" fill="#F2E2C9">下一页</text>
+      <path d="M91,16 L97,21 L91,26" fill="none" stroke="#F0CA70" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

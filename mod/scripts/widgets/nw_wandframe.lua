@@ -1,23 +1,22 @@
-local C=require("nw/constants/ui").nw_wandframe
+local C=require("nw/constants/arcane_ui")
 local Widget=require("widgets/widget")
 local Image=require("widgets/image")
 
-local Frame=Class(Widget,function(self)
+local Frame=Class(Widget,function(self,style,edge)
     Widget._ctor(self,"nw_wandframe")
+    style=style or "wand"
+    self.edge=edge or C.edges[style]
     self.pieces={}
     for row=1,3 do
         for col=1,3 do
-            local center=row==2 and col==2
-            local piece=self:AddChild(Image(center and "images/global.xml" or "images/nw_frame.xml",
-                center and "square.tex" or string.format("frame_%d_%d.tex",row,col)))
-            if center then piece:SetTint(unpack(C.fill_colour)) end
+            local piece=self:AddChild(Image(C.atlas,string.format("%s_%d_%d.tex",style,row,col)))
             piece:SetClickable(false)
             self.pieces[#self.pieces+1]=piece
         end
     end
 end)
 function Frame:SetSize(width,height)
-    local edge=C.edge
+    local edge=math.min(self.edge,(width-1)/2,(height-1)/2)
     local widths={edge,width-edge*2,edge}
     local heights={edge,height-edge*2,edge}
     local xs={-width/2+edge/2,0,width/2-edge/2}

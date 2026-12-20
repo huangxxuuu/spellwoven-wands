@@ -18,7 +18,8 @@ for row in range(3):
         x1,x2=edges[col:col+2];y1,y2=edges[row:row+2]
         ET.SubElement(entries,'Element',name=f'frame_{row+1}_{col+1}.tex',
             u1=str(x1/256),u2=str(x2/256),v1=str(1-y2/256),v2=str(1-y1/256))
-dest=ROOT/'mod/images'
+dest=ROOT/'outputs/legacy_hud'
+dest.mkdir(parents=True,exist_ok=True)
 ET.ElementTree(atlas).write(dest/'nw_frame.xml',encoding='utf-8',xml_declaration=True)
 converter=Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_tools/tools/bin/TextureConverter.exe")
 subprocess.run([str(converter),'--swizzle','--format','bc3','--platform','opengl','--premultiply',

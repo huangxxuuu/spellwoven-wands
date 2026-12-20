@@ -30,6 +30,7 @@ end
 function Widget:Hide() self.shown=false;if self.OnHide then self:OnHide() end end
 function Widget:Show() self.shown=true end
 function Widget:StartUpdating() end
+function Widget:MoveToBack() end
 function Widget:Kill() self.dead=true end
 function Widget:OnMouseButton() return false end
 function Widget:OnControl() return false end
@@ -42,7 +43,16 @@ local Image=Class(Widget,function(self,atlas,texture) Widget._ctor(self);self.te
 package.loaded["widgets/widget"]=Widget;package.loaded["widgets/image"]=Image
 local Button=Class(Widget,function(self) Widget._ctor(self) end)
 function Button:ForceImageSize(w,h) self:SetSize(w,h) end
-function Button:SetText(text) self.text=text end
+function Button:SetTextures(atlas,texture) self:SetTexture(atlas,texture) end
+function Button:SetImageNormalColour(...) self.normal={...} end
+function Button:SetImageFocusColour(...) self.focuscolour={...} end
+function Button:SetImageDisabledColour(...) self.disabled={...} end
+function Button:SetTextDisabledColour(...) self.textdisabled={...} end
+function Button:SetText(text)
+    self.text=self:AddChild(Widget())
+    self.text.string=text
+    self.text.GetRegionSize=function() return 64,24 end
+end
 function Button:SetTextSize(size) end
 function Button:SetFont(font) end
 function Button:SetTextColour(...) self.textcolour={...} end
@@ -96,22 +106,25 @@ panel.manual.onclick();assert(opened==1)
 panel.manual.focus=true
 assert(not panel:BeginWindowDrag(0,0))
 panel.manual.focus=false
-local gauge_width=panel.status.mana.size[1]
+local Layout=require("nw/hud_layout")
+local gauge_width=Layout.mana_width_for(120)
+local edge=require("nw/constants/arcane_ui").edges.wand
 for count=2,12 do
     capacity=count;panel:Refresh();panel:OnUpdate(.1)
     assert(#panel.row.spells==count and panel.status.mana.size[1]==gauge_width)
     assert(#panel.frame.pieces==9)
-    assert(panel.frame.pieces[5].texture=="square.tex" and panel.frame.pieces[5].tint[4]==1,
-        "all shared panels need an opaque solid center, without the old transparent bottom strip")
-    local width=require("nw/hud_layout").frame_width(count)
-    assert(panel.manual.pos.x-30>=-width/2+16 and panel.manual.pos.y+12<87-16,
-        "guide label overlaps decorative frame")
+    assert(panel.frame.pieces[5].texture=="wand_2_2.tex","missing wand frame center")
+    local width=Layout.frame_width(count,gauge_width)
+    local guide=panel.manual
+    assert(guide.pos.x-guide.size[1]/2==-width/2+edge,"guide must align with left inset")
+    assert(guide.pos.y+guide.size[2]/2<=panel.frame.pos.y+panel.frame.pieces[2].pos.y,
+        "guide overlaps top frame trim")
     assert(panel.manual.pos.y==panel.status.mana.pos.y and panel.manual.pos.y==panel.status.cast.pos.y)
-    assert(panel.manual.pos.x+30<=panel.status.edit.pos.x-13-4,
+    assert(guide.pos.x+guide.size[1]/2<=panel.status.edit.pos.x-panel.status.edit.size[1]/2-6,
         "guide label overlaps edit indicator")
     for row=1,3 do
         local a,b,c=unpack(panel.frame.pieces,(row-1)*3+1,row*3)
-        assert(a.size[1]==16 and c.size[1]==16 and b.size[1]==width-32)
+        assert(a.size[1]==edge and c.size[1]==edge and b.size[1]==width-2*edge)
         assert(a.pos.x+a.size[1]/2==b.pos.x-b.size[1]/2)
         assert(b.pos.x+b.size[1]/2==c.pos.x-c.size[1]/2,"frame seam is open")
     end
@@ -135,7 +148,7 @@ assert(math.abs(last.x-.65625)<.001 and math.abs(last.y-(305/720))<.001,"drag ig
 -- A full wand and a smaller screen must be clamped without losing user intent.
 capacity=12;panel.saved_position={version=1,x=.99,y=.99};panel:Refresh()
 local p,s=panel:GetWorldPosition(),panel:GetScale()
-local width,bottom,top=require("nw/hud_layout").bounds(12)
+local width,bottom,top=Layout.bounds(12,gauge_width)
 assert(p.x+width*s.x/2<=sw-5.99 and p.y+top*s.y<=sh-5.99)
 sw,sh=900,600;panel:OnUpdate(.1);p=panel:GetWorldPosition();s=panel:GetScale()
 assert(p.x-width*s.x/2>=5.99 and p.x+width*s.x/2<=sw-5.99)

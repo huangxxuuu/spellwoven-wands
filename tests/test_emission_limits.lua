@@ -7,6 +7,7 @@ require("nw/limit_feedback").limited=function(owner) feedbacks[#feedbacks+1]=own
 DEGREES=math.pi/180;FRAMES=1/30
 GetTime=function() return 0 end
 local shots={}
+local fail_launch
 local owner={userid="KU_owner",GUID=1,IsValid=function() return true end,components={},
     Transform={GetWorldPosition=function() return 0,0,0 end}}
 SpawnPrefab=function(name)
@@ -19,6 +20,7 @@ SpawnPrefab=function(name)
         for _,fn in ipairs(self.events.onremove or {}) do fn(self) end
     end
     function e:Launch(_,p,_,_,_,_,cleanup)
+        if fail_launch and p.id==fail_launch then error("interrupted "..p.id) end
         self.p=p;self._shot={};self:ListenForEvent("onremove",cleanup)
         if p.kind=="field" then cleanup() end -- saved placements release old projectile bookkeeping immediately
     end
@@ -114,4 +116,24 @@ assert(component:Cast(owner,{x=5,z=0},prepared))
 assert(#shots==25 and component.data.runtime.mana==mana-prepared.mana_spent)
 assert(component.data.runtime.remaining_cast>0 and component.data.runtime==prepared.next_state)
 clear();E.set_projectile_limit(0)
+-- A failed first launch costs only the failure cooldown. Once a shot is
+-- live, keep it and commit the plan once instead of allowing a free retry.
+for _,id in ipairs({"spark","arrow"}) do
+    fail_launch=id
+    component.data=wand({"double","spark","arrow"})
+    component.data.config_revision=1
+    local initial=component.data.runtime
+    local ok,_,plan=component:CanCast(owner)
+    assert(ok and plan.projectile_count==2)
+    local success,reason=component:Cast(owner,{x=5,z=0},plan)
+    if id=="spark" then
+        assert(not success and reason=="SPAWN_FAILED" and E.stats()==0)
+        assert(component.data.runtime==initial and initial.mana==component.data.stats.mana_max)
+        assert(initial.remaining_cast==require("nw/constants/wands").cast.failure_cooldown)
+    else
+        assert(success and E.stats()==1 and shots[1].valid and not shots[2].valid)
+        assert(component.data.runtime==plan.next_state and component.data.runtime.mana==initial.mana-plan.mana_spent)
+    end
+    clear()
+end
 print("emission limits: every numeric tier, partial/full suppression, live payload replay, trillion-copy bounded work, stable owners, runtime depth, shared fields and real wand cost commit")

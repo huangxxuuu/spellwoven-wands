@@ -1,0 +1,22 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2160" height="2160" viewBox="0 0 2160 2160" font-family="Microsoft YaHei,SimSun,sans-serif"><title>界面排版对照 · 左侧按现版布局绘制，右侧为第三稿，均为设计示意</title>
+<rect width="2160" height="2160" fill="#110e0b"/>
+<g transform="translate(0 0)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="personal-current.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#b6a78f" text-anchor="middle" >个人设置　/　现版示意　  996 × 600</text>
+</g>
+<g transform="translate(1080 0)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="personal-v3.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#e6c585" text-anchor="middle" >个人设置　/　第三稿　  896 × 560</text>
+</g>
+<g transform="translate(0 720)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="performance-current.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#b6a78f" text-anchor="middle" >全局性能设置　/　现版示意　  996 × 600</text>
+</g>
+<g transform="translate(1080 720)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="performance-v3.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#e6c585" text-anchor="middle" >全局性能设置　/　第三稿　  896 × 560</text>
+</g>
+<g transform="translate(0 1440)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="guide-current.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#b6a78f" text-anchor="middle" >向导　/　现版示意　  996 × 600</text>
+</g>
+<g transform="translate(1080 1440)"><svg width="1080" height="720" viewBox="100 0 1080 720" overflow="hidden"><image width="1280" height="720" xlink:href="guide-v3.png"/></svg>
+<text x="540" y="36.14" font-size="20" fill="#e6c585" text-anchor="middle" >向导　/　第三稿　  896 × 560</text>
+</g>
+<path d="M1080 0v2160 M0 720h2160 M0 1440h2160" stroke="#463622" stroke-width="2"/>
+</svg>

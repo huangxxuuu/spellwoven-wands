@@ -79,16 +79,24 @@ for name,entries in pairs(signature) do
     end
 end
 
-function M.material_pool(materials,group)
-    local ids,seen={},{}
-    local function add(material)
-        for _,id in ipairs(Rules.by_material[material] or {}) do
-            if not seen[id] then ids[#ids+1]=id;seen[id]=true end
-        end
+local function append_unique(ids,seen,entries)
+    if not entries then return seen end
+    seen=seen or {}
+    for _,id in ipairs(entries) do
+        if not seen[id] then ids[#ids+1]=id;seen[id]=true end
     end
-    for material in pairs(materials) do add(material) end
-    if group=="A" then add("nw_beast_core") end
-    table.sort(ids)
+    return seen
+end
+
+function M.material_pool(materials,group)
+    -- Dynamic loot and material associations are resolved on every payout.
+    -- Unrelated materials need neither a placeholder list nor a seen set.
+    local ids,seen={}
+    for material in pairs(materials) do
+        seen=append_unique(ids,seen,Rules.by_material[material])
+    end
+    if group=="A" then append_unique(ids,seen,Rules.by_material.nw_beast_core) end
+    if #ids>1 then table.sort(ids) end
     return ids
 end
 
@@ -100,18 +108,18 @@ end
 local function loose_pool(pool,source)
     local engravings=engravings_by_source[source]
     if not engravings then return pool end
-    local cards,seen={},{}
+    -- Most creatures add a single engraving. Keep the wand's material pool
+    -- untouched, including any duplicate entries supplied by a caller.
+    local cards={}
+    local single=engravings[1]
+    local seen=engravings[2] and {}
     for _,id in ipairs(pool) do
         cards[#cards+1]=id
-        seen[id]=true
+        if seen then seen[id]=true elseif id==single then single=nil end
     end
-    for _,id in ipairs(engravings) do
-        if not seen[id] then
-            cards[#cards+1]=id
-            seen[id]=true
-        end
-    end
-    table.sort(cards)
+    if seen then append_unique(cards,seen,engravings)
+    elseif single then cards[#cards+1]=single end
+    if #cards>1 then table.sort(cards) end
     return cards
 end
 
@@ -144,10 +152,12 @@ local function variant(id,rate,rng)
     if r<rate then return id.."_hit" elseif r<2*rate then return id.."_timer" end
     return id
 end
-local function loose_card(name,group,pool,mult,rng)
+local function loose_card(name,group,pool,mult,rng,source)
     if mult<=0 then return end
-    local base=card_budget(name,group)
+    pool=loose_pool(pool,source)
     local sig=signature[name]
+    if not sig and not pool[1] then return end
+    local base=card_budget(name,group)
     local s=sig and sig.total or 0
     local chance=s+(base-s)*math.min(1,total_weight(pool))
     if chance==0 then return end
@@ -172,7 +182,7 @@ function M.roll(name,rule,pool,cardmult,wandmult,rng,engraving_source)
     elseif rule.dustchance and rng()<rule.dustchance then
         reward.dust=rule.dust
     end
-    reward.card=loose_card(name,group,loose_pool(pool,engraving_source or name),cardmult,rng)
+    reward.card=loose_card(name,group,pool,cardmult,rng,engraving_source or name)
     return reward
 end
 
@@ -199,13 +209,18 @@ end
 
 function M.wand_cards(theme,capacity,rng,mana_max)
     mana_max=mana_max or math.huge
-    local attack,pool,seen={},{},{}
+    local attack,pool={},{}
+    local materials=theme.material_pool
+    local seen=materials and materials[1] and {}
     for _,id in ipairs(theme.cards) do
         if bullets[id] then attack[#attack+1]=id end
-        pool[#pool+1]=id;seen[id]=true
+        pool[#pool+1]=id
+        if seen then seen[id]=true end
     end
-    for _,id in ipairs(theme.material_pool or {}) do
-        if not seen[id] then pool[#pool+1]=id end
+    if seen then
+        for _,id in ipairs(materials) do
+            if not seen[id] then pool[#pool+1]=id end
+        end
     end
     local carrier=pick(attack,rng)
     if rng()<specials[theme.group] then

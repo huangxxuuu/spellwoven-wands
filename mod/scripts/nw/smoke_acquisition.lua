@@ -137,7 +137,7 @@ function M.run(x,z,starting_wand)
         if row.count>1 then assert(built.components.stackable:StackSize()==row.count) end
         built:Remove()
     end
-    assert(weapon_count==63,"NW_CRAFT: weapon recipe split")
+    assert(weapon_count==62,"NW_CRAFT: weapon recipe split")
     for _,station in ipairs({bench,engraver}) do
         player.Transform:SetPosition(station.Transform:GetWorldPosition())
         builder:EvaluateTechTrees()
@@ -154,7 +154,7 @@ function M.run(x,z,starting_wand)
         assert(#slots==index)
     end
     print("NW_STATION_RECIPES_PASS: both stations contain real recipes only")
-    print("NW_STATIONS_PASS: crafted both stations and all recipes, 63 exclusive weapon cards")
+    print("NW_STATIONS_PASS: crafted both stations and all recipes, 62 exclusive weapon cards")
     local gem= give("redgem",1)
     give("goldnugget",1)
     player.Transform:SetPosition(x+20,0,z)
@@ -170,11 +170,31 @@ function M.run(x,z,starting_wand)
     bear:ListenForEvent("loot_prefab_spawned",function(_,data)
         if data.loot.prefab:sub(1,3)=="nw_" then table.insert(drops,data.loot) end
     end)
+    local first=require("nw/first_boss_reward")
+    local eligible={}
+    for _,p in ipairs(AllPlayers) do
+        local receipt=p.components.nw_firstboss
+        if receipt and not receipt.claimed and p:IsValid() and not p:IsInLimbo()
+            and p:GetDistanceSqToInst(bear)<=first.radius^2 then eligible[#eligible+1]=receipt end
+    end
     bear.components.health:ForceKill()
+    local paid=#drops
     bear:PushEvent("death")
-    assert((#drops==3 or #drops==4) and bear.components.nw_rewarded,"NW_LOOT: epic encounter did not settle exactly once")
+    TheWorld:PushEvent("entity_death",{inst=bear})
+    assert(#drops==paid and bear.components.nw_rewarded,"NW_LOOT: epic encounter did not settle exactly once")
     local loot={}
-    for _,item in ipairs(drops) do loot[item.prefab]=item end
+    local bonuses,ordinary=0,0
+    for _,item in ipairs(drops) do
+        if item.prefab=="nw_spellcard" then
+            if item.source=="first_boss:mutatedbearger" then bonuses=bonuses+1
+            else assert(item.source=="mutatedbearger");ordinary=ordinary+1 end
+        else
+            assert(not loot[item.prefab],"NW_LOOT: duplicate "..item.prefab)
+            loot[item.prefab]=item
+        end
+    end
+    assert(bonuses==#eligible and ordinary<=1 and paid==3+bonuses+ordinary,"NW_LOOT: normal and first-boss rewards")
+    for _,receipt in ipairs(eligible) do assert(receipt.claimed,"NW_LOOT: missing first-boss receipt") end
     assert(loot.nw_wand.components.nw_wand.data.tier==4 and loot.nw_overlord_core.components.stackable:StackSize()==1)
     assert(loot.nw_dust.components.stackable:StackSize()==16)
     assert(loot.nw_wand.components.nw_wand:PreviewCast().projectile_count>0)

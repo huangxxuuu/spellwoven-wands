@@ -1,11 +1,14 @@
 local C=require("nw/constants/performance").trail
+-- An unlimited burst must not permanently size the spare record list.
+local MAX_SPARES=C.options[#C.options]
 local M={limit=0,options=require("nw/util").copy(C.options),key="nw_weave_trail_limit_v1"}
 local allowed={};for _,limit in ipairs(M.options) do allowed[limit]=true end
 local legacy=C.legacy
 local function normalize(limit) return allowed[limit] and limit or legacy[limit] end
-local loaded,loading,revision=false,false,0
-local waiters={}
-local writing,queued=false,nil
+local preference=require("nw/client_preference").new(M.key,function(value)
+    local n=normalize(tonumber(value))
+    if n~=nil then M.configure(n) end
+end)
 
 local function owner_userid(source)
     if not source then return "" end
@@ -25,10 +28,16 @@ end
 function M.can_emit(source,count)
     if M.limit==0 then return true end
     local pool=TheWorld and TheWorld._nw_trail_budget
-    return (pool and pool.count or 0)+(count or 1)<=M.ceiling(source)
+    local needed=(pool and pool.count or 0)+(count or 1)
+    -- Below the common threshold everyone fits. Only the last quarter
+    -- requires reading a replicated owner, which can change between frames.
+    if needed>M.limit then return false end
+    if needed<=math.floor(M.limit*C.other_fraction) then return true end
+    return needed<=M.ceiling(source)
 end
 
 local function close(pool)
+    pool.free,pool.spares=nil,0
     if pool.world.RemoveEventCallback then pool.world:RemoveEventCallback("onremove",pool.onremove) end
     if pool.world._nw_trail_budget==pool then pool.world._nw_trail_budget=nil end
 end
@@ -39,7 +48,14 @@ function M.remove(part)
     local pool=record.pool
     pool.parts[part]=nil;part._trail_record=nil
     pool.count=pool.count-1
-    record.dispose(part)
+    local dispose=record.dispose
+    record.dispose,record.pool,record.born=nil,nil,nil
+    if pool.spares<MAX_SPARES then
+        record.next=pool.free
+        pool.free=record
+        pool.spares=pool.spares+1
+    end
+    dispose(part)
     if pool.count==0 then close(pool) end
 end
 
@@ -48,36 +64,17 @@ function M.configure(limit)
 end
 function M.install(env,G)
     if not G.TheNet:IsDedicated() then
-        if not loaded then M.configure(env.GetModConfigData("client_trail_limit",true)) end
+        if not preference.loaded then M.configure(env.GetModConfigData("client_trail_limit",true)) end
         M.load()
     end
 end
 function M.load(callback)
-    if loaded then if callback then callback() end;return end
-    if callback then waiters[#waiters+1]=callback end
-    if loading then return end
-    loading=true
-    local at=revision
-    TheSim:GetPersistentString(M.key,function(ok,value)
-        local n=ok and normalize(tonumber(value)) or nil
-        if at==revision and n~=nil then M.configure(n) end
-        loaded,loading=true,false
-        local callbacks=waiters;waiters={}
-        for _,fn in ipairs(callbacks) do fn() end
-    end,false)
-end
-local function flush()
-    if writing or queued==nil then return end
-    writing=true
-    local value=queued;queued=nil
-    TheSim:SetPersistentString(M.key,tostring(value),false,function()
-        writing=false;flush()
-    end)
+    preference:load(callback)
 end
 function M.set(value)
     if not allowed[value] then return false end
-    revision=revision+1;loaded=true;M.configure(value)
-    queued=value;flush()
+    M.configure(value)
+    preference:save(value)
     return true
 end
 function M.clear()
@@ -90,15 +87,26 @@ function M.track(part,born,dispose)
     if record then record.born=born;return end
     local pool=TheWorld._nw_trail_budget
     if not pool then
-        pool={world=TheWorld,parts={},count=0}
+        pool={world=TheWorld,parts={},count=0,spares=0}
         TheWorld._nw_trail_budget=pool
         pool.onremove=function()
-            while next(pool.parts) do M.remove(next(pool.parts)) end
-            close(pool)
+            -- Repeated next(parts) from the start scans past the same empty
+            -- hash slots on every disposal. Deleting the current key is safe.
+            while pool.count>0 do
+                for p in pairs(pool.parts) do M.remove(p) end
+            end
+            if pool.world._nw_trail_budget==pool then close(pool) end
         end
         if TheWorld.ListenForEvent then TheWorld:ListenForEvent("onremove",pool.onremove) end
     end
-    part._trail_record={pool=pool,dispose=dispose,born=born}
+    record=pool.free
+    if record then
+        pool.free=record.next
+        pool.spares=pool.spares-1
+        record.next=nil
+    else record={} end
+    record.pool,record.dispose,record.born=pool,dispose,born
+    part._trail_record=record
     pool.parts[part]=true;pool.count=pool.count+1
 end
 return M

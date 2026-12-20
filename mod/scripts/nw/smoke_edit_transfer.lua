@@ -8,14 +8,18 @@ function M.run(x,z)
     spawn("nw_workbench")
     local wand=spawn("nw_wand");local cmp=wand.components.nw_wand
     cmp:InitializePrototype();inv:Equip(wand)
-    local E=require("nw/editing")
+    local slots=wand.components.container
+    inv:Open();slots:Open(player)
     local function load(id)
         local d=cmp.data;d.cards={require("nw/wand_factory").card(id,"debug"),false,false,false}
         d.runtime=require("nw/compiler").initial(d.cards,d.stats,1)
         d.config_revision=d.config_revision+1;cmp:Sync()
         return d.cards[1]
     end
-    local function shift() return E.commit(player,wand,1,nil,cmp.data.config_revision,false) end
+    local function shift()
+        slots:MoveItemFromAllOfSlot(1,player,player)
+        return not slots:GetItemInSlot(1)
+    end
     local function card(id,count)
         local e=spawn("nw_spellcard");e:SetSpell(id);e.components.stackable:SetStackSize(count);return e
     end
@@ -37,19 +41,19 @@ function M.run(x,z)
     load("spark");assert(shift() and bagstack.components.stackable:StackSize()==40,"NW_TRANSFER: full backpack must merge")
     original=load("spark");local revision=cmp.data.config_revision
     local previous=inv.ignorefull
-    local ok,why=shift()
-    assert(not ok and why=="INVENTORY_FULL" and cmp.data.cards[1]==original and cmp.data.config_revision==revision,
+    local ok=shift()
+    assert(not ok and cmp.data.cards[1]==original and cmp.data.config_revision==revision,
         "NW_TRANSFER: full destination lost source card")
     assert(not inv:GetActiveItem() and inv.ignorefull==previous,"NW_TRANSFER: failed shift changed cursor/flags")
 
     bagstack:SetSpell("frost");bagstack.components.stackable:SetStackSize(39)
     load("frost");local input=card("fire",2);inv:GiveActiveItem(input)
-    assert(E.commit(player,wand,1,input,cmp.data.config_revision,true),"NW_TRANSFER: stacked cursor replacement failed")
+    slots:SwapOneOfActiveItemWithSlot(1,player)
     assert(cmp.data.cards[1].spell_id=="fire" and inv:GetActiveItem()==input and input.components.stackable:StackSize()==1
         and bagstack.components.stackable:StackSize()==40,"NW_TRANSFER: replacement split/merge lost cards")
     input.components.stackable:SetStackSize(2);original=load("frost");revision=cmp.data.config_revision
-    ok,why=E.commit(player,wand,1,input,revision,true)
-    assert(not ok and why=="INVENTORY_FULL" and cmp.data.cards[1]==original
+    slots:SwapOneOfActiveItemWithSlot(1,player)
+    assert(cmp.data.cards[1]==original and cmp.data.config_revision==revision
         and inv:GetActiveItem()==input and input.components.stackable:StackSize()==2,"NW_TRANSFER: full replacement rollback")
     for i=#made,1,-1 do if made[i]:IsValid() then made[i]:Remove() end end
     print("NW_TRANSFER_PASS: main/backpack merge, backpack slot, full rejection, cursor stack replacement and rollback")

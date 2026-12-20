@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1280" height="2160" viewBox="0 0 1280 2160">
+  <defs>
+    <!-- Artboard Backdrop: Very Subtle Deep Charcoal-Brown Radial Dark Field -->
+    <radialGradient id="boardBg" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#251E19"/>
+      <stop offset="68%" stop-color="#171310"/>
+      <stop offset="100%" stop-color="#100D0B"/>
+    </radialGradient>
+
+    <!-- Hand-Carved Warm Dark Wood & Brass Materials -->
+    <linearGradient id="woodFrameV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#684A32"/>
+      <stop offset="16%" stop-color="#533925"/>
+      <stop offset="86%" stop-color="#422C1C"/>
+      <stop offset="100%" stop-color="#2F1E13"/>
+    </linearGradient>
+    <linearGradient id="modalInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#221B16"/>
+      <stop offset="50%" stop-color="#1C1612"/>
+      <stop offset="100%" stop-color="#16110E"/>
+    </linearGradient>
+    <linearGradient id="headerBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2F241B"/>
+      <stop offset="100%" stop-color="#221913"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2D284"/>
+      <stop offset="48%" stop-color="#CC983C"/>
+      <stop offset="100%" stop-color="#845B1D"/>
+    </linearGradient>
+    <linearGradient id="crimsonCloth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#96303D"/>
+      <stop offset="55%" stop-color="#74212C"/>
+      <stop offset="100%" stop-color="#4A121A"/>
+    </linearGradient>
+    <linearGradient id="woodBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#493629"/>
+      <stop offset="50%" stop-color="#3A2B20"/>
+      <stop offset="100%" stop-color="#291E16"/>
+    </linearGradient>
+    <linearGradient id="goldBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#BA8732"/>
+      <stop offset="45%" stop-color="#9E6E24"/>
+      <stop offset="100%" stop-color="#6B4713"/>
+    </linearGradient>
+    <linearGradient id="crimsonSecondaryBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5B262B"/>
+      <stop offset="55%" stop-color="#471C21"/>
+      <stop offset="100%" stop-color="#331317"/>
+    </linearGradient>
+    <linearGradient id="arrowStatic" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E7CA88"/>
+      <stop offset="55%" stop-color="#C89D4E"/>
+      <stop offset="100%" stop-color="#8C6526"/>
+    </linearGradient>
+    <linearGradient id="arrowFocus" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="48%" stop-color="#F2C864"/>
+      <stop offset="100%" stop-color="#B88224"/>
+    </linearGradient>
+    <radialGradient id="stationGround" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B0807" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#0E0A08" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#17120F" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Reusable 4-Point Compass Star on Crimson Banner -->
+    <g id="compass-star">
+      <circle cx="0" cy="0" r="12.5" fill="none" stroke="#D9A84C" stroke-width="1.6"/>
+      <polygon points="0,-16.5 3.1,-3.6 15.5,0 3.1,3.6 0,16.5 -3.1,3.6 -15.5,0 -3.1,-3.6" fill="#E9C36A" stroke="#140E0A" stroke-width="1.8" stroke-linejoin="round"/>
+      <polygon points="0,-16.5 3.1,-3.6 0,0 -3.1,-3.6" fill="#FFF0BE"/>
+      <polygon points="0,0 15.5,0 3.1,3.6" fill="#B57E27"/>
+      <circle cx="0" cy="0" r="2.6" fill="#74212C" stroke="#140E0A" stroke-width="1.3"/>
+    </g>
+
+    <!-- Chunky Hand-Drawn DST Cream-Gold Spinner Arrows (Static & Focus) -->
+    <!-- Left Arrow (centered 0,0) -->
+    <g id="arrow-left">
+      <path d="M9,-11 L-10,0 L9,11 L5,3 L5,-3 Z" fill="url(#arrowStatic)" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Deep brown inner facet shadow -->
+      <path d="M8,10 L-8,0 L4,2.5 Z" fill="#593B16" opacity="0.65"/>
+      <!-- Short cream highlight on upper bevel -->
+      <path d="M5,-7.5 L-4,-1.8" stroke="#FFF2C8" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <!-- Right Arrow (centered 0,0) -->
+    <g id="arrow-right">
+      <path d="M-9,-11 L10,0 L-9,11 L-5,3 L-5,-3 Z" fill="url(#arrowStatic)" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-8,10 L8,0 L-4,2.5 Z" fill="#593B16" opacity="0.65"/>
+      <path d="M-5,-7.5 L4,-1.8" stroke="#FFF2C8" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <!-- Focused Left Arrow (Bright Warm Gold) -->
+    <g id="arrow-left-focus">
+      <path d="M10,-12 L-11,0 L10,12 L5.5,3.2 L5.5,-3.2 Z" fill="url(#arrowFocus)" stroke="#0E0907" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M8.5,10.5 L-9,0 L4.5,2.8 Z" fill="#6E4914" opacity="0.58"/>
+      <path d="M6,-8.5 L-5,-2" stroke="#FFFBE0" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <!-- Focused Right Arrow (Bright Warm Gold) -->
+    <g id="arrow-right-focus">
+      <path d="M-10,-12 L11,0 L-10,12 L-5.5,3.2 L-5.5,-3.2 Z" fill="url(#arrowFocus)" stroke="#0E0907" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M-8.5,10.5 L9,0 L-4.5,2.8 Z" fill="#6E4914" opacity="0.58"/>
+      <path d="M-6,-8.5 L5,-2" stroke="#FFFBE0" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Hand-Inked Divider with Small Center Diamond (x=76..820) -->
+    <g id="thin-divider">
+      <line x1="76" y1="0" x2="438" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+      <polygon points="448,-4 453,0 448,4 443,0" fill="#9E773B" stroke="#120C09" stroke-width="1.1"/>
+      <line x1="458" y1="0" x2="820" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+    </g>
+
+    <!-- ==================== SHARED MODAL SHELL (896 x 560, local origin 0,0) ==================== -->
+    <g id="modal-shell">
+      <!-- Restrained Soft Grounded Drop Shadow -->
+      <polygon points="22,12 882,12 899,29 899,553 882,570 22,570 5,553 5,29" fill="#070504" opacity="0.52"/>
+
+      <!-- Hanging Purple Bookmark Peeking Under Bottom-Right Edge -->
+      <g transform="translate(822, 551)">
+        <polygon points="-12,-6 12,-6 15,34 0,21 -14,34" fill="#5D2B78" stroke="#0E0907" stroke-width="2.8" stroke-linejoin="round"/>
+        <polygon points="-8,-6 -3.5,-6 -4.5,23 -9,27" fill="#7D419E" opacity="0.62"/>
+        <polygon points="0,10 6,18 0,26 -6,18" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="1.8"/>
+        <path d="M-2,15 L1,13" stroke="#FFF2C2" stroke-width="1.1" stroke-linecap="round"/>
+        <circle cx="0" cy="18" r="1.9" fill="#2A1238"/>
+      </g>
+
+      <!-- Outer Hand-Carved Wood Frame (896x560, visible rim ~14-15px, outer ink 3.5px, slightly uneven chamfers) -->
+      <path d="M16,0 L879,0 L896,17 L896,543 L879,560 L17,560 L0,544 L0,16 Z" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Top & Side Bevel Highlights / Lower Bevel Shadow -->
+      <path d="M19,4.5 L876,4.5 L891,19" fill="none" stroke="#856243" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M5,541 L20,555.5 L876,555.5" fill="none" stroke="#20140C" stroke-width="2" stroke-linecap="round"/>
+      <!-- Short Uneven Hand-Cut Wood Grain & Dry-Brush Ink Notches -->
+      <path d="M158,3 L192,3 M244,1 L250,9 M428,4 L464,4 M662,1 L657,9 M736,3 L774,3" stroke="#180F0A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M2,138 L9,143 M6,162 L6,196 M2,396 L9,391 M6,418 L6,456" stroke="#180F0A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M894,152 L887,157 M890,178 L890,214 M894,382 L887,377 M890,410 L890,448" stroke="#180F0A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M172,554 L214,554 M332,559 L338,551 M584,554 L622,554 M724,559 L719,551" stroke="#180F0A" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Subtle warm wood speculars along rails -->
+      <path d="M108,5.5 L142,5.5 M782,5.5 L822,5.5 M7,96 L7,124 M889,98 L889,128" stroke="#9B7450" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+
+      <!-- Inner Modal Field (14-15px inset from outer frame) -->
+      <path d="M22,14 L874,14 L882,22 L882,538 L874,546 L22,546 L14,538 L14,22 Z" fill="url(#modalInner)" stroke="#120C09" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Thin Inner Antique Brass Hairline (1.2px) -->
+      <path d="M25,18 L871,18 L878,25 L878,535 L871,542 L25,542 L18,535 L18,25 Z" fill="none" stroke="#6B4F2A" stroke-width="1.2" opacity="0.72"/>
+
+      <!-- Four Inset Brass Corner Clasps with Rivets & Short Metallic Highlights -->
+      <!-- Top-Left -->
+      <polygon points="-1,16 15,-1 46,-1 46,11 21,11 11,21 11,46 -1,46" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M17,2.5 L40,2.5 M3,18 L14,6 M3,20 L3,31" fill="none" stroke="#FFF2C4" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="35" cy="5" r="2.2" fill="#3B260F"/><circle cx="34.4" cy="4.4" r="0.8" fill="#F8E2A0"/>
+      <circle cx="5" cy="35" r="2.2" fill="#3B260F"/><circle cx="4.4" cy="34.4" r="0.8" fill="#F8E2A0"/>
+      <!-- Top-Right -->
+      <polygon points="897,16 881,-1 850,-1 850,11 875,11 885,21 885,46 897,46" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M856,2.5 L879,2.5 M882,6 L893,18" fill="none" stroke="#FFF2C4" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="861" cy="5" r="2.2" fill="#3B260F"/><circle cx="860.4" cy="4.4" r="0.8" fill="#F8E2A0"/>
+      <circle cx="891" cy="35" r="2.2" fill="#3B260F"/><circle cx="890.4" cy="34.4" r="0.8" fill="#F8E2A0"/>
+      <!-- Bottom-Left -->
+      <polygon points="-1,544 15,561 46,561 46,549 21,549 11,539 11,514 -1,514" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M3,522 L3,539 M18,552 L40,552" fill="none" stroke="#F8E09B" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="35" cy="555" r="2.2" fill="#3B260F"/><circle cx="5" cy="525" r="2.2" fill="#3B260F"/>
+      <!-- Bottom-Right -->
+      <polygon points="897,544 881,561 850,561 850,549 875,549 885,539 885,514 897,514" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M893,522 L893,539 M856,552 L878,552" fill="none" stroke="#F8E09B" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="861" cy="555" r="2.2" fill="#3B260F"/><circle cx="891" cy="525" r="2.2" fill="#3B260F"/>
+
+      <!-- Header Band (y=18..75) -->
+      <polygon points="18,25 25,18 871,18 878,25 878,75 18,75" fill="url(#headerBar)"/>
+      <line x1="18" y1="75" x2="878" y2="75" stroke="#0E0907" stroke-width="2.6"/>
+      <line x1="18" y1="77" x2="878" y2="77" stroke="#75562A" stroke-width="1.1" opacity="0.62"/>
+
+      <!-- Left Crimson Compass Hanging Banner (center x=54) -->
+      <g transform="translate(54, 14)">
+        <path d="M-21,-8 L21,-8 L24,56 L10,45 L0,63 L-10,45 L-23,56 Z" fill="url(#crimsonCloth)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M-16,-8 L-16,47 M16,-8 L16,47" stroke="#B68336" stroke-width="1.1" opacity="0.65"/>
+        <path d="M-9,10 C-7,23 -10,35 -12,44" fill="none" stroke="#451018" stroke-width="1.8" opacity="0.65"/>
+        <use href="#compass-star" xlink:href="#compass-star" transform="translate(0, 20) scale(0.92)"/>
+      </g>
+
+      <!-- Window Title: 织法之杖 (KaiTi 29) -->
+      <text x="90" y="56" font-family="KaiTi, STKaiti, 'Microsoft YaHei', SimSun, serif" font-size="29" font-weight="bold" fill="#F7ECD8" letter-spacing="1.5">织法之杖</text>
+
+      <!-- Top-Right Close Button X -->
+      <g transform="translate(834, 29)">
+        <polygon points="6,0 28,0 34,6 34,28 28,34 6,34 0,28 0,6" fill="#3B2320" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="7.5,2 26.5,2 32,7.5 32,26.5 26.5,32 7.5,32 2,26.5 2,7.5" fill="none" stroke="#8C5949" stroke-width="1.1"/>
+        <path d="M11,11 L23,23 M23,11 L11,23" stroke="#F0DFCA" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+
+      <!-- Single Quiet Inner Recessed Board (x=32..864, y=84..484 -> 832x400) -->
+      <polygon points="41,84 855,84 864,93 864,475 855,484 41,484 32,475 32,93" fill="#17120F" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="43,87 853,87 861,95 861,473 853,481 43,481 35,473 35,95" fill="none" stroke="#3B2E22" stroke-width="1" opacity="0.85"/>
+
+      <!-- Bottom Right Equidistant Wood Buttons (y=514 center): 资料站 & 关闭 -->
+      <!-- 资料站 (x=576..712, y=495..533) -->
+      <g transform="translate(576, 495)">
+        <polygon points="7,0 129,0 136,7 136,31 129,38 7,38 0,31 0,7" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="9,2.5 127,2.5 133.5,9 133.5,29 127,35.5 9,35.5 2.5,29 2.5,9" fill="none" stroke="#7E6245" stroke-width="1.1"/>
+        <path d="M16,4.5 L52,4.5" stroke="#B5946E" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+        <text x="68" y="25.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" font-weight="bold" fill="#F2E4CE">资料站</text>
+      </g>
+      <!-- 关闭 (x=728..864, y=495..533) -->
+      <g transform="translate(728, 495)">
+        <polygon points="7,0 129,0 136,7 136,31 129,38 7,38 0,31 0,7" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="9,2.5 127,2.5 133.5,9 133.5,29 127,35.5 9,35.5 2.5,29 2.5,9" fill="none" stroke="#7E6245" stroke-width="1.1"/>
+        <path d="M16,4.5 L52,4.5" stroke="#B5946E" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+        <text x="68" y="25.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" font-weight="bold" fill="#F2E4CE">关闭</text>
+      </g>
+    </g>
+
+    <!-- Reusable Active & Inactive Tab Shapes (width 176) -->
+    <!-- Active Tab: bottom merges cleanly into content, top edge has short antique-gold bevel highlight -->
+    <g id="tab-active-bg">
+      <polygon points="7,0 169,0 176,8 176,54 0,54 0,8" fill="#231B16" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- Short antique-gold top bevel plane -->
+      <polygon points="9,2 167,2 172,7 172,10.5 4,10.5 4,7" fill="url(#brassGrad)"/>
+      <path d="M18,4.5 L88,4.5" stroke="#FFF4CC" stroke-width="1.4" stroke-linecap="round"/>
+      <!-- Merge bottom edge smoothly across header divider -->
+      <rect x="2.5" y="48" width="171" height="9" fill="#201914"/>
+    </g>
+    <!-- Inactive Tab: visibly darker and recessed -->
+    <g id="tab-inactive-bg">
+      <polygon points="6,0 170,0 176,7 176,47 0,47 0,7" fill="#18130F" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M9,2.5 L167,2.5" stroke="#4D3B2B" stroke-width="1.1" opacity="0.8"/>
+    </g>
+  </defs>
+
+  <!-- ======================================================================================== -->
+  <!-- ARTBOARD 1 (0, 0) : 个人设置 (Personal Settings)                                          -->
+  <!-- ======================================================================================== -->
+  <g transform="translate(0, 0)">
+    <rect x="0" y="0" width="1280" height="720" fill="url(#boardBg)"/>
+
+    <g transform="translate(192, 80)">
+      <use href="#modal-shell" xlink:href="#modal-shell"/>
+
+      <!-- Three Consistent Tabs (Active: 个人设置) -->
+      <!-- Tab 1: 向导 (Inactive) -->
+      <g transform="translate(250, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">向导</text>
+      </g>
+      <!-- Tab 2: 个人设置 (ACTIVE) -->
+      <g transform="translate(438, 23)">
+        <use href="#tab-active-bg" xlink:href="#tab-active-bg"/>
+        <text x="88" y="38.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" font-weight="bold" fill="#F5D78A">个人设置</text>
+      </g>
+      <!-- Tab 3: 全局性能设置 (Inactive) -->
+      <g transform="translate(626, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">全局性能设置</text>
+      </g>
+
+      <!-- Top Gold Notice (NO box, clean whitespace + delicate divider) -->
+      <text x="448" y="118" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18" fill="#E6C374">仅影响自己。施法按键随玩家存档，其余设置保存到本机。</text>
+      <use href="#thin-divider" xlink:href="#thin-divider" transform="translate(0, 134)"/>
+
+      <!-- ===== ROW 1 (y=170, FOCUSED): 施法方向 / 目标选择 ===== -->
+      <g transform="translate(0, 170)">
+        <!-- Calm focus highlight wash + hand-drawn short left accent mark -->
+        <polygon points="62,-22 834,-22 840,-16 840,16 834,22 62,22 56,16 56,-16" fill="#281F17"/>
+        <path d="M64,-12 L64,12" stroke="#EBC364" stroke-width="2.8" stroke-linecap="round"/>
+        <polygon points="73,0 77,-4 81,0 77,4" fill="#EBC364"/>
+        <!-- Subtle option focus underline -->
+        <line x1="464" y1="14" x2="628" y2="14" stroke="#B88E40" stroke-width="1.4" opacity="0.72"/>
+        <!-- Right-aligned Label (x=394) -->
+        <text x="394" y="7.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" font-weight="bold" fill="#F6EAD6">施法方向</text>
+        <!-- Focused Bright Cream-Gold Chunky Arrows & Option Value (x=418..674, center 546) -->
+        <use href="#arrow-left-focus" xlink:href="#arrow-left-focus" transform="translate(434, 0)"/>
+        <text x="546" y="7.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" font-weight="bold" fill="#FFF4D2">目标选择</text>
+        <use href="#arrow-right-focus" xlink:href="#arrow-right-focus" transform="translate(658, 0)"/>
+      </g>
+
+      <!-- ===== ROW 2 (y=222): 客户端尾焰总上限 / 1700 ===== -->
+      <g transform="translate(0, 222)">
+        <rect x="60" y="-22" width="776" height="44" fill="#1C1612" opacity="0.48"/>
+        <!-- Low-contrast quiet dark ink option backing (no heavy button border) -->
+        <polygon points="454,-17 638,-17 642,-13 642,13 638,17 454,17 450,13 450,-13" fill="#120E0B" opacity="0.65"/>
+        <text x="394" y="7.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" fill="#E3D5C0">客户端尾焰总上限</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0)"/>
+        <text x="546" y="7.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" fill="#F5E9D6">1700</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0)"/>
+      </g>
+
+      <!-- ===== ROW 3 (y=274): 限制触发时角色说话 / 开启 ===== -->
+      <g transform="translate(0, 274)">
+        <polygon points="454,-17 638,-17 642,-13 642,13 638,17 454,17 450,13 450,-13" fill="#120E0B" opacity="0.65"/>
+        <text x="394" y="7.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" fill="#E3D5C0">限制触发时角色说话</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0)"/>
+        <text x="546" y="7.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" fill="#F5E9D6">开启</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0)"/>
+      </g>
+
+      <!-- Delicate Section Separator Above Cast Key Group -->
+      <use href="#thin-divider" xlink:href="#thin-divider" transform="translate(0, 308)"/>
+
+      <!-- ===== ROW 4 (y=342): 施法按键 / 鼠标右键 + 小金色「修改」按钮 ===== -->
+      <g transform="translate(0, 342)">
+        <text x="394" y="7.5" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" fill="#E3D5C0">施法按键</text>
+        <!-- Quiet dark ink value recess aligned to x=418 -->
+        <polygon points="422,-18 566,-18 570,-14 570,14 566,18 422,18 418,14 418,-14" fill="#120E0B" opacity="0.72"/>
+        <text x="494" y="7.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="21" font-weight="bold" fill="#F8EDD9">鼠标右键</text>
+        <!-- Small Hand-Inked Golden 「修改」 Button (x=582..674, width 92, height 36) -->
+        <g transform="translate(582, -18)">
+          <polygon points="6,0 86,0 92,6 92,30 86,36 6,36 0,30 0,6" fill="url(#goldBtn)" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="8,2.5 84,2.5 89.5,8 89.5,28 84,33.5 8,33.5 2.5,28 2.5,8" fill="none" stroke="#F0CC76" stroke-width="1.1"/>
+          <path d="M14,4.5 L42,4.5" stroke="#FFF2C2" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>
+          <text x="46" y="24.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" font-weight="bold" fill="#FFF8E2">修改</text>
+        </g>
+      </g>
+
+      <!-- Secondary Button Below Cast Key (NO empty zebra stripe on the left!): 恢复房主默认 (w=200, h=38, aligned to option column x=418) -->
+      <g transform="translate(418, 376)">
+        <polygon points="7,0 193,0 200,7 200,31 193,38 7,38 0,31 0,7" fill="url(#crimsonSecondaryBtn)" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="9,2.5 191,2.5 197.5,9 197.5,29 191,35.5 9,35.5 2.5,29 2.5,9" fill="none" stroke="#964C52" stroke-width="1.1"/>
+        <path d="M16,4.5 L58,4.5" stroke="#C9787E" stroke-width="1.1" stroke-linecap="round" opacity="0.48"/>
+        <text x="100" y="25.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18" fill="#F2DFD6">恢复房主默认</text>
+      </g>
+
+      <!-- Bottom Quiet Status Text -->
+      <text x="448" y="458" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" fill="#A69682">施法按键随玩家存档保存。</text>
+    </g>
+  </g>
+
+  <!-- ======================================================================================== -->
+  <!-- ARTBOARD 2 (0, 720) : 全局性能设置 (Global Performance Settings)                           -->
+  <!-- ======================================================================================== -->
+  <g transform="translate(0, 720)">
+    <rect x="0" y="0" width="1280" height="720" fill="url(#boardBg)"/>
+
+    <g transform="translate(192, 80)">
+      <use href="#modal-shell" xlink:href="#modal-shell"/>
+
+      <!-- Three Consistent Tabs (Active: 全局性能设置) -->
+      <!-- Tab 1: 向导 (Inactive) -->
+      <g transform="translate(250, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">向导</text>
+      </g>
+      <!-- Tab 2: 个人设置 (Inactive) -->
+      <g transform="translate(438, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">个人设置</text>
+      </g>
+      <!-- Tab 3: 全局性能设置 (ACTIVE) -->
+      <g transform="translate(626, 23)">
+        <use href="#tab-active-bg" xlink:href="#tab-active-bg"/>
+        <text x="88" y="38.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" font-weight="bold" fill="#F5D78A">全局性能设置</text>
+      </g>
+
+      <!-- Top Two-Line Warm Gold Notice (size 17.5, NO box, >=10px clear above Row 1 top!) -->
+      <text x="448" y="107" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="17.5" fill="#E6C374">当前世界设置，仅管理员可修改（需开启开发者选项）。</text>
+      <text x="448" y="129" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="17.5" fill="#D9B66A">仅运行时生效，世界重启后恢复模组配置。</text>
+      <use href="#thin-divider" xlink:href="#thin-divider" transform="translate(0, 141)"/>
+
+      <!-- ===== 7 CRISP PERFORMANCE ROWS (y=163, 203, 243, 283, 323, 363, 403; step=40) ===== -->
+      <!-- Row 1 (y=163): 世界活动弹体上限 / 600 -->
+      <g transform="translate(0, 163)">
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">世界活动弹体上限</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">600</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Row 2 (y=203): 玩家限时驻留实体上限 / 200 -->
+      <g transform="translate(0, 203)">
+        <rect x="60" y="-19" width="776" height="38" fill="#1C1612" opacity="0.45"/>
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">玩家限时驻留实体上限</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">200</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Row 3 (y=243, FOCUSED ONLY!): 世界不限时驻留实体上限 / 100 -->
+      <g transform="translate(0, 243)">
+        <polygon points="62,-19 834,-19 840,-13 840,13 834,19 62,19 56,13 56,-13" fill="#281F17"/>
+        <path d="M64,-10 L64,10" stroke="#EBC364" stroke-width="2.6" stroke-linecap="round"/>
+        <polygon points="73,0 77,-4 81,0 77,4" fill="#EBC364"/>
+        <line x1="464" y1="13" x2="628" y2="13" stroke="#B88E40" stroke-width="1.3" opacity="0.72"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" font-weight="bold" fill="#F6EAD6">世界不限时驻留实体上限</text>
+        <use href="#arrow-left-focus" xlink:href="#arrow-left-focus" transform="translate(434, 0) scale(0.96)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" font-weight="bold" fill="#FFF4D2">100</text>
+        <use href="#arrow-right-focus" xlink:href="#arrow-right-focus" transform="translate(658, 0) scale(0.96)"/>
+      </g>
+
+      <!-- Row 4 (y=283): 子弹累计射程限制 / 60 -->
+      <g transform="translate(0, 283)">
+        <rect x="60" y="-19" width="776" height="38" fill="#1C1612" opacity="0.45"/>
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">子弹累计射程限制</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">60</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Row 5 (y=323): 载荷嵌套层数限制 / 5 -->
+      <g transform="translate(0, 323)">
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">载荷嵌套层数限制</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">5</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Row 6 (y=363): 越界法术实体清理 / 开启 -->
+      <g transform="translate(0, 363)">
+        <rect x="60" y="-19" width="776" height="38" fill="#1C1612" opacity="0.45"/>
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">越界法术实体清理</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">开启</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Row 7 (y=403): 永久移动实体自动清理 / 开启 -->
+      <g transform="translate(0, 403)">
+        <polygon points="454,-15 638,-15 642,-11 642,11 638,15 454,15 450,11 450,-11" fill="#120E0B" opacity="0.60"/>
+        <text x="394" y="7" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#E3D5C0">永久移动实体自动清理</text>
+        <use href="#arrow-left" xlink:href="#arrow-left" transform="translate(434, 0) scale(0.94)"/>
+        <text x="546" y="7" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F5E9D6">开启</text>
+        <use href="#arrow-right" xlink:href="#arrow-right" transform="translate(658, 0) scale(0.94)"/>
+      </g>
+
+      <!-- Bottom Quiet Status Text -->
+      <text x="448" y="458" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" fill="#A69682">仅开启同步的世界接收跨世界修改。</text>
+    </g>
+  </g>
+
+  <!-- ======================================================================================== -->
+  <!-- ARTBOARD 3 (0, 1440) : 向导 (Guide)                                                       -->
+  <!-- ======================================================================================== -->
+  <g transform="translate(0, 1440)">
+    <rect x="0" y="0" width="1280" height="720" fill="url(#boardBg)"/>
+
+    <g transform="translate(192, 80)">
+      <use href="#modal-shell" xlink:href="#modal-shell"/>
+
+      <!-- Three Consistent Tabs (Active: 向导) -->
+      <!-- Tab 1: 向导 (ACTIVE) -->
+      <g transform="translate(250, 23)">
+        <use href="#tab-active-bg" xlink:href="#tab-active-bg"/>
+        <text x="88" y="38.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" font-weight="bold" fill="#F5D78A">向导</text>
+      </g>
+      <!-- Tab 2: 个人设置 (Inactive) -->
+      <g transform="translate(438, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">个人设置</text>
+      </g>
+      <!-- Tab 3: 全局性能设置 (Inactive) -->
+      <g transform="translate(626, 28)">
+        <use href="#tab-inactive-bg" xlink:href="#tab-inactive-bg"/>
+        <text x="88" y="31.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="22" fill="#B5A694">全局性能设置</text>
+      </g>
+
+      <!-- Three Equal Rows Gathered Toward Center (Icon x=216..312, Text x=346..676 -> balanced around x=448!) -->
+      <!-- ===== ROW 1 (y=158): 奥术台 ===== -->
+      <g transform="translate(0, 158)">
+        <!-- Subtle grounded shadow under station (NO square box!) -->
+        <ellipse cx="264" cy="36" rx="44" ry="11" fill="url(#stationGround)"/>
+        <image href="../../art_v1/runtime/nw_stations/workbench.png" xlink:href="../../art_v1/runtime/nw_stations/workbench.png" x="216" y="-48" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>
+        <text x="346" y="-17" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="24" font-weight="bold" fill="#F0CD7A">奥术台</text>
+        <text x="346" y="13" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F2E5D2">制作法杖与法术卡，装配法术组合。</text>
+        <text x="346" y="40" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" fill="#B8A792">在炼金引擎旁制作。</text>
+      </g>
+
+      <!-- Delicate Short Divider 1 (y=221) -->
+      <g transform="translate(0, 221)">
+        <line x1="184" y1="0" x2="438" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+        <polygon points="448,-3.5 452.5,0 448,3.5 443.5,0" fill="#8C6A36" stroke="#120C09" stroke-width="1"/>
+        <line x1="458" y1="0" x2="712" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+      </g>
+
+      <!-- ===== ROW 2 (y=284): 武器刻印台 ===== -->
+      <g transform="translate(0, 284)">
+        <rect x="64" y="-58" width="768" height="116" fill="#1C1612" opacity="0.34"/>
+        <ellipse cx="264" cy="37" rx="42" ry="11" fill="url(#stationGround)"/>
+        <image href="../../art_v1/runtime/nw_stations/engraver.png" xlink:href="../../art_v1/runtime/nw_stations/engraver.png" x="216" y="-48" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>
+        <text x="346" y="-17" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="24" font-weight="bold" fill="#F0CD7A">武器刻印台</text>
+        <text x="346" y="13" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F2E5D2">将武器和工具刻成对应法术卡。</text>
+        <text x="346" y="40" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" fill="#B8A792">在炼金引擎旁制作。</text>
+      </g>
+
+      <!-- Delicate Short Divider 2 (y=347) -->
+      <g transform="translate(0, 347)">
+        <line x1="184" y1="0" x2="438" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+        <polygon points="448,-3.5 452.5,0 448,3.5 443.5,0" fill="#8C6A36" stroke="#120C09" stroke-width="1"/>
+        <line x1="458" y1="0" x2="712" y2="0" stroke="#4D3B2B" stroke-width="1.2"/>
+      </g>
+
+      <!-- ===== ROW 3 (y=410): 奥术分解炉 ===== -->
+      <g transform="translate(0, 410)">
+        <ellipse cx="264" cy="37" rx="42" ry="11" fill="url(#stationGround)"/>
+        <image href="../../art_v1/runtime/nw_stations/furnace.png" xlink:href="../../art_v1/runtime/nw_stations/furnace.png" x="216" y="-48" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>
+        <text x="346" y="-17" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="24" font-weight="bold" fill="#F0CD7A">奥术分解炉</text>
+        <text x="346" y="13" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="20" fill="#F2E5D2">回收地面上的法术卡与法杖。</text>
+        <text x="346" y="40" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="18.5" fill="#B8A792">在炼金引擎旁制作。</text>
+      </g>
+    </g>
+  </g>
+</svg>

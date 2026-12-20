@@ -77,7 +77,7 @@ class WorkflowTests(unittest.TestCase):
             (directory / 'notes.txt').write_text('Approved public summary')
             full = 'Release v1.0.1\n\n完整改动：模板复用、运行时上限与跨世界同步。\n验证：离线测试通过。\n'
             (directory / 'commit.txt').write_text(full, encoding='utf-8')
-            state = dict(release_kind='code', version='1.0.1', steam_visibility='preserve',
+            state = dict(release_kind='code', version='1.0.1', audience='public', steam_visibility='preserve',
                          approved_notes_sha256=release.digest(directory / 'notes.txt'),
                          config={'repository': 'owner/repo', 'branch': 'main'}, checkout=str(checkout),
                          source_hashes=release.hashes(checkout, ['code.txt']),

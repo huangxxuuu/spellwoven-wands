@@ -1,4 +1,14 @@
 local M={}
+local function fishing_lane(map,ax,az,dx,dz)
+    for d=5,17 do
+        if not map:IsOceanTileAtPoint(ax+d*dx,0,az+d*dz) then return false end
+    end
+    local ocean=require("nw/ocean_reel")
+    for _,e in ipairs(TheSim:FindEntities(ax+12*dx,0,az+12*dz,5,nil,{"INLIMBO"},ocean.target_tags)) do
+        if e.components.oceanfishable or ocean.can_salvage(e) then return false end
+    end
+    return true
+end
 local function coast(x,z)
     local map=TheWorld.Map
     for n=0,240 do
@@ -7,9 +17,8 @@ local function coast(x,z)
             local ax,az=x+n*2*dx,z+n*2*dz
             if map:IsLandTileAtPoint(ax,0,az) and map:IsOceanTileAtPoint(ax+2*dx,0,az+2*dz)
                 and map:IsLandTileAtPoint(ax-3*dx,0,az-3*dz)
-                and map:IsOceanTileAtPoint(ax+9*dx,0,az+9*dz)
                 and #TheSim:FindEntities(ax,0,az,15,nil,{"INLIMBO"},{"boat","nw_test_target","wall"})==0
-                and map:IsOceanTileAtPoint(ax+14*dx,0,az+14*dz) then
+                and fishing_lane(map,ax,az,dx,dz) then
                 return ax,az,dx,dz
             end
         end
@@ -41,7 +50,7 @@ function M.run(x,z)
     end
     TheWorld:DoTaskInTime(.3,function() shoot(point(16)) end)
     TheWorld:DoTaskInTime(2.8,function()
-        assert(dummy.components.health.currenthealth==978,"NW_COAST: outgoing shot")
+        assert(dummy.components.health.currenthealth==976,"NW_COAST: outgoing shot")
         dummy.Transform:SetPosition(point(-3):Get())
         player.Physics:Teleport(boat.Transform:GetWorldPosition())
         boat.components.walkableplatform:AddEntityToPlatform(player)
@@ -51,24 +60,38 @@ function M.run(x,z)
         shoot(point(-4))
     end)
     TheWorld:DoTaskInTime(5,function()
-        assert(dummy.components.health.currenthealth==956,"NW_COAST: incoming shot")
+        assert(dummy.components.health.currenthealth==952,"NW_COAST: incoming shot")
         dummy:Remove()
         local fish=SpawnPrefab("oceanfish_small_1")
         fish.entity:SetCanSleep(false);fish.Physics:Teleport(point(15):Get())
+        -- Keep the target on the measured line while the real hook travels.
+        fish:StopBrain("nw_coast_fixture");fish.Physics:Stop()
         local shot=SpawnPrefab("nw_projectile")
         local p=require("nw/util").copy(require("nw/definitions").spells.edge_oceanfishingrod)
         local origin=point(9)
+        local hooked,landed,catch_item=false,false,nil
+        player:ListenForEvent("fishcaught",function(_,data) hooked=data and data.fish==fish end)
+        fish:ListenForEvent("onremove",function()
+            -- Native OnProjectileLand creates the inventory fish, starts Flop
+            -- and removes the hooked entity. A later flop can leave the boat.
+            local fx,fy,fz=fish.Transform:GetWorldPosition()
+            landed=TheWorld.Map:GetPlatformAtPoint(fx,0,fz)==boat
+            -- The new item may not yet be in the engine's spatial index.
+            for _,e in pairs(Ents) do
+                if e.prefab=="oceanfish_small_1_inv" and e:IsValid() and e:GetDistanceSqToPoint(fx,0,fz)<.01 then
+                    catch_item=e;break
+                end
+            end
+            print("NW_COAST_LANDING:",hooked,landed,catch_item~=nil,fx,fy,fz)
+        end)
         shot:Launch(player,p,origin.x,origin.z,dx,dz,function() end)
         local bait=SpawnPrefab("nw_projectile")
         local bait_spell=require("nw/util").copy(require("nw/definitions").spells.edge_chum)
         bait:Launch(player,bait_spell,origin.x,origin.z,dx,dz,function() end,1.4)
         require("nw/engraved_flight").aim_ground(bait,bait._shot,5)
         TheWorld:DoTaskInTime(2,function()
-            local caught=false
-            for _,e in ipairs(TheSim:FindEntities(origin.x,0,origin.z,6,nil,{"INLIMBO"})) do
-                if e.prefab=="oceanfish_small_1_inv" then caught=true;e:Remove() end
-            end
-            assert(caught,"NW_COAST: reel fish onto nearest boat")
+            assert(hooked and landed and catch_item and not fish:IsValid(),"NW_COAST: reel fish onto nearest boat")
+            if catch_item:IsValid() then catch_item:Remove() end
             local water=point(14)
             local lure
             for _,e in ipairs(TheSim:FindEntities(water.x,0,water.z,1.5)) do

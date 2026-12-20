@@ -1,5 +1,5 @@
 织法之杖：代码版本发布流程
-更新日期：2026-11-17
+更新日期：2026-12-14
 
 执行分工：用户确认本次对外说明并要求发布后，agent 完成必要资料准备并直接执行正式发布脚本 `release.ps1 --mode all` 或等价的 `tools/release.py`；负责恢复、重试和最终回读核验，直到流程完成。仅当用户明确要求自行执行时，才交付完整命令由用户运行。脚本内置的发布检查随正式流程执行，不提前重复。日常功能开发的测试限制仍按 AGENTS.md 执行；正式发布检查与 CI 保留。
 
@@ -11,7 +11,7 @@
 不要用开发工作区的旧 Git HEAD 代替上次正式版本基线；不要把已经发布的功能再次列为新增。
 
 2. 用户人工确认对外内容
-由用户决定哪些条目写入 Steam 更新记录、GitHub Release 和资料站。
+由用户决定哪些条目写入 Steam 更新记录、GitHub Release 和资料站。公开发布的 GitHub Pages 和 B 站 Toy 使用同一份已确认的双语资料站内容。
 确认前可以整理、检查、测试，但不得提升版本、准备正式快照、提交发布 commit 或上传。
 如果用户已经在本轮明确给出更新说明并要求发布，就视为已确认，不重复询问。
 对外说明保持简短，只说明新增、调整和修复；不把实现过程全部写进去。
@@ -24,14 +24,15 @@
 英文翻译与中文条目一一对应，不擅自添加宣传承诺。
 更新 site/dist/updates.html，添加对应 data-release-version 的新记录，并更新 site/page_translations.en.json；英文页面由构建脚本生成。
 更新 README 的当前版本、下载链接和本轮简介，保留历史版本记录。
-材料准备好且用户要求发布后，agent 执行 --mode all 正式流程。脚本先检查目标版本的 README 下载链接和资料站最新更新记录，再更新 mod/modinfo.lua 的版本和日期、导出源码、运行发布流程内置检查、打包并冻结文件。
+材料准备好且用户要求发布后，agent 执行 --mode all 正式流程。脚本先检查目标版本的 README 下载链接和资料站最新更新记录。公开发布还会在改版本前核对 Toy 登录和现有作品。随后更新 mod/modinfo.lua 的版本和日期、导出源码、运行发布流程内置检查、打包并冻结文件。
 冻结后自动校验源码与制品哈希，只在独立发布 checkout 中提交完整改动。
 版本和文案进入同一个发布 commit；内部顺序仍是 prepare → commit → publish → 最终回读核验，无需逐段手工调用。
 
 4. Agent 执行代码发布脚本
 用户确认本次对外说明并要求发布后，agent 运行一键模式；它自动接续已经冻结并提交的同一版本，不跳过前两步临时打包发布。若用户明确要求自行执行，agent 才提供实际命令。
-它依次执行：Git main 与版本标签原子推送 → GitHub 草稿及附件 → Steam Mod 内容更新 → 公开资料站部署 → GitHub 正式 Release → 最终回读核验。
-Steam 原生上传要求成功回执及元数据回读；最后核验 GitHub 标签提交、非草稿状态和附件大小/可用哈希，并核对公开资料站中英文首页、更新页、图鉴共六页与冻结 ZIP 的全文 SHA256 一致。页面比较只统一 Windows CRLF 与 Linux LF 换行，其余字节差异仍视为失败；附件哈希不做换行转换。全部适用阶段通过才输出 SUCCESS。
+公开发布按以下顺序执行。
+Git main 与版本标签原子推送 → GitHub 草稿及附件 → Steam Mod 内容更新 → GitHub Pages 部署 → B 站 Toy 预览、更新提审并等待上线 → GitHub 正式 Release → 最终回读核验。
+Steam 原生上传要求成功回执及元数据回读。最后核验 GitHub 标签提交、非草稿状态和附件大小/可用哈希，并核对公开资料站中英文首页、更新页、图鉴共六页与冻结 ZIP 的全文 SHA256 一致。页面比较只统一 Windows CRLF 与 Linux LF 换行，附件哈希不做换行转换。Toy 单独回读正式入口及内容资源，规则见第七节。全部适用阶段通过才输出 SUCCESS。
 随后将本轮已发布的内部清单归档，以新冻结包重新核对并更新 docs/当前状态.md 与 docs/未发布改动.txt；保留发布后新增的工作区差异，不直接清空未发布清单。版本、成功状态和差异可用 tools/context.py --release-diff 只读核对。
 若用户要求安装，使用 tools/install_mod.py；安装器禁止游戏运行时覆盖本地文件。
 
@@ -105,14 +106,14 @@ SteamCMD 登录密码/验证码只在其交互终端输入，不写入参数或�
 
 发布目标见 tools/release_config.json。默认受众仍为 private；当前正式发布使用 --audience public。
 脚本不改变仓库或工坊可见性。公开仓库和 GitHub Pages（Source: GitHub Actions）须已配置好。
-私有发布仅上传资料站 ZIP 附件，不部署公开 Pages。
+私有发布仅上传资料站 ZIP 附件，不部署公开 Pages，也不构建、登录或更新 Toy。
 
 六、校验、失败与恢复
 
 所有正式发布使用 dist/github-public 独立 checkout，开发工作区历史与暂存区不自动提交。
 导出源文件包括 AGENTS.md；不导出游戏存档、凭据、临时日志和研究文件。
 检查在导出的本地发布源码上执行，包括全部 Lua 语法与规则、全部 Python 测试、资源、本地化、双语资料站构建/链接和打包；冻结只发生在这些步骤通过之后。CI 的独立检查仍保留，不因本地通过而跳过。
-快照在 dist/releases/X.Y.Z，包含 Mod、资料站ZIP、notes.txt、commit.txt、VDF、哈希与 state.json。
+快照在 dist/releases/X.Y.Z，包含 Mod、资料站 ZIP、notes.txt、commit.txt、VDF、哈希与 state.json。启用 Toy 的公开发布另行冻结 spellwoven-wands-wiki-X.Y.Z.zip，计入 artifact_hashes，仅供 B 站使用。GitHub 附件清单保持原样。
 脚本检查快照、发布源码和当前commit是否一致，拒绝混合版本、额外文件、标签冲突及强制推送。
 
 查看进度：
@@ -132,3 +133,19 @@ Pages 传入 expected_commit 并检出/校验冻结 SHA。部署意图、已发�
 此时脚本明确提示尚未冻结，不能使用 --resume；不要为了继续执行而绕过脏 checkout 或伪造 state.json。最终回读核验失败时，外部发布可能已经完成；用同版本恢复重新核验，不另建版本或重新上传已完成步骤。
 旧版全量发布快照缺少 release_kind=code 和说明确认记录，新脚本拒绝继续上传；可以用 plan 查看历史。确需恢复旧的未完成发布，先明确审核旧流程和剩余动作。
 失败且尚未冻结时保留独立发布 checkout 和现场目录，不自动 reset/clean、不切换新版本掩盖失败；修复后按正式脚本的门禁恢复或重试。脚本测试必须使用临时仓库、假 Steam/GitHub 接口，不为验证流程实际发布一个新版本。
+
+七、B 站 Toy 只读手册
+
+公开发布由同一条 --mode all 命令更新 https://www.bilibili.com/toy/spellwoven-wands/index.html 。分享时保留 /index.html。
+tools/release_config.json 中的 bilibili_toy 记录固定作品 ID 65905694356480、作者 MID 和正式链接。脚本用当前创作者的作品列表和公开页面核对目标，仅更新现有包体。保持标题、封面、图标、分类、主题、可见性和视频绑定。作品已公开，日常更新使用平台的候选预览，审核期间保留原页面供玩家查阅。
+
+首次使用或授权过期时，由 agent 在交互环境调用官方 Toy CLI 的 login，用户在浏览器完成 B 站授权。Chrome 网页登录与 CLI 会话分开。可执行文件由 TOY_CLI 指定，默认依次查找 dist/release-tools/toy.exe、PATH 和官方用户安装目录。官方安装说明见 https://github.com/bilibili/toy/blob/main/skills/toy/references/installation.md 。
+本机使用 .\dist\release-tools\toy.exe login 。登录会话由官方 CLI 保管。不要把 Cookie、登录授权链接、私有预览地址或 CLI 的原始输出写入配置、发布日志、仓库或回执。若在 authentication/Toy 阶段停止，先处理授权，再按本次是否已经冻结选择原命令或 --resume。
+
+准备阶段从正式 checkout 执行 tools/build_toy.py，输入当次 field-guide-X.Y.Z.zip。只打包根目录 index.html、guide.js、guide.css 和引用的本地图片。入口解压后小于 1 MB，ZIP 不超过 50 MB。使用相对资源和页内导航，保留中英文、卡牌筛选、配方与精选组合。去除自由输入、组合编辑、上传、投稿、留言、站外链接和 iframe。保留 B 站移动端顶部和底部控件的空间。普通资料站保留原有功能。
+
+上传时仅向官方 toy update 传固定作品 ID 和冻结 ZIP，先读预览，确认预览内容与冻结版本一致后才提交审核。脚本在提交前写入 pending.toy。B 站会在页面外增加容器并在入口注入脚本，因此按作品 ID、作者、实际内容页中的版本号和资料站 ZIP 指纹识别本次部署，另行比对 guide.js、guide.css 与 Toy ZIP 中对应文件的 SHA256。公开链接匿名回读成功后写入 steps.toy。所有渠道最终核验时再读一次，写入 steps.verified.toy。
+
+Toy 审核每 20 秒查看一次，单次等待约 15 分钟。审核中、提交结果不明、内容尚未更新或回读失败时不算成功。使用同版本 --mode all --resume X.Y.Z --audience public 恢复。已有 pending.toy 时只接续回读，已完成的推送、Steam、Pages、Toy 等步骤不会重复上传。
+若审核驳回或提交结果不明确，先到 https://www.bilibili.com/toy/publish/ 的发布记录查看该作品和提交时间。只有明确确认没有提交成功或上次提审已被拒、确实可以重提相同的冻结包时，才在发布进程退出后清除该版本 state.json 中的 pending.toy 并恢复。不得改写冻结包、凭空补成功回执或重复新建作品。需要改动包体时按新改动重新履行发布确认。Toy 阶段失败会保留 GitHub 草稿和已完成的外部步骤。
+新增 Toy 之前冻结的历史版本沿用原配置和回执，恢复旧版本不会反向覆盖 B 站页面。

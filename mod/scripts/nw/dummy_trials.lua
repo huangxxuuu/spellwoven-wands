@@ -1,4 +1,6 @@
 local C=require("nw/constants/training").trial
+local Phase=require("nw/periodic_phase")
+local Hooks=require("nw/combat_hooks")
 local M={}
 local active=setmetatable({},{__mode="k"})
 local L=require("nw/locale")
@@ -63,13 +65,34 @@ end
 function M.refresh(bag)
     local s=bag._nw_trial
     local code=not s and 0 or (s.duration==C.short_duration and 1 or 2)+(s.finished and 4 or s.started and 2 or 0)
-    bag._nw_trial_mode:set(code)
-    bag._nw_trial_text:set(s and text(s) or "")
+    local raw=s and text(s) or ""
+    if bag._nw_trial_code~=code then
+        bag._nw_trial_mode:set(code)
+        bag._nw_trial_code=code
+    end
+    if bag._nw_trial_raw~=raw then
+        bag._nw_trial_text:set(raw)
+        bag._nw_trial_raw=raw
+    end
     if bag._nw_combo_refresh then bag._nw_combo_refresh() end
 end
 local function release(bag)
     local s=bag._nw_trial
     if s and active[s.tester]==bag then active[s.tester]=nil end
+end
+local function stop(bag)
+    if bag._nw_trial_task then
+        bag._nw_trial_task:Cancel()
+        bag._nw_trial_task=nil
+    end
+end
+local function tick(bag)
+    local s=bag._nw_trial
+    if not s then stop(bag);return end
+    if not valid(s.tester) or bag:HasTag("burnt") or s.tester:GetDistanceSqToInst(bag)>C.max_distance*C.max_distance then
+        release(bag);bag._nw_trial=nil;stop(bag);M.refresh(bag);return
+    end
+    if s.started and not s.finished then M.advance(s,GetTime());M.refresh(bag) end
 end
 function M.select(bag,player)
     if not valid(player) or bag:HasTag("burnt") or not player:IsNear(bag,C.select_distance) then return false end
@@ -83,7 +106,12 @@ function M.select(bag,player)
     if duration and active[player] and active[player]~=bag and not active[player]._nw_trial.finished then return false end
     release(bag)
     bag._nw_trial=duration and M.new(duration,player) or nil
-    if duration then active[player]=bag end
+    if duration then
+        active[player]=bag
+        if not bag._nw_trial_task then
+            bag._nw_trial_task=Phase.start(bag,bag._nw_trial_origin,C.refresh_interval,function() tick(bag) end)
+        end
+    else stop(bag) end
     M.refresh(bag)
     return true
 end
@@ -91,38 +119,37 @@ function M.hit(bag,owner,amount)
     local s=bag._nw_trial
     if s and M.damage(s,owner,amount,GetTime()) then M.refresh(bag) end
 end
-function M.setup(bag)
-    local combat=bag.components.combat
-    if combat then
-        local key=combat.GetAttacked_Internal and "GetAttacked_Internal" or "GetAttacked"
-        local original=combat[key]
-        combat[key]=function(self,attacker,damage,weapon,...)
-            local source=weapon and weapon._nw_journal_source or attacker and attacker._nw_journal_source
-            local previous=bag._nw_damage_owner
-            bag._nw_damage_owner=source and source.owner or attacker
-            local result=original(self,attacker,damage,weapon,...)
-            bag._nw_damage_owner=previous
-            return result
-        end
+local attacked=Hooks.adapter(function(original)
+    return function(self,attacker,damage,weapon,...)
+        local bag=self._nw_trial_bag
+        local source=weapon and weapon._nw_journal_source or attacker and attacker._nw_journal_source
+        local previous=bag._nw_damage_owner
+        bag._nw_damage_owner=source and source.owner or attacker
+        local result=original(self,attacker,damage,weapon,...)
+        bag._nw_damage_owner=previous
+        return result
     end
-    local health=bag.components.health
-    local delta=health.DoDelta
-    health.DoDelta=function(self,amount,overtime,cause,ignore_invincible,afflicter,...)
+end)
+local health_delta=Hooks.adapter(function(delta)
+    return function(self,amount,overtime,cause,ignore_invincible,afflicter,...)
+        local bag=self._nw_trial_bag
         local previous=bag._nw_health_owner
         bag._nw_health_owner=bag._nw_damage_owner or afflicter
         local result=delta(self,amount,overtime,cause,ignore_invincible,afflicter,...)
         bag._nw_health_owner=previous
         return result
     end
-    bag:DoPeriodicTask(C.refresh_interval,function()
-        local s=bag._nw_trial
-        if not s then return end
-        if not valid(s.tester) or bag:HasTag("burnt") or s.tester:GetDistanceSqToInst(bag)>C.max_distance*C.max_distance then
-            release(bag);bag._nw_trial=nil;M.refresh(bag);return
-        end
-        if s.started and not s.finished then M.advance(s,GetTime());M.refresh(bag) end
-    end)
-    bag:ListenForEvent("onremove",function() release(bag) end)
+end)
+function M.setup(bag)
+    local combat,health=bag.components.combat,bag.components.health
+    if combat then
+        combat._nw_trial_bag=bag
+        Hooks.wrap_attacked(combat,attacked)
+    end
+    health._nw_trial_bag=bag
+    health.DoDelta=health_delta(health.DoDelta)
+    bag._nw_trial_origin=Phase.origin()
+    bag:ListenForEvent("onremove",function() release(bag);stop(bag) end)
 end
 function M.install(env)
     local a=Action({priority=C.action_priority,rmb=true,distance=C.action_distance})

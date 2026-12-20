@@ -121,7 +121,7 @@ local function advance(s,ox,oz,ux,uz,dt,age)
     Limits.set_motor_velocity(inst,math.sqrt(vx*vx+vz*vz),vy,0)
 end
 
-function M.start(field,owner,duration)
+function M.start(field,owner,duration,count)
     local anchor=field._nw_motion and field or owner
     local ox,_,oz=anchor.Transform:GetWorldPosition()
     local members={}
@@ -140,17 +140,17 @@ function M.start(field,owner,duration)
             if inst:IsValid() then inst:Remove() end
         end
     end)
-    for i=1,C.escort_count do
+    for i=1,count do
         local inst=SpawnPrefab("nw_firefly_escort")
         if not inst then field:Remove();return end
         inst._nw_insect_size:set(field._nw_insect_size:value())
         inst._nw_trail_userid:set(owner.userid or "")
-        local phase=(i-1)*2*math.pi/C.escort_count
+        local phase=(i-1)*2*math.pi/count
         local s={inst=inst,radius=C.escort_radius,phase=phase,angle=field.GUID%31*2*math.pi/31+phase,
-            height=C.escort_height+(i-(C.escort_count+1)/2)*C.escort_height_step}
+            height=C.escort_height+(i-(count+1)/2)*C.escort_height_step}
         members[i]=s
         reset(s,ox,oz)
-        inst.AnimState:SetTime((i-1)/C.escort_count)
+        inst.AnimState:SetTime((i-1)/count)
         s.dim=inst:DoTaskInTime(math.max(0,duration-Light.fade_out),function()
             s.dim=nil
             fade_out(inst)

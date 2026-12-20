@@ -112,5 +112,47 @@ rewards.cardmult=0
 AllPlayers[1].components.nw_firstboss.claimed=false
 local guaranteed=target("deerclops");guaranteed.alive=false;guaranteed:PushEvent("death")
 assert(guaranteed.count.nw_spellcard==1,"first-boss guarantee is independent of normal drop-rate setting")
+
+-- Every regular drop can fail independently. Re-enter the same encounter
+-- from a native loot callback, then repeat with no lootdropper at all.
+local sources=require("nw/sources")
+local original_roll,original_finish=sources.roll,sources.finish_card
+local rolled,finished=0,0
+sources.roll=function()
+    rolled=rolled+1
+    return {core="nw_overlord_core",tier=4,dust=3,card="spark"}
+end
+sources.finish_card=function(_,card,loaded)
+    finished=finished+1
+    assert(card=="spark" and loaded,"failed wand spawn must not unlock an extra draw")
+    return card
+end
+for _,direct in ipairs({false,true}) do
+    local monster=target("mutatedbearger")
+    local attempts={}
+    monster.alive=false
+    function monster:GetPosition() return {Get=function() return 2,0,3 end} end
+    local function spawn(name)
+        attempts[name]=(attempts[name] or 0)+1
+        monster:PushEvent("death")
+        if name=="nw_wand" then error("failed to create wand") end
+        if name~="nw_spellcard" or attempts[name]==1 then return nil end
+        return {Transform={SetPosition=function(_,x,y,z) assert(x==2 and z==3) end},SetSpell=function() end}
+    end
+    if direct then monster.components.lootdropper=nil;SpawnPrefab=spawn
+    else monster.components.lootdropper.SpawnLootPrefab=function(_,name) return spawn(name) end end
+    for _,p in ipairs(AllPlayers) do p.components.nw_firstboss.claimed=false end
+    monster:PushEvent("death");monster:PushEvent("death")
+    assert(attempts.nw_overlord_core==1 and attempts.nw_dust==1 and attempts.nw_wand==1)
+    assert(attempts.nw_spellcard==3 and monster.components.nw_rewarded)
+    for _,p in ipairs(AllPlayers) do assert(p.components.nw_firstboss.claimed) end
+end
+assert(rolled==2 and finished==2)
+sources.roll,sources.finish_card=original_roll,original_finish
+player.initial=true
+SpawnPrefab=function() return nil end
+TheWorld:PushEvent("ms_newplayerspawned",player)
+SpawnPrefab=function() error("starter creation failed") end
+TheWorld:PushEvent("ms_newplayerspawned",player)
 AllPlayers=nil
 print("encounters: final gates, clones, boss parts, friendly towers and duplicate events")

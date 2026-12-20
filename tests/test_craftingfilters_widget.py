@@ -109,14 +109,22 @@ local width=0
 for _,button in ipairs(filters.tagbuttons) do width=width+button.nw_width end
 assert(width<=420 and width>=250,'native font measurements must keep labels within the strip')
 local first=filters.tagbuttons[1]
-assert(first.underline.shown and not filters.tagbuttons[2].underline.shown)
+local function check_tag(button,selected)
+    assert(button.nw_selected==selected)
+    assert(button.image.atlas=='images/nw_arcane_ui.xml')
+    assert(button.image.texture==(selected and 'gold.tex' or 'badge.tex'))
+    assert(math.abs(button.image.w*button.image.local_scale.x-(button.nw_width-4))<.0001)
+    assert(math.abs(button.image.h*button.image.local_scale.y-30)<.0001)
+end
+check_tag(first,true);check_tag(filters.tagbuttons[2],false)
 assert(first.hovertext==nil,'mouse hover must not show tag tooltips')
 assert(filters.spinner.focus_flow[MOVE_DOWN]==first)
 assert(first.focus_flow[MOVE_LEFT]==filters.tagbuttons[8] and first.focus_flow[MOVE_DOWN]=='below')
 first:SetFocus();assert(filters:HasFilterFocus())
 assert(first:OnControl(CONTROL_ACCEPT,true));assert(first:OnControl(CONTROL_ACCEPT,false));assert(clicked=='Ranged')
 filters:SetTags(tags,{Ground=true})
-assert(filters.tagbuttons[1]==first and first.focus and not first.underline.shown,'toggling must retain focus and button identity')
+assert(filters.tagbuttons[1]==first and first.focus,'toggling must retain focus and button identity')
+check_tag(first,false)
 filters:SetTags({},{});assert(filters.spinner.focus and filters.spinner.focus_flow[MOVE_DOWN]=='below')
 -- Fourteen short labels fit across two full rows without sacrificing arrow space.
 local two_rows={}
@@ -125,14 +133,14 @@ filters:SetTags(two_rows,{two8=true})
 assert(#filters.pages==1 and #filters.tagrows==2 and #filters.tagbuttons==14)
 assert(not filters.prevpage.shown and not filters.nextpage.shown)
 local second=filters.tagrows[2][1]
-assert(second.pos.y==-32 and second.underline.shown)
+assert(second.pos.y==-32);check_tag(second,true)
 assert(filters.tagrows[1][1].focus_flow[MOVE_DOWN].pos.y==-32)
 assert(second.focus_flow[MOVE_UP].pos.y==0 and second.focus_flow[MOVE_DOWN]=='below')
 second:SetFocus()
 second:OnControl(CONTROL_ACCEPT,true);second:OnControl(CONTROL_ACCEPT,false)
 assert(clicked=='two8')
 filters:SetTags(two_rows,{})
-assert(filters.tagrows[2][1]==second and second.focus and not second.underline.shown)
+assert(filters.tagrows[2][1]==second and second.focus);check_tag(second,false)
 two_rows[15]={id='two15',text='范围'}
 filters:SetTags(two_rows,{})
 assert(#filters.pages==2 and #filters.tagrows==2,'overflow must paginate two rows together')
@@ -146,8 +154,8 @@ filters:SetTags(many,{tag20=true})
 assert(#filters.pages>1 and filters.prevpage.shown and filters.nextpage.shown)
 local originalpage=filters.page
 local function check_arrow(button)
-    assert(math.abs(button.image.w*button.image.local_scale.x-20)<.0001,'arrow width must stay fixed')
-    assert(math.abs(button.image.h*button.image.local_scale.y-24)<.0001,'arrow height must stay fixed')
+    assert(math.abs(button.image.w*button.image.local_scale.x-30)<.0001,'arrow width must stay fixed')
+    assert(math.abs(button.image.h*button.image.local_scale.y-30)<.0001,'arrow height must stay fixed')
     assert(button.pos.y==-24,'click must not displace the arrow')
 end
 for _,button in ipairs({filters.nextpage,filters.prevpage}) do

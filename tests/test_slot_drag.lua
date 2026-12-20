@@ -24,7 +24,14 @@ assert(panel.native_container==widget and panel.row.hidden)
 assert(widget.inv[1]:OnControl("third_party_shortcut"))
 assert(widget.inv[2].shown and not widget.inv[3].shown)
 M.layout(widget,4)
-assert(widget.inv[4].shown and not widget.inv[5].shown and widget.inv[1].x==-123)
+assert(widget.inv[4].shown and not widget.inv[5].shown)
+local layout=require("nw/hud_layout")
+local step=74+8*2/3
+for i=1,4 do
+    local x=widget.inv[i].x
+    assert(math.abs(x-(i-2.5)*step)<1e-6,"native slots must keep the centered row and reduced gap")
+    assert(layout.slot_at(x,0,4)==i,"native slot and HUD hit area must agree")
+end
 local chest={HasTag=function() return false end}
 widget:Open(chest,owner)
 assert(native_calls==2)

@@ -1,8 +1,8 @@
 return {
     cards={
-        thrust={reach=2.4,windup=0.09,duration=0.24,width=1,damage=27.2,mana=7,delay=-.02,recharge=-.04},
-        slash={recharge=.09,reach=2.2,windup=0.12,duration=0.3,arc=100,damage=54.4,mana=20,delay=.14},
-        whirl={recharge=.04,reach=1.15,duration=0.42,windup=0.42,damage=21.76,mana=11,delay=.06},
+        thrust={source_weapon="spear",reach=2.4,windup=0.09,duration=0.24,width=1,damage=27.2,mana=7,delay=-.02,recharge=-.04},
+        slash={source_weapon="glasscutter",recharge=.09,reach=2.2,windup=0.12,duration=0.3,arc=100,damage=54.4,mana=20,delay=.14},
+        whirl={source_weapon="axe",work={"CHOP"},recharge=.04,reach=1.15,duration=0.42,windup=0.42,damage=21.76,mana=11,delay=.06},
     },
     engraving={
         planar={pickaxe_lunarplant=10,shovel_lunarplant=10,sword_lunarplant=30,voidcloth_scythe=18,shadow_battleaxe=10,spear_wathgrithr_lightning_charged=20},

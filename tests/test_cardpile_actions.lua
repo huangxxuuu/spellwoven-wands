@@ -32,14 +32,29 @@ local function offered(item,target,right)
 end
 local card=entity("nw_spellcard",{nw_spellcard=true})
 local floor=entity("nw_spellcard",{nw_spellcard=true})
-local pile=entity("nw_spellpile",{nw_spellpile=true},256*2+1)
+local stride=require("nw/cardpile").stride
+local pile=entity("nw_spellpile",{nw_spellpile=true},stride*2+1)
 local actions=offered(card,floor,true)
 assert(#actions==1 and actions[1]==ACTIONS.NW_PILE,"repair registration hid the pile action")
 assert(offered(card,pile,true)[1]==ACTIONS.NW_PILE)
 assert(#offered(card,floor,false)==0)
 assert(#offered(card,card,true)==0)
 assert(#offered(card,entity("nw_spellcard",{nw_spellcard=true,INLIMBO=true}),true)==0)
-assert(#offered(card,entity("nw_spellpile",{nw_spellpile=true},256*25+1),true)==0)
+assert(#offered(card,entity("nw_spellpile",{nw_spellpile=true},stride*25+1),true)==0)
+local unknown=entity("nw_spellcard",{nw_spellcard=true,nw_unknown_card=true})
+assert(#offered(unknown,floor,true)==0 and #offered(card,unknown,true)==0)
+local accepts=containers.params.nw_spellpile.itemtestfn
+local box={GetItemInSlot=function() end}
+assert(accepts(box,card,1) and not accepts(box,pile,1))
+assert(not accepts(box,unknown) and not accepts(box,unknown,1),"unknown card entered a normal pile slot")
+local zero=entity("nw_spellcard",{nw_spellcard=true})
+zero._spell={value=function() return 0 end}
+assert(not accepts(box,zero,1) and #offered(zero,pile,true)==0 and #offered(card,zero,true)==0)
+local player={IsValid=function() return true end,IsNear=function() return true end,
+    components={inventory={GetActiveItem=function() return zero end},health={IsDead=function() return false end}}}
+zero.components={inventoryitem={owner=player}}
+zero.IsValid,pile.IsValid=player.IsValid,player.IsValid
+assert(not ACTIONS.NW_PILE.fn({invobject=zero,target=pile,doer=player}))
 local dust=entity("nw_dust",{})
 local broken=entity("nw_wand",{nw_broken=true})
 actions=offered(dust,broken,true)

@@ -19,7 +19,7 @@ function M.run()
         end
         if edge then break end
     end
-    assert(edge and Limits.boundary_cleanup and Limits.range==0 and Limits.depth==0,"NW_BOUNDS: defaults/fixture")
+    assert(edge and Limits.boundary_cleanup and Limits.range==0 and Limits.depth==5,"NW_BOUNDS: defaults/fixture")
     assert(not Bounds.outside(edge+4.9,z) and Bounds.outside(edge+5,z),"NW_BOUNDS: actual map five-unit margin")
     assert(Bounds.outside(w*TILE_SCALE/2+100,z),"NW_BOUNDS: outside tile array")
     local saved_rule=TheWorld.CanFlyingCrossBarriers
@@ -38,11 +38,34 @@ function M.run()
         return p
     end
     local moving={}
+    -- The outermost playable tile is often ocean. Ground spells would sink
+    -- there before the boundary watcher can observe a single frame.
+    local ground=require("nw/ground_fields")
+    local landx,landz
+    for _,entity in pairs(Ents) do
+        if entity:HasTag("multiplayer_portal") then
+            local px,_,pz=entity.Transform:GetWorldPosition()
+            if map:IsPassableAtPoint(px,0,pz) and ground.surface(px,pz)=="land" then
+                landx,landz=px,pz;break
+            end
+        end
+    end
+    assert(landx and not Bounds.outside(edge+.25,z) and ground.surface(edge+.25,z)=="land",
+        "NW_BOUNDS: dry launch and margin fixture")
     for _,id in ipairs({"crystal_mine","sleep_crystal","payload_egg","edge_yellowstaff","edge_opalstaff"}) do
         local p=shot(id);p.speed=6;p.field_drive=true
         local e=SpawnPrefab("nw_"..id)
-        e:Launch(owner,p,edge-1,z,1,0,function() end,1.4)
+        local dry=ground.applies(p)
+        e:Launch(owner,p,dry and landx or edge-1,dry and landz or z,1,0,function() end,1.4)
         assert(e:IsValid(),"NW_BOUNDS: field launch "..id)
+        if dry then
+            -- Begin both native sweeps inside the five-unit margin. Neither
+            -- should sweep the artificial teleport from the portal across sea.
+            local previous=assert(TheWorld._nw_boundary_entities.items[e])
+            e.Physics:Teleport(edge+.25,0,z)
+            previous.x,previous.z=edge+.25,z
+            e._nw_motion.x,e._nw_motion.z=edge+.25,z
+        end
         moving[#moving+1]=e
     end
     local record=moving[2]:GetSaveRecord()

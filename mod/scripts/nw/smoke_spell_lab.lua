@@ -17,12 +17,15 @@ function M.run(x,z,done)
         if found then break end
     end
     assert(found,"NW_LAB: no open test strip")
-    local finish_persistent=require("nw/smoke_persistent_fields").start(x,z)
+    local finish_persistent
     local owner=SpawnPrefab("wilson");owner.Transform:SetPosition(x,0,z)
     local boxes,bench,wand=require("nw/spellkit").all(owner)
     assert(#boxes==#require("nw/spellkit").pages and wand.components.nw_wand.data.stats.capacity==12)
     local spells={}
     owner.components.inventory:Equip(wand)
+    owner.components.inventory:Open()
+    local slots=wand.components.container
+    slots:Open(owner)
     for _,box in ipairs(boxes) do
         local container=box.components.container
         for i=1,container:GetNumSlots() do
@@ -33,16 +36,17 @@ function M.run(x,z,done)
                 container:RemoveItem(card,true)
                 owner.components.inventory:GiveItem(card)
                 local w=wand.components.nw_wand
-                assert(require("nw/editing").commit(owner,wand,1,card,w.data.config_revision),"NW_LAB: cannot install "..id)
+                owner.components.inventory:MoveItemFromAllOfSlot(owner.components.inventory:GetItemSlot(card),wand)
+                assert(slots:GetItemInSlot(1)==card,"NW_LAB: cannot install "..id)
                 assert(w.data.cards[1].spell_id==id)
-                assert(require("nw/editing").commit(owner,wand,1,nil,w.data.config_revision))
+                slots:MoveItemFromAllOfSlot(1,owner,owner)
                 local returned=owner.components.inventory:FindItem(function(e) return e.spell_id==id end)
                 assert(returned);returned:Remove()
             end
         end
         box:Remove()
     end
-    assert(GetTableSize(spells)==181)
+    assert(GetTableSize(spells)==195)
     bench:Remove()
     local targets={}
     local native_can_target=owner.components.combat.CanTarget
@@ -71,7 +75,7 @@ function M.run(x,z,done)
         for i,e in ipairs({...}) do
             local hp=e.components.health.currenthealth
             losses[i]=1000-hp
-            ref.components.weapon:SetDamage(i==1 and 15 or 10)
+            ref.components.weapon:SetDamage(i==1 and 19 or 12)
             owner.components.combat:DoAttack(e,ref,ref,nil,nil,6,e:GetPosition())
             assert(close(hp-e.components.health.currenthealth,losses[i]),"NW_LAB: native electric mismatch")
         end
@@ -95,78 +99,93 @@ function M.run(x,z,done)
             assert(not bolt:IsValid() and Executor.stats()==0,"NW_LIFETIME: extended expiry / budget release")
         end
     end
+    -- Explosion now modifies a hit. Use a radial melee payload for the
+    -- expiry/impact checks and exercise real blast radii on contact below.
     stages[#stages+1]=function()
-        local e=target(10,0)
-        local plan=cast({"short_life","short_life","arrow_timer","explosion"})
+        local e=target(7.5,.95)
+        local plan=cast({"short_life","short_life","arrow_timer","whirl"})
         assert(plan.blocks[1].projectiles[1].lifetime<.5,"NW_LIFETIME: shortened timer carrier")
-        return .8,function()
-            assert(close(e.components.health.currenthealth,975) and Executor.stats()==0,"NW_LIFETIME: early expiry must fire the unopened timer once")
+        return .9,function()
+            assert(close(e.components.health.currenthealth,978.24) and Executor.stats()==0,"NW_LIFETIME: early expiry must fire the unopened timer once")
             print("NW_LIFETIME_PASS: extended orbit / shortened timer / budget cleanup")
         end
     end
     stages[#stages+1]=function()
-        local e=target(10,0)
-        cast({"short_life","short_life","arrow_hit","explosion"})
-        return .8,function()
-            assert(close(e.components.health.currenthealth,975) and Executor.stats()==0,"NW_END_PAYLOAD: untouched collision carrier expiry")
+        local e=target(7.5,.95)
+        cast({"short_life","short_life","arrow_hit","whirl"})
+        return .9,function()
+            assert(close(e.components.health.currenthealth,978.24) and Executor.stats()==0,"NW_END_PAYLOAD: untouched collision carrier expiry")
         end
     end
     for _,event in ipairs({"hit","timer"}) do
         stages[#stages+1]=function()
             local e=target(2,0)
-            cast({"arrow_"..event,"explosion"})
+            cast({"arrow_"..event,"whirl"})
             return 1.4,function()
-                assert(close(e.components.health.currenthealth,953) and Executor.stats()==0,"NW_END_PAYLOAD: contact must emit exactly once "..event)
+                assert(close(e.components.health.currenthealth,954.24) and Executor.stats()==0,"NW_END_PAYLOAD: contact must emit exactly once "..event)
             end
         end
     end
     stages[#stages+1]=function()
         local e=target(2,0)
-        local end_target=target(9.8,0)
-        cast({"pierce_all","short_life","short_life","arrow_hit","explosion"})
-        return .8,function()
-            assert(close(e.components.health.currenthealth,953) and close(end_target.components.health.currenthealth,1000) and Executor.stats()==0,"NW_END_PAYLOAD: no expiry replay after piercing hit")
+        local end_target=target(7.5,.95)
+        cast({"pierce_all","short_life","short_life","arrow_hit","whirl"})
+        return .9,function()
+            assert(close(e.components.health.currenthealth,954.24) and close(end_target.components.health.currenthealth,1000) and Executor.stats()==0,"NW_END_PAYLOAD: no expiry replay after piercing hit")
             print("NW_END_PAYLOAD_PASS: hit / timer expiry fallback, contact deduplication, piercing history")
         end
     end
     stages[#stages+1]=function()
-        local e=target(13.5,1.5)
-        cast({"short_life","arrow_timer","explosion"})
-        return 1,function()
-            assert(close(e.components.health.currenthealth,975) and Executor.stats()==0,"NW_END_PAYLOAD: already fired timer must not replay at expiry")
+        local e=target(12.5,.95)
+        local expiry=target(15,.95)
+        cast({"short_life","arrow_timer","whirl"})
+        return 1.2,function()
+            assert(close(e.components.health.currenthealth,978.24) and expiry.components.health.currenthealth==1000 and Executor.stats()==0,"NW_END_PAYLOAD: already fired timer must not replay at expiry")
         end
     end
     for _,id in ipairs({"edge_chum","edge_shieldofterror"}) do
         stages[#stages+1]=function()
-            local e=target(0,0)
-            cast({"imprint_hit","short_life","short_life","short_life","short_life","short_life","short_life",id,"explosion"})
-            return .6,function()
-                assert(close(e.components.health.currenthealth,975) and Executor.stats()==0,"NW_END_PAYLOAD: special termination "..id)
+            -- Chum travels up to 1.8 units before the third tick. An origin
+            -- target can be just outside the terminating whirl's contact range.
+            local e=target(id=="edge_chum" and 1 or 0,0)
+            cast({"imprint_hit","short_life","short_life","short_life","short_life","short_life","short_life",id,"whirl"})
+            if id=="edge_shieldofterror" then
+                -- The shield orbits two units away. Whirl covers only 1.15.
+                local shield=assert(owner._nw_shields[1])
+                local px,_,pz=shield.Transform:GetWorldPosition()
+                assert(math.abs((px-x)^2+(pz-z)^2-4)<.01,"NW_END_PAYLOAD: launch radius")
+                e.Transform:SetPosition(px,0,pz)
+            end
+            return .75,function()
+                assert(close(e.components.health.currenthealth,978.24) and Executor.stats()==0,"NW_END_PAYLOAD: special termination "..id)
             end
         end
     end
     stages[#stages+1]=function()
-        local inside,outside=target(14,0),target(15.5,0)
-        cast({"giant_shot","giant_shot","explosion"})
-        assert(close(inside.components.health.currenthealth,975) and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: 5x instant blast boundary")
-        return .4,function() end
-    end
-    stages[#stages+1]=function()
-        local inside,outside=target(7,2.7),target(7,3.3)
-        cast({"giant_shot","giant_shot","thrust"})
-        return .6,function()
-            assert(close(inside.components.health.currenthealth,972.8) and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: 5x melee width and reach")
+        local direct,inside,outside=target(11,0),target(11,8.8),target(11,9.2)
+        for _,e in ipairs(targets) do e:RemoveComponent("burnable") end
+        cast({"giant_shot","giant_shot","explosion","spark"})
+        return .95,function()
+            assert(close(direct.components.health.currenthealth,957) and close(inside.components.health.currenthealth,975)
+                and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: 3x impact blast boundary")
         end
     end
     stages[#stages+1]=function()
-        local inside,outside=target(8,0),target(9.5,0)
+        local inside,outside=target(7,1.95),target(7,2.3)
+        cast({"giant_shot","giant_shot","thrust"})
+        return .6,function()
+            assert(close(inside.components.health.currenthealth,972.8) and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: 3x melee width and reach")
+        end
+    end
+    stages[#stages+1]=function()
+        local inside,outside=target(5,0),target(5.8,0)
         cast({"giant_shot","giant_shot","sleep_crystal"})
         local crystal=owner._nw_crystals[#owner._nw_crystals]
-        assert(close(crystal.Transform:GetScale(),5) and crystal._nw_stored.p.radius==9,"NW_GIANT_ALL: crystal size")
+        assert(close(crystal.Transform:GetScale(),3) and close(crystal._nw_stored.p.radius,5.4),"NW_GIANT_ALL: crystal size")
         local record=crystal:GetSaveRecord();crystal:Remove();crystal=SpawnSaveRecord(record);crystal._nw_owner=owner
-        assert(close(crystal.Transform:GetScale(),5) and crystal._nw_stored.p.radius==9,"NW_GIANT_ALL: no double scale after save")
+        assert(close(crystal.Transform:GetScale(),3) and close(crystal._nw_stored.p.radius,5.4),"NW_GIANT_ALL: no double scale after save")
         crystal._nw_break()
-        assert(close(inside.components.health.currenthealth,978) and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: saved field blast")
+        assert(close(inside.components.health.currenthealth,968) and close(outside.components.health.currenthealth,1000),"NW_GIANT_ALL: saved field blast")
         return .4,function() end
     end
     for _,key in ipairs({"yellowstaff","opalstaff"}) do
@@ -174,8 +193,8 @@ function M.run(x,z,done)
             cast({"giant_shot","giant_shot","edge_"..key})
             local star
             for _,e in ipairs(TheSim:FindEntities(x,0,z,.2,{"staffstar"})) do if e.prefab=="nw_edge_"..key then star=e end end
-            assert(star and close(star.Transform:GetScale(),5) and star._nw_giant_star==5,"NW_GIANT_ALL: native star scale")
-            owner.Physics:Teleport(x+15,0,z)
+            assert(star and close(star.Transform:GetScale(),3) and star._nw_giant_star==3,"NW_GIANT_ALL: native star scale")
+            owner.Physics:Teleport(x+12,0,z)
             local temperature=owner.components.temperature
             local before=temperature.current
             temperature:SetTemperature(key=="yellowstaff" and 0 or temperature.overheattemp)
@@ -185,12 +204,12 @@ function M.run(x,z,done)
             assert(star.components.sanityaura:GetAura(owner)>0,"NW_GIANT_ALL: extended sanity aura")
             owner.Physics:Teleport(x+25,0,z)
             assert(require("nw/giant_stars").aura(owner.components.sanity)>0,"NW_GIANT_ALL: aura beyond native search")
-            owner.Physics:Teleport(x+15,0,z)
+            owner.Physics:Teleport(x+12,0,z)
             temperature:OnUpdate(.1,false)
             local record=star:GetSaveRecord();star:Remove();star=SpawnSaveRecord(record)
-            assert(star._nw_giant_star==5 and close(star.Transform:GetScale(),5),"NW_GIANT_ALL: saved native effects")
+            assert(star._nw_giant_star==3 and close(star.Transform:GetScale(),3),"NW_GIANT_ALL: saved native effects")
             return .4,function()
-                assert(star.Light:GetRadius()>=55 and star.Light:GetRadius()<=60,"NW_GIANT_ALL: pulsing light radius")
+                assert(star.Light:GetRadius()>=33 and star.Light:GetRadius()<=36,"NW_GIANT_ALL: pulsing light radius")
                 star:Remove();assert(not TheWorld._nw_giant_stars,"NW_GIANT_ALL: registry cleanup")
                 temperature:SetTemperature(before);owner.Physics:Teleport(x,0,z)
                 print("NW_GIANT_STAR_PASS: "..key.." scaled light / thermal / sanity / save")
@@ -229,13 +248,13 @@ function M.run(x,z,done)
         end
     end
     stages[#stages+1]=function()
-        local e=target(4,.72)
+        local e=target(4,.65)
         cast({"arrow"})
         owner:DoTaskInTime(1.4,function()
             assert(close(e.components.health.currenthealth,1000),"NW_GIANT: baseline must miss")
             cast({"giant_shot","arrow"})
         end)
-        return 2.8,function() assert(close(e.components.health.currenthealth,978),"NW_GIANT: expanded collision") end
+        return 2.8,function() assert(close(e.components.health.currenthealth,976),"NW_GIANT: expanded collision") end
     end
     stages[#stages+1]=function()
         local e=target(3,4)
@@ -248,9 +267,9 @@ function M.run(x,z,done)
         return .1,function() end
     end
     stages[#stages+1]=function()
-        local e=target(3,4)
+        local e=target(6,4)
         local p=cast({"giant_shot","edge_trident"}).blocks[1].projectiles[1]
-        require("nw/engraved_impact").finish({p=p,owner=owner},x+3,z)
+        require("nw/engraved_impact").finish({p=p,owner=owner},x+6,z)
         assert(close(e.components.health.currenthealth,915),"NW_GIANT: trident radius / damage")
         return 1.8,function() end
     end
@@ -361,10 +380,13 @@ function M.run(x,z,done)
         end
     end
     stages[#stages+1]=function()
-        local a=target(3,0)
+        -- The impact is at the near edge of the dummy, not its centre.
+        -- Keep the caster clear of the native 2.75-unit, 85-damage splash.
+        local a=target(5,0)
         cast({"edge_trident"})
         return .65,function()
             assert(a.components.health.currenthealth<1000,"NW_ENGRAVING: land waterspout")
+            assert(not owner.components.health:IsDead(),"NW_ENGRAVING: caster died during land waterspout")
         end
     end
     stages[#stages+1]=function()
@@ -407,20 +429,26 @@ function M.run(x,z,done)
     end
     stages[#stages+1]=function()
         local ally,enemy=target(2,0),target(4,0)
+        -- A training dummy is explicitly classified as hostile before follower
+        -- checks. Only the ally takes the regular creature classification.
+        ally:RemoveTag("nw_test_target")
         ally:AddComponent("follower");ally.components.follower:SetLeader(owner)
         ally.components.health:SetPercent(.5);enemy.components.health:SetPercent(.5)
         cast({"heal_bolt"})
         return .6,function()
-            assert(close(ally.components.health.currenthealth,500) and close(enemy.components.health.currenthealth,508),"NW_HEAL_BOLT: ordinary shot")
+            assert(close(ally.components.health.currenthealth,500) and close(enemy.components.health.currenthealth,510),"NW_HEAL_BOLT: ordinary shot")
         end
     end
     stages[#stages+1]=function()
         local ally=target(3,0)
+        ally:RemoveTag("nw_test_target")
         ally:AddComponent("follower");ally.components.follower:SetLeader(owner)
         ally.components.health:SetPercent(.5)
-        cast({"target_friendly","homing","heal_bolt"})
+        local plan=cast({"target_friendly","homing","heal_bolt"})
+        assert(require("nw/targeting").selected(owner,ally,plan.blocks[1].projectiles[1].flags),
+            "NW_HEAL_BOLT: follower must match the explicit friendly scope")
         return .6,function()
-            assert(close(ally.components.health.currenthealth,508),"NW_HEAL_BOLT: selected follower")
+            assert(close(ally.components.health.currenthealth,510),"NW_HEAL_BOLT: selected follower")
             print("NW_HEAL_BOLT_PASS: enemy by default, explicit follower healing")
         end
     end
@@ -504,10 +532,18 @@ function M.run(x,z,done)
             cast({"sleep_crystal"})
             assert(#list==(cap==0 and 26 or 25) and first:IsValid()==(cap==0) and second:IsValid())
             live.configure("permanent_fields",0)
-            cast({"detonate"})
+            -- Crystal blasts can hit their caster. Keep the complete cluster
+            -- together, but outside self-damage range for both cap trials.
+            for _,crystal in ipairs(list) do crystal.Physics:Teleport(x+6,0,z) end
+            cast({"detonate"},Vector3(x+6,0,z))
             assert(#list==0,"NW_CRYSTAL: partial cleanup")
+            assert(not owner.components.health:IsDead(),"NW_CRYSTAL: caster in blast fixture")
         end
         live.configure("permanent_fields",configured)
+        -- The capped phase evicts the oldest placements across the shard.
+        -- Start the independent 121-second offline save fixture only afterwards.
+        assert(not finish_persistent,"NW_PERSIST: duplicate fixture")
+        finish_persistent=require("nw/smoke_persistent_fields").start(x,z)
         cast({"spore_sentry"})
         local plant=owner._nw_sentries[1]
         local hound=SpawnPrefab("hound")
@@ -519,13 +555,13 @@ function M.run(x,z,done)
         plant.components.health:Kill()
         assert(not plant:IsValid() and #owner._nw_sentries==0)
         hound:Remove()
-        return .35,function() print("NW_CRYSTAL_SENTRY_PASS: 30/31 crystals + detonation; hound hit + death cleanup") end
+        return .35,function() print("NW_CRYSTAL_SENTRY_PASS: 25/26 crystals + detonation; hound hit + death cleanup") end
     end
     stages[#stages+1]=function()
-        local distant=target(4,0)
-        cast({"speed_up","delay_seal","explosion"})
-        return 1.1,function()
-            assert(close(distant.components.health.currenthealth,975),"NW_FIELD: payload used original position")
+        local distant=target(2.5,0)
+        cast({"speed_up","delay_seal","whirl"})
+        return 1.4,function()
+            assert(close(distant.components.health.currenthealth,978.24),"NW_FIELD: payload used original position")
         end
     end
     stages[#stages+1]=function()
@@ -540,7 +576,7 @@ function M.run(x,z,done)
             assert(ez>z+1.5 and ex>x+.6,"NW_FIELD: no curved pursuit")
             local e=targets[1]
             crystal._nw_break()
-            assert(close(e.components.health.currenthealth,978),"NW_FIELD: blast hp="..e.components.health.currenthealth.." distance="..math.sqrt(e:GetDistanceSqToPoint(ex,0,ez)))
+            assert(close(e.components.health.currenthealth,968),"NW_FIELD: blast hp="..e.components.health.currenthealth.." distance="..math.sqrt(e:GetDistanceSqToPoint(ex,0,ez)))
             print("NW_FIELD_PASS: moving payload, dormant homing, curved pursuit and blast at live position")
         end
     end
@@ -578,8 +614,8 @@ function M.run(x,z,done)
             assert(close(owner.components.health.currenthealth,mine),"NW_SCOPE: immediate self hit")
         end)
         return 1.5,function()
-            assert(close(owner.components.health.currenthealth,mine-22),"NW_SCOPE: self")
-            assert(close(friend.components.health.currenthealth,hp-22),"NW_SCOPE: explicit player target")
+            assert(close(owner.components.health.currenthealth,mine-24),"NW_SCOPE: self")
+            assert(close(friend.components.health.currenthealth,hp-24),"NW_SCOPE: explicit player target")
             print("NW_SCOPE_PASS: self and other-player damage; PvP",TheNet:GetPVPEnabled())
         end
     end
@@ -656,9 +692,16 @@ function M.run(x,z,done)
             local native=require("nw/cast_action")
             native.prepare(act)
             assert(native.perform(act),"NW_LAB: selected entity cast")
-            return .55,function()
-                assert(e.components.health.currenthealth<=991,"NW_LAB: body click missed "..element)
+            local function check_hit()
+                assert(e.components.health.currenthealth<=(element=="frost" and 992 or 990),"NW_LAB: body click missed "..element)
             end
+            if element=="frost" then
+                -- Frost pierces the first target. Check the click on time,
+                -- then wait for the remaining flight before checking the ledger.
+                owner:DoTaskInTime(.55,check_hit)
+                return .8+3*FRAMES,function() assert(e.components.health.currenthealth==992) end
+            end
+            return .55,check_hit
         end
     end
     stages[#stages+1]=function()
@@ -669,7 +712,7 @@ function M.run(x,z,done)
         cast({"arrow_hit","whirl"})
         cast({"phase_wall","bounce","arrow"})
         return 1,function()
-            assert(wall.components.health.currenthealth==hp and close(behind.components.health.currenthealth,978)
+            assert(wall.components.health.currenthealth==hp and close(behind.components.health.currenthealth,976)
                 and close(beside.components.health.currenthealth,978.24),"NW_LAB: phase precedence / wall payload / wall HP")
         end
     end
@@ -687,9 +730,9 @@ function M.run(x,z,done)
     stages[#stages+1]=function()
         local a,b=target(6,0),target(6.8,.25)
         local plan=cast({"repeat_2","arrow_hit","slash"})
-        assert(plan.projectile_count==4 and plan.mana_spent==66)
+        assert(plan.projectile_count==4 and plan.mana_spent==58)
         return 1,function()
-            assert(close(a.components.health.currenthealth,847.2) and close(b.components.health.currenthealth,891.2),
+            assert(close(a.components.health.currenthealth,843.2) and close(b.components.health.currenthealth,891.2),
                 "NW_LAB: both copied carriers must release their own melee payload")
         end
     end
@@ -697,7 +740,7 @@ function M.run(x,z,done)
         local a,b,c=target(6,0),target(6.8,.25),target(0,1.6)
         cast({"arrow_hit","slash"})
         return 1,function()
-            assert(close(a.components.health.currenthealth,923.6) and close(b.components.health.currenthealth,945.6)
+            assert(close(a.components.health.currenthealth,921.6) and close(b.components.health.currenthealth,945.6)
                 and c.components.health.currenthealth==1000,"NW_LAB: remote slash origin/area")
         end
     end
@@ -711,15 +754,17 @@ function M.run(x,z,done)
         for i=1,4 do line[i]=target(2*i,0) end
         cast({"pierce","arrow"});cast({"pierce_all","arrow"})
         return 1.5,function()
-            for i,e in ipairs(line) do assert(close(e.components.health.currenthealth,i==4 and 978 or 956),"NW_LAB: pierce "..i) end
+            for i,e in ipairs(line) do assert(close(e.components.health.currenthealth,i==4 and 976 or 952),"NW_LAB: pierce "..i) end
         end
     end
     stages[#stages+1]=function()
-        local row={target(2,0),target(5,0),target(8,0)}
+        local row={target(4,0),target(6.75,0),target(9.5,0)}
+        for _,e in ipairs(row) do e:RemoveComponent("burnable") end
         cast({"pierce","arrow_hit","double","explosion","whirl"})
         return 1.5,function()
             for i,e in ipairs(row) do
-                local hp=1000-22-25-21.76-(i<3 and 25 or 0)
+                -- The melee hit centres its explosion on the struck entity.
+                local hp=1000-24-21.76-(i==2 and 3 or 2)*25
                 assert(close(e.components.health.currenthealth,hp),"NW_LAB: per-contact blast or payload "..i)
             end
         end
@@ -733,8 +778,12 @@ function M.run(x,z,done)
         end
     end
     stages[#stages+1]=function()
-        local a=target(12.5,1.5)
-        cast({"arrow_timer","chain"})
+        -- Arrow timer fires near x+12.5. Keep the dummy off the carrier
+        -- path but ahead of the discharge, inside the first hop's 45° cone.
+        local a=target(15.5,1.5)
+        local plan=cast({"arrow_timer","chain"})
+        local child=plan.blocks[plan.blocks[1].projectiles[1].payload].projectiles[1]
+        assert(child.id=="chain" and child.damage==19 and child.jump_damage==12,"NW_LAB: timer chain payload")
         return 1.4,function()
             compare_electric_hops(a)
         end
@@ -747,7 +796,7 @@ function M.run(x,z,done)
         cast({"leech","chain"})
         return .65,function()
             local losses=compare_electric_hops(b,c)
-            assert(losses[2]/10>losses[1]/15,"NW_LAB: wet arc")
+            assert(losses[2]/12>losses[1]/19,"NW_LAB: wet arc")
             assert(close(owner.components.health.currenthealth-before,(losses[1]+losses[2])*.05),"NW_LAB: actual loss leech")
             print("NW_NATIVE_ELECTRIC",losses[1],losses[2])
         end
@@ -780,20 +829,42 @@ function M.run(x,z,done)
         assert(not goat:HasTag("charged"))
         cast({"arrow_hit","chain"})
         return .65,function()
-            assert(a.components.health.currenthealth<978 and goat:HasTag("charged"),"NW_LAB: native goat charge")
+            assert(a.components.health.currenthealth<976 and goat:HasTag("charged"),"NW_LAB: native goat charge")
         end
     end
     stages[#stages+1]=function()
         local a=target(3,0)
         a:RemoveComponent("burnable")
         cast({"double","fire","fire"})
-        return 3.6,function() assert(close(a.components.health.currenthealth,960.4),"NW_LAB: independent fire stacks") end
+        return 4.6,function()
+            assert(close(a.components.health.currenthealth,1000-2*(10+4*5)) and not a._nw_burn,
+                "NW_LAB: independent fire stacks")
+        end
+    end
+    stages[#stages+1]=function()
+        local a=target(3,0)
+        local ice=a.components.freezable
+        ice:SetResistance(1)
+        local events={}
+        a:ListenForEvent("freeze",function()
+            assert(ice:IsFrozen(),"NW_LAB: missing native freeze state")
+            events[#events+1]="freeze"
+        end)
+        a:ListenForEvent("unfreeze",function() events[#events+1]="unfreeze" end)
+        cast({"triple","frost","frost","frost"})
+        -- Two .55 hits freeze. The next eight damage breaks the dummy's
+        -- native zero damage threshold before the last .55 is applied.
+        return .8+3*FRAMES,function()
+            assert(a.components.health.currenthealth==976 and table.concat(events,",")=="freeze,unfreeze"
+                and not ice:IsFrozen() and close(ice.coldness,.55),"NW_LAB: native freeze and shatter")
+        end
     end
     stages[#stages+1]=function()
         local a=target(3,0)
         a.components.freezable:SetResistance(1)
-        cast({"triple","frost","frost","frost"})
-        return .5,function() assert(a.components.freezable:IsFrozen(),"NW_LAB: native freezing") end
+        cast({"double","frost","frost"})
+        owner:DoTaskInTime(.5,function() assert(a.components.freezable:IsFrozen(),"NW_LAB: native freezing") end)
+        return .8+3*FRAMES,function() assert(a.components.health.currenthealth==984) end
     end
     stages[#stages+1]=function()
         local a=target(3,0);a:AddComponent("follower");a.components.follower:SetLeader(owner)
@@ -810,16 +881,19 @@ function M.run(x,z,done)
         end
     end
     stages[#stages+1]=function()
-        local a,b=target(3,0),target(3,2.6)
-        cast({"arrow_hit","explosion"})
+        local a,b=target(6,0),target(6,2.6)
+        a:RemoveComponent("burnable");b:RemoveComponent("burnable")
+        cast({"explosion","arrow"})
         return .5,function()
-            assert(close(a.components.health.currenthealth,953) and close(b.components.health.currenthealth,975),"NW_LAB: blast")
+            assert(close(a.components.health.currenthealth,951) and close(b.components.health.currenthealth,975),"NW_LAB: blast")
         end
     end
     stages[#stages+1]=function()
-        local inside,outside=target(3-0.02,0),target(0,3+0.02)
-        cast({"explosion"})
-        return .4,function()
+        local direct,inside,outside=target(6,0),target(6,3-.02),target(6,3+.02)
+        for _,e in ipairs(targets) do e:RemoveComponent("burnable") end
+        cast({"arrow_hit","explosion","whirl"})
+        return .9,function()
+            assert(close(direct.components.health.currenthealth,1000-24-21.76-25),"NW_LAB: explosive melee payload")
             assert(close(inside.components.health.currenthealth,975) and close(outside.components.health.currenthealth,1000),
                 "NW_LAB: blast boundary 2.98 / 3.02")
         end
@@ -830,7 +904,7 @@ function M.run(x,z,done)
         wall.Transform:SetPosition(x+3,0,z);targets[#targets+1]=wall
         cast({"bounce","arrow"})
         return 1.5,function()
-            assert(close(a.components.health.currenthealth,978),"NW_LAB: reflected shot")
+            assert(close(a.components.health.currenthealth,976),"NW_LAB: reflected shot")
         end
     end
     stages[#stages+1]=function()
@@ -843,16 +917,22 @@ function M.run(x,z,done)
         end
     end
     stages[#stages+1]=function()
-        local e=target(3,0)
+        -- Outer pellets start .35 units off-axis and travel at +/-14 degrees.
+        -- Separate the three impacts so each whirl has only one target.
+        local left,middle,right=target(7,-2.1),target(7,0),target(7,2.1)
         cast({"scatter_hit","whirl"})
         return 1,function()
-            assert(close(e.components.health.currenthealth,1000-27-3*21.76),"NW_LAB: payload per pellet")
+            for _,e in ipairs({left,middle,right}) do
+                assert(close(e.components.health.currenthealth,1000-12-21.76),"NW_LAB: payload per pellet")
+            end
         end
     end
     for _,case in ipairs({{{"orbit","spark"},1},{{"orbit","pierce","spark"},3}}) do
         local cards,hits=case[1],case[2]
         stages[#stages+1]=function()
-            local e=target(0,2)
+            -- At 17.5 speed the steady orbit radius is 3.2*sqrt(17.5/25).
+            -- A dummy at 2 only intersects the initial outward spiral.
+            local e=target(0,3.2*math.sqrt(17.5/25))
             cast(cards)
             return 4.2,function()
                 assert(close(e.components.health.currenthealth,1000-18*hits),"NW_LAB: orbit penetration count "..hits)
@@ -898,15 +978,15 @@ function M.run(x,z,done)
         end)
         cast({"spore_sentry"})
         return 3.5,function()
-            assert(#hits==3 and close(hits[1],6) and close(hits[2],6) and close(hits[3],6),
-                "NW_GARDEN: expected three six-damage thorns from caster")
+            assert(#hits==4 and close(hits[1],8) and close(hits[2],8) and close(hits[3],8) and close(hits[4],8)
+                and close(e.components.health.currenthealth,968),"NW_GARDEN: expected four eight-damage thorns from caster")
         end
     end
     stages[#stages+1]=function()
         local e=target(8,0)
         cast({"arrow_hit","spore_sentry"})
         return 4,function()
-            assert(close(e.components.health.currenthealth,960),"NW_GARDEN: remote sentry at impact, hp="..e.components.health.currenthealth)
+            assert(close(e.components.health.currenthealth,944),"NW_GARDEN: remote sentry at impact, hp="..e.components.health.currenthealth)
         end
     end
     stages[#stages+1]=function()
@@ -930,6 +1010,10 @@ function M.run(x,z,done)
     local batch={}
     local function expansion_round(ids)
         stages[#stages+1]=function()
+            -- This batch includes indiscriminate crystal and meteor damage.
+            -- Give each batch a live caster without suppressing self-damage.
+            assert(not owner.components.health:IsDead(),"NW_EXPANSION: caster died before batch "..ids[1])
+            owner.components.health:SetPercent(1)
             target(2.8,0);target(4,0)
             for _,id in ipairs(ids) do
                 local d=require("nw/definitions").spells[id]
@@ -938,6 +1022,7 @@ function M.run(x,z,done)
                     (d.kind=="multicast" or d.event) and {id,"spark","arrow"} or {id})
             end
             return 8.5,function()
+                assert(not owner.components.health:IsDead(),"NW_EXPANSION: caster died during batch "..ids[1])
                 while #(owner._nw_crystals or {})>0 do owner._nw_crystals[1]:Remove() end
                 for _,e in ipairs(TheSim:FindEntities(x,0,z,12,{"nw_breakable"})) do
                     if e.prefab=="nw_payload_egg" and e._nw_owner==owner then e:Remove() end
@@ -955,7 +1040,7 @@ function M.run(x,z,done)
         local e=target(2.5,0)
         cast({"delay_seal","flint_lance"})
         return 1.9,function()
-            assert(close(e.components.health.currenthealth,980),"NW_EXPANSION: delayed payload hp="..e.components.health.currenthealth)
+            assert(close(e.components.health.currenthealth,981),"NW_EXPANSION: delayed payload hp="..e.components.health.currenthealth)
         end
     end
     stages[#stages+1]=function()
@@ -965,7 +1050,7 @@ function M.run(x,z,done)
         cast({"note_a"})
         owner:DoTaskInTime(.35,function() cast({"note_c"}) end)
         return 1,function()
-            assert(close(e.components.health.currenthealth,970),"NW_EXPANSION: crystal + A/C echo")
+            assert(close(e.components.health.currenthealth,960),"NW_EXPANSION: crystal + A/C echo")
             print("NW_EXPANSION_PASS: 47 expansion cards, delayed payload, owner detonation and note echo")
         end
     end
@@ -979,7 +1064,7 @@ function M.run(x,z,done)
         outsider.components.combat:DoAttack(egg)
         assert(not egg:IsValid(),"NW_EXPANSION: native foreign attack failed to open egg")
         return 2,function()
-            assert(close(e.components.health.currenthealth,978),"NW_EXPANSION: egg payload")
+            assert(close(e.components.health.currenthealth,976),"NW_EXPANSION: egg payload")
             outsider:Remove()
         end
     end
@@ -991,7 +1076,7 @@ function M.run(x,z,done)
             cast({"wet_weak","arrow"})
         end)
         return 3.3,function()
-            assert(close(e.components.health.currenthealth,972.5),"NW_EXPANSION: wet damage")
+            assert(close(e.components.health.currenthealth,970),"NW_EXPANSION: wet damage")
         end
     end
     local i=0
@@ -1000,7 +1085,7 @@ function M.run(x,z,done)
         targets={};i=i+1
         if not stages[i] then
             wand:Remove();owner:Remove()
-            print("NW_SPELL_LAB_PASS: remote area + timed area + pierce + chain/leech + six burn ticks + freeze + healing + curve cleanup")
+            print("NW_SPELL_LAB_PASS: remote area + timed area + pierce + chain/leech + two four-tick burns + freeze + healing + curve cleanup")
             finish_persistent(done);return
         end
         local delay,check=stages[i]()

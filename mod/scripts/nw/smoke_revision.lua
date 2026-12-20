@@ -23,6 +23,26 @@ function M.run()
         w.runtime=C.initial(w.cards,w.stats,7)
         return assert(C.compile(w))
     end
+    -- Interrupt a real throw after its child is attached but before the
+    -- projectile joins the update pool or the following anchor gets a timer.
+    do
+        local batch=plan("double","edge_lighter","flashback")
+        local flight=require("nw/engraved_flight")
+        local launch=flight.launch
+        local shot,flame,anchor
+        flight.launch=function(inst,s)
+            launch(inst,s)
+            shot,flame=inst,inst._nw_flame
+            for _,e in pairs(Ents) do if e.prefab=="nw_return_anchor" then anchor=e end end
+            error("NW_TEST: interrupted throw")
+        end
+        local ok,result,reason=pcall(E.execute,batch,a,x,z,1,0,1.4)
+        flight.launch=launch
+        assert(ok and not result and reason=="SPAWN_FAILED")
+        assert(shot and flame and anchor and not shot:IsValid() and not flame:IsValid() and not anchor:IsValid())
+        assert(E.stats()==0 and require("nw/entity_limits").owner_used(a,"fields")==0)
+        print("NW_LAUNCH_PASS: interrupted throw released projectile, flame, anchor and quotas")
+    end
     for _,event in ipairs({"weapon","explosion"}) do
         local crystal=spawn("nw_sleep_crystal",x+10,z+10)
         crystal:Launch(a,Copy(D.sleep_crystal),x+10,z+10,1,0,function() end,1.4)
@@ -50,6 +70,7 @@ function M.run()
     assert(not e:IsValid() and last_caster()==b,"NW_REVISION: crystal blast opens egg")
     e=egg()
     local powder=spawn("gunpowder",x+4,z);powder.components.explosive:SetAttacker(b)
+    local native_radius=powder.components.explosive.explosiverange
     powder.components.explosive:OnBurnt()
     assert(not e:IsValid() and last_caster()==b,"NW_REVISION: native explosion resolves attacker")
     e=egg();e.components.combat:GetAttacked(nil,1)
@@ -76,7 +97,9 @@ function M.run()
     powder:Launch(a,modified,x+8,z,1,0,function() end)
     assert(math.abs(powder.components.burnable.burntime-base_fuse*1.35*.5)<.001,"NW_REVISION: modified native fuse")
     assert(powder._nw_motion and powder._nw_motion.p.flags.homing and modified.speed==2,"NW_REVISION: shared powder motion")
-    assert(powder.components.explosive.explosiverange==7.5 and powder.components.explosive.explosivedamage==TUNING.GUNPOWDER_DAMAGE+10,
+    print("NW_REVISION_NATIVE_RADIUS:",native_radius,powder.components.explosive.explosiverange,modified.size_mult)
+    assert(native_radius>0 and modified.size_mult==1.5 and powder.components.explosive.explosiverange==native_radius*1.5
+        and powder.components.explosive.explosivedamage==TUNING.GUNPOWDER_DAMAGE+10,
         "NW_REVISION: powder size/damage modifiers")
     local saved=powder:GetSaveRecord()
     local left=saved.data.nw_powder.remaining
@@ -85,7 +108,7 @@ function M.run()
     TheWorld:DoTaskInTime(.1,function()
         assert(restored:IsValid() and restored.components.burnable:IsBurning(),"NW_REVISION: restore burning powder")
         assert(math.abs(restored.components.burnable.burntime-left)<.001,"NW_REVISION: saved fuse must not multiply twice")
-        assert(restored.components.explosive.explosiverange==7.5,"NW_REVISION: saved giant must not multiply twice")
+        assert(restored.components.explosive.explosiverange==native_radius*1.5,"NW_REVISION: saved giant must not multiply twice")
         restored.components.burnable:Extinguish()
         assert(not restored:IsValid(),"NW_REVISION: restored powder extinguish")
     end)

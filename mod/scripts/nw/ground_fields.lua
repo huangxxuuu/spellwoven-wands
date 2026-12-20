@@ -1,7 +1,8 @@
 local C=require("nw/constants/field_runtime").ground
+local Components=require("nw/spell_components")
 local M={}
 function M.applies(p)
-    return p and (p.id=="payload_egg" or p.id=="crystal_mine" or p.id=="sleep_crystal" or p.id=="gunpowder")
+    return p and Components.of(p).ground
 end
 function M.surface(x,z)
     local map=TheWorld.Map
@@ -21,16 +22,18 @@ end
 function M.clip(s,x,z,nx,nz)
     if not M.applies(s.p) then return end
     local surface=M.surface(x,z)
-    local n=math.max(1,math.ceil(math.sqrt((nx-x)^2+(nz-z)^2)/C.sample_distance))
+    local dx,dz=nx-x,nz-z
+    local length=math.sqrt(dx^2+dz^2)
+    local n=math.max(1,math.ceil(length/C.sample_distance))
     for i=1,n do
         local t=i/n
-        if M.surface(x+(nx-x)*t,z+(nz-z)*t)~=surface then
+        if M.surface(x+dx*t,z+dz*t)~=surface then
             local lo,hi=(i-1)/n,t
             for _=1,C.refine_steps do
                 local mid=(lo+hi)/2
-                if M.surface(x+(nx-x)*mid,z+(nz-z)*mid)==surface then lo=mid else hi=mid end
+                if M.surface(x+dx*mid,z+dz*mid)==surface then lo=mid else hi=mid end
             end
-            return math.max(0,lo-C.shore_padding/math.max(C.shore_padding,math.sqrt((nx-x)^2+(nz-z)^2)))
+            return math.max(0,lo-C.shore_padding/math.max(C.shore_padding,length))
         end
     end
 end

@@ -1,4 +1,6 @@
 local C=require("nw/constants/dark_fog").boss
+local Hooks=require("nw/combat_hooks")
+local Adapter=require("nw/native_adapter")
 local M = {}
 local Immunity = require("nw/dark_fog_immunity")
 local REASON = "nw_fog_boss"
@@ -60,6 +62,11 @@ local function ready(token)
 end
 local function notify(token, x, z, outer, inner)
     if ready(token) then require("nw/dark_fog").disperse_circle(token.world, x, z, outer, inner) end
+end
+
+local function after_circle(token,x,z,radius,inner,...)
+    if token then notify(token,x,z,radius,inner) end
+    return ...
 end
 
 local function finish(inst, token)
@@ -144,38 +151,64 @@ local function install_groundpounder(self)
         warn("groundpounder", "missing GroundPound/DestroyRing")
         return
     end
-    self._nw_fog_boss_hooked = true
     local groundpound, destroy = self.GroundPound, self.DestroyRing
-    self.GroundPound = function(component, pt, ents_hit, ...)
+    local changes={}
+    Adapter.stage(changes,self,"GroundPound",groundpound,function(component, pt, ents_hit, ...)
         local token = dispatch_token(component.inst)
         if token and token.move.ring and not component.usePointMode then
             ents_hit = ents_hit or {}
             batches[ents_hit] = token
         end
         return groundpound(component, pt, ents_hit, ...)
-    end
-    self.DestroyRing = function(component, pt, radius, points, breakobjects, dodamage,
+    end)
+    Adapter.stage(changes,self,"DestroyRing",destroy,function(component, pt, radius, points, breakobjects, dodamage,
         pushplatforms, pushinventoryitems, spawnfx, ents_hit, platforms_hit, ...)
         local token = ents_hit and batches[ents_hit] or nil
         local outer, inner = radius + component.ringWidth, math.max(0, radius - component.ringWidth)
-        local result = destroy(component, pt, radius, points, breakobjects, dodamage,
-            pushplatforms, pushinventoryitems, spawnfx, ents_hit, platforms_hit, ...)
-        if token and dodamage then notify(token, pt.x, pt.z, outer, inner) end
-        return result
-    end
+        return after_circle(token and dodamage and token,pt and pt.x,pt and pt.z,outer,inner,
+            destroy(component, pt, radius, points, breakobjects, dodamage,
+                pushplatforms, pushinventoryitems, spawnfx, ents_hit, platforms_hit, ...))
+    end)
+    local ok,reason=Adapter.install(changes)
+    if ok then self._nw_fog_boss_hooked=true else warn("groundpounder",reason) end
 end
+
+local adapt_target = Hooks.adapter(function(settarget)
+    return function(component, target, ...)
+        local inst = component.inst
+        local cast = inst._nw_fog_boss_cast
+        if target and not Immunity.is_immune(inst) and (inst._nw_fog_boss_wait or cast and cast.brain_owned)
+            and not Wait.target_in_range(inst, target) then return end
+        return settarget(component, target, ...)
+    end
+end)
+
+local adapt_attack = Hooks.adapter(function(attack)
+    return function(component, target, ...)
+        local token = active_token(component.inst)
+        if not (token and token.move.single) then return attack(component, target, ...) end
+        local pending = { token = token, target = target or component.target }
+        local result=Adapter.pack(Adapter.with_field(component,"_nw_fog_boss_contact",pending,attack,component,target,...))
+        if pending.hit then notify(token, pending.hit.x, pending.hit.z, pending.hit.radius) end
+        return unpack(result,1,result.n)
+    end
+end)
+
+local adapt_area = Hooks.adapter(function(original)
+    return function(component, target, radius, weapon, validfn, stimuli, excludetags, onlyontarget, ...)
+        local token = active_token(component.inst)
+        token = token and token.spec.area and not onlyontarget and validfn == nil and token or nil
+        local x, y, z
+        if token and target and target.Transform then x, y, z = target.Transform:GetWorldPosition() end
+        return after_circle(x and token,x,z,radius,nil,
+            original(component, target, radius, weapon, validfn, stimuli, excludetags, onlyontarget, ...))
+    end
+end)
 
 local function install_combat(self)
     if type(self.SetTarget) == "function" and not self._nw_fog_boss_target_hooked then
         self._nw_fog_boss_target_hooked = true
-        local settarget = self.SetTarget
-        self.SetTarget = function(component, target, ...)
-            local inst = component.inst
-            local cast = inst._nw_fog_boss_cast
-            if target and not Immunity.is_immune(inst) and (inst._nw_fog_boss_wait or cast and cast.brain_owned)
-                and not Wait.target_in_range(inst, target) then return end
-            return settarget(component, target, ...)
-        end
+        self.SetTarget = adapt_target(self.SetTarget)
     end
     if self.inst and type(self.DoAttack) == "function" and not self._nw_fog_boss_single_hooked then
         self._nw_fog_boss_single_hooked = true
@@ -187,50 +220,22 @@ local function install_combat(self)
                 pending.hit = { x = x, z = z, radius = data.target:GetPhysicsRadius(0) }
             end
         end)
-        self.DoAttack = function(component, target, ...)
-            local token = active_token(component.inst)
-            if not (token and token.move.single) then return attack(component, target, ...) end
-            local previous = component._nw_fog_boss_contact
-            local pending = { token = token, target = target or component.target }
-            component._nw_fog_boss_contact = pending
-            local ok, result = pcall(attack, component, target, ...)
-            component._nw_fog_boss_contact = previous
-            if not ok then error(result, 0) end
-            if pending.hit then notify(token, pending.hit.x, pending.hit.z, pending.hit.radius) end
-            return result
-        end
+        self.DoAttack = adapt_attack(attack)
     end
     if self._nw_fog_boss_area_hooked or type(self.DoAreaAttack) ~= "function" then return end
     self._nw_fog_boss_area_hooked = true
-    local original = self.DoAreaAttack
-    self.DoAreaAttack = function(component, target, radius, weapon, validfn, stimuli, excludetags, onlyontarget, ...)
-        local token = active_token(component.inst)
-        token = token and token.spec.area and not onlyontarget and validfn == nil and token or nil
-        local x, y, z
-        if token and target and target.Transform then x, y, z = target.Transform:GetWorldPosition() end
-        local result = original(component, target, radius, weapon, validfn, stimuli, excludetags, onlyontarget, ...)
-        if token and x then notify(token, x, z, radius) end
-        return result
-    end
+    self.DoAreaAttack = adapt_area(self.DoAreaAttack)
 end
 
 local function upvalue(fn, wanted)
-    if type(fn) ~= "function" then return nil end
-    for i = 1, C.signature.max_upvalues do
-        local name, value = debug.getupvalue(fn, i)
-        if name == nil then break end
-        if name == wanted then return value, i end
-    end
+    return Adapter.upvalue(fn,wanted,C.signature.max_upvalues)
 end
-
+local native_source=Adapter.source
 local function native_deer_fn(fn)
-    if type(fn) ~= "function" then return false end
-    local info = debug.getinfo(fn, "S")
-    return info and info.what == "Lua" and
-        string.find(string.gsub(info.source, "\\", "/"), "stategraphs/SGdeerclops.lua", 1, true) ~= nil
+    return native_source(fn,"stategraphs/SGdeerclops.lua")
 end
 
-local function install_ice(graph)
+local function install_ice(graph,changes)
     if not (debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then
         return false, "debug upvalue API unavailable"
     end
@@ -250,28 +255,22 @@ local function install_ice(graph)
     if not native_deer_fn(spike) or not native_deer_fn(aoe) or radius ~= C.signature.ice_radius or spawn_time ~= C.signature.ice_spawn_time then
         return false, "ice closure/radius/timing signature changed"
     end
-    debug.setupvalue(spike, aoe_index, function(inst, target, x, z, data)
-        local token = ice_batches[data]
-        local result = aoe(inst, target, x, z, data)
-        if token then notify(token, x, z, radius) end
-        return result
+    Adapter.stage(changes,spike,aoe_index,aoe,function(inst, target, x, z, data,...)
+        return after_circle(ice_batches[data],x,z,radius,nil,aoe(inst,target,x,z,data,...))
     end)
-    debug.setupvalue(event.fn, spawn_index, function(inst, target)
+    Adapter.stage(changes,event.fn,spawn_index,spawn,function(inst,target,...)
         local token = dispatch_token(inst, "attack")
-        if not token then return spawn(inst, target) end
-        local previous = upvalue(spawn, "DoSpawnIceSpike")
-        debug.setupvalue(spawn, spike_index, function(owner, original_target, rot, info, data, ...)
-            ice_batches[data] = token
-            return previous(owner, original_target, rot, info, data, ...)
-        end)
-        local ok, err = pcall(spawn, inst, target)
-        debug.setupvalue(spawn, spike_index, previous)
-        if not ok then error(err, 0) end
+        if not token then return spawn(inst,target,...) end
+        local function capture(owner,original_target,rot,info,data,...)
+            ice_batches[data]=token
+            return spike(owner,original_target,rot,info,data,...)
+        end
+        return Adapter.with_upvalue(spawn,spike_index,spike,capture,spawn,inst,target,...)
     end)
     return true
 end
 
-local function install_circle(graph, spec)
+local function install_circle(graph, spec, changes)
     if not (debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then
         return false, "debug upvalue API unavailable"
     end
@@ -280,9 +279,7 @@ local function install_circle(graph, spec)
         for _, event in ipairs(graph.states[name].timeline or {}) do
             local fn, index = upvalue(event.fn, "DoAOEAttack")
             if fn then
-                local info = type(fn) == "function" and debug.getinfo(fn, "S")
-                if not (info and string.find(string.gsub(info.source, "\\", "/"),
-                    "stategraphs/SG"..spec.graph..".lua", 1, true)) then
+                if not native_source(fn,"stategraphs/SG"..spec.graph..".lua") then
                     return false, "native DoAOEAttack closure changed"
                 end
                 sites[#sites + 1] = { owner = event.fn, index = index, original = fn }
@@ -297,17 +294,15 @@ local function install_circle(graph, spec)
             wrappers[original] = function(inst, radius, ...)
                 local token = active_token(inst)
                 local x, _, z = inst.Transform:GetWorldPosition()
-                local result = original(inst, radius, ...)
-                if token and token.spec == spec then notify(token, x, z, radius) end
-                return result
+                return after_circle(token and token.spec==spec and token,x,z,radius,nil,original(inst,radius,...))
             end
         end
-        debug.setupvalue(site.owner, site.index, wrappers[original])
+        Adapter.stage(changes,site.owner,site.index,original,wrappers[original])
     end
     return true
 end
 
-local function install_disarm(graph, spec)
+local function install_disarm(graph, spec, changes)
     if not (debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then
         return false, "debug upvalue API unavailable"
     end
@@ -315,16 +310,14 @@ local function install_disarm(graph, spec)
     for _, event in ipairs(graph.states.disarm.timeline or {}) do
         local fn, i = upvalue(event.fn, "DisarmTarget")
         if fn then
-            local info = type(fn) == "function" and debug.getinfo(fn, "S")
-            if site or not (info and string.find(string.gsub(info.source, "\\", "/"),
-                "stategraphs/SGmoose.lua", 1, true)) then
+            if site or not native_source(fn,"stategraphs/SGmoose.lua") then
                 return false, "native DisarmTarget closure changed"
             end
             site, original, index = event.fn, fn, i
         end
     end
     if not site then return false, "native DisarmTarget timeline not found" end
-    debug.setupvalue(site, index, function(inst, target, ...)
+    Adapter.stage(changes,site,index,original,function(inst,target,...)
         local token = active_token(inst, "disarm")
         local x, _, z = inst.Transform:GetWorldPosition()
         local combat=inst.components.combat
@@ -332,21 +325,18 @@ local function install_disarm(graph, spec)
             or target:GetDistanceSqToPoint(x,0,z)>combat:CalcAttackRangeSq(target)) then
             target=nil
         end
-        local result = original(inst, target, ...)
-        if token and token.spec == spec then notify(token, x, z, spec.fog_radius) end
-        return result
+        return after_circle(token and token.spec==spec and token,x,z,spec.fog_radius,nil,original(inst,target,...))
     end)
     return true
 end
 
-local function install_sector(graph)
+local function install_sector(graph,changes)
     if not (debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then return false, "debug API unavailable" end
     local sites, original = {}, nil
     for _, event in ipairs(graph.states.attack.timeline or {}) do
         local fn, index = upvalue(event.fn, "DoArcAttack")
         if fn then
-            local info = type(fn) == "function" and debug.getinfo(fn, "S")
-            if not (info and string.find(string.gsub(info.source,"\\","/"),"stategraphs/SGbearger.lua",1,true))
+            if not native_source(fn,"stategraphs/SGbearger.lua")
                 or original and original ~= fn or upvalue(fn,"ARC") ~= math.pi / 2 then
                 return false, "native DoArcAttack geometry changed"
             end
@@ -360,22 +350,18 @@ local function install_sector(graph)
         local rotation = inst.Transform:GetRotation()
         local radians = rotation * math.pi / 180
         x,z=x+dist*math.cos(radians),z-dist*math.sin(radians)
-        local result = original(inst,dist,radius,...)
+        local result=Adapter.pack(original(inst,dist,radius,...))
         if token and token.move.sector then
             require("nw/dark_fog").disperse_sector(token.world,x,z,radius,rotation,C.sector_arc)
         end
-        return result
+        return unpack(result,1,result.n)
     end
-    for _,site in ipairs(sites) do debug.setupvalue(site.fn,site.index,wrapper) end
+    for _,site in ipairs(sites) do Adapter.stage(changes,site.fn,site.index,original,wrapper) end
     return true
 end
 
-local launching_token, landing_token
+local bomb_scope={}
 local bomb_hooks=setmetatable({}, {__mode="k"})
-local function native_source(fn, file)
-    local info=type(fn)=="function" and debug.getinfo(fn,"S")
-    return info and string.find(string.gsub(info.source,"\\","/"),file,1,true)
-end
 local function install_toad_bombs(inst)
     if not (TheWorld and TheWorld.ismastersim and debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then return end
     local original=inst.DoMushroomBomb
@@ -390,22 +376,10 @@ local function install_toad_bombs(inst)
         if not (token and token.move.bomb) then return original(owner,...) end
         local launch
         launch=function(boss,targets,...)
-            local old_scope=launching_token
-            local previous=upvalue(spawn,"SpawnMushroomBombProjectile")
-            launching_token=token
-            debug.setupvalue(spawn,recursive_index,launch)
-            local ok,result=pcall(spawn,boss,targets,...)
-            debug.setupvalue(spawn,recursive_index,previous)
-            launching_token=old_scope
-            if not ok then error(result,0) end
-            return result
+            return Adapter.with_field(bomb_scope,"launching",token,
+                Adapter.with_upvalue,spawn,recursive_index,spawn,launch,spawn,boss,targets,...)
         end
-        local previous=upvalue(original,"SpawnMushroomBombProjectile")
-        debug.setupvalue(original,index,launch)
-        local ok,result=pcall(original,owner,...)
-        debug.setupvalue(original,index,previous)
-        if not ok then error(result,0) end
-        return result
+        return Adapter.with_upvalue(original,index,spawn,launch,original,owner,...)
     end
 end
 local function install_bomb_projectile(inst)
@@ -413,18 +387,16 @@ local function install_bomb_projectile(inst)
     local cp=inst.components.complexprojectile
     if not (cp and type(cp.Launch)=="function" and type(cp.onhitfn)=="function") then return end
     local launch,hit=cp.Launch,cp.onhitfn
-    cp.Launch=function(component,...)
-        inst._nw_fog_boss_bomb_token=launching_token
+    local changes={}
+    Adapter.stage(changes,cp,"Launch",launch,function(component,...)
+        inst._nw_fog_boss_bomb_token=bomb_scope.launching
         return launch(component,...)
-    end
-    cp.onhitfn=function(projectile,...)
-        local previous=landing_token
-        landing_token=projectile._nw_fog_boss_bomb_token
-        local ok,result=pcall(hit,projectile,...)
-        landing_token=previous
-        if not ok then error(result,0) end
-        return result
-    end
+    end)
+    Adapter.stage(changes,cp,"onhitfn",hit,function(projectile,...)
+        return Adapter.with_field(bomb_scope,"landing",projectile._nw_fog_boss_bomb_token,hit,projectile,...)
+    end)
+    local ok,reason=Adapter.install(changes)
+    if not ok then warn(inst.prefab,reason) end
 end
 local function install_bomb(inst)
     if not (TheWorld and TheWorld.ismastersim and debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then return end
@@ -435,16 +407,17 @@ local function install_bomb(inst)
             or upvalue(inst.OnLoad,"Explode")~=explode then
             warn(inst.prefab,"native mushroom explosion chain changed");return
         end
-        debug.setupvalue(grow,index,function(bomb,...)
+        local changes={}
+        Adapter.stage(changes,grow,index,explode,function(bomb,...)
             local token=bomb._nw_fog_boss_bomb_token
             local x,_,z=bomb.Transform:GetWorldPosition()
-            local result=explode(bomb,...)
-            if token then notify(token,x,z,TUNING.TOADSTOOL_MUSHROOMBOMB_RADIUS) end
-            return result
+            return after_circle(token,x,z,TUNING.TOADSTOOL_MUSHROOMBOMB_RADIUS,nil,explode(bomb,...))
         end)
+        local ok,reason=Adapter.install(changes)
+        if not ok then warn(inst.prefab,reason);return end
         bomb_hooks[grow]=true
     end
-    inst._nw_fog_boss_bomb_token=landing_token
+    inst._nw_fog_boss_bomb_token=bomb_scope.landing
 end
 
 local function cooling(inst, timer)
@@ -488,13 +461,16 @@ function M.select(inst, entering)
 end
 
 local function install_graph(name, graph)
-    if not graph or graphs[graph] then return end
+    if not (graph and graph.states) or graphs[graph] then return end
+    local changes={}
     local accepted, states = {}, {}
     for prefab,spec in pairs(specs) do
         if spec.graph==name and not accepted[spec] then
             local valid=true
             for state in pairs(spec.states) do
-                if not(graph.states[state] and type(graph.states[state].onenter)=="function") then
+                local callbacks=graph.states[state]
+                if not callbacks or type(callbacks.onenter)~="function"
+                    or callbacks.onexit~=nil and type(callbacks.onexit)~="function" then
                     warn(prefab,"missing state "..state);valid=false;break
                 end
             end
@@ -505,16 +481,16 @@ local function install_graph(name, graph)
     local representative
     for spec in pairs(accepted) do representative=spec;break end
     local ok,reason=true,nil
-    if name=="deerclops" then ok,reason=install_ice(graph)
-    elseif representative.circle then ok,reason=install_circle(graph,representative)
-    elseif representative.disarm then ok,reason=install_disarm(graph,representative) end
+    if name=="deerclops" then ok,reason=install_ice(graph,changes)
+    elseif representative.circle then ok,reason=install_circle(graph,representative,changes)
+    elseif representative.disarm then ok,reason=install_disarm(graph,representative,changes) end
     if not ok then warn(name,reason);return end
     if name=="bearger" then
-        ok,reason=install_sector(graph)
+        ok,reason=install_sector(graph,changes)
         if not ok then warn(name,reason);return end
     end
     if name~="bearger" or accepted[specs.mutatedbearger] then
-        ok,reason=Extra.install_graph(name,graph,{upvalue=upvalue,active=active_token,notify=notify,native_source=native_source})
+        ok,reason=Extra.install_graph(name,graph,{changes=changes,upvalue=upvalue,active=active_token,notify=notify,native_source=native_source})
         if not ok then
             if name=="bearger" then accepted[specs.mutatedbearger]=nil;warn("mutatedbearger",reason)
             else warn(name,reason);return end
@@ -525,7 +501,7 @@ local function install_graph(name, graph)
         local state=graph.states[state_name]
         local enter,leave=state.onenter,state.onexit
         local name_here=state_name
-        state.onenter=function(inst,...)
+        Adapter.stage(changes,state,"onenter",enter,function(inst,...)
             local spec=specs[inst.prefab]
             local token=inst._nw_fog_boss_cast
             if spec and accepted[spec] and spec.states[name_here] then
@@ -538,16 +514,18 @@ local function install_graph(name, graph)
                 if inst._nw_fog_boss_pending then inst.sg.statemem._nw_fog_boss_pending=inst._nw_fog_boss_pending end
             end
             return enter(inst,...)
-        end
-        state.onexit=function(inst,nextstate,...)
+        end)
+        Adapter.stage(changes,state,"onexit",leave,function(inst,nextstate,...)
             local pending=inst.sg.statemem._nw_fog_boss_pending
             if pending and not(pending.spec.links[name_here] and pending.spec.links[name_here][nextstate])
                 and inst._nw_fog_boss_pending==pending then inst._nw_fog_boss_pending=nil end
             local token=inst.sg.statemem._nw_fog_boss_token
             if token and not(token.spec.links[name_here] and token.spec.links[name_here][nextstate]) then finish(inst,token) end
             if leave then return leave(inst,nextstate,...) end
-        end
+        end)
     end
+    ok,reason=Adapter.install(changes)
+    if not ok then warn(name,reason);return end
     graphs[graph]=accepted
 end
 

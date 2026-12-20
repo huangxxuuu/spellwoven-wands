@@ -1,4 +1,4 @@
 return {
-    edit={request_interval=.15,focus_duration=.75,client_timeout=3,status_max_age=2,result_duration=5},
+    card_stride=65536, -- low 16 bits of a pile surface hold the persistent card code
     performance={max_userid_length=128},
 }

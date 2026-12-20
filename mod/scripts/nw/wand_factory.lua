@@ -66,18 +66,11 @@ function M.name(data)
 end
 
 function M.upgrade(data)
-    if data.wand_uid then return end
-    data.wand_uid, data.source = M.uid(), "legacy"
-    local changed = {}
-    for _, card in ipairs(data.cards) do
-        if card then
-            local id = M.uid()
-            changed[card.card_uid] = id
-            card.card_uid, card.source = id, "legacy"
-        end
-    end
-    for _, pile in ipairs({data.runtime.deck,data.runtime.discard}) do
-        for i, old in ipairs(pile) do pile[i] = changed[old] or old end
-    end
+    local identity=require("nw/card_identity")
+    if identity.valid(data.wand_uid) then return end
+    -- The slots have already been observed and repaired. A missing wand ID
+    -- does not invalidate them or the draw order that references them.
+    data.wand_uid=identity.claim(identity.reserve(data.cards,nil,true))
+    data.source=data.source or "legacy"
 end
 return M

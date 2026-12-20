@@ -41,12 +41,12 @@ function M.attach(inst)
     if TheNet:IsDedicated() then return end
     local pieces,contact,chain={},nil,nil
     local positioned=TheWorld.ismastersim
-    local last_target,last_anim
+    local last_target,last_anim,shape
     local born=GetTime()
     local function clear_native()
         for _,piece in ipairs(pieces) do if piece:IsValid() then piece:Remove() end end
         if contact and contact:IsValid() then contact:Remove() end
-        pieces,contact={},nil
+        pieces,contact,shape={},nil,nil
     end
     local function refresh()
         local step=inst._chain_step:value()
@@ -65,8 +65,22 @@ function M.attach(inst)
         local heading=(camera and camera.heading or 0)*math.pi/180
         local pitch=(camera and camera.pitch or C.camera_pitch)*math.pi/180
         local dx,dy,dz=inst._dx:value(),inst._dy:value(),inst._dz:value()
-        local count,scale,direction,raised=M.span(dx,dy,dz,inst._lift:value(),heading,pitch)
-        local age=math.max(0,GetTime()-born)
+        local lift=inst._lift:value()
+        -- Pieces are children of the network root. Its translation does
+        -- not affect local offsets, but still affects the light at each one.
+        local changed=not shape or shape.dx~=dx or shape.dy~=dy or shape.dz~=dz
+            or shape.lift~=lift or shape.heading~=heading or shape.pitch~=pitch
+        if changed then
+            shape=shape or {}
+            shape.dx,shape.dy,shape.dz=dx,dy,dz
+            shape.lift,shape.heading,shape.pitch=lift,heading,pitch
+            shape.count,shape.scale,shape.direction,shape.raised=M.span(dx,dy,dz,lift,heading,pitch)
+        end
+        local count,scale,direction,raised=shape.count,shape.scale,shape.direction,shape.raised
+        local now=GetTime()
+        local age=math.max(0,now-born)
+        local ambient=count>0 and Glow.ambient_floor() or nil
+        local alpha=math.min(1,math.max(0,(C.lifetime-age)/C.fade_time))
         for i=#pieces,count+1,-1 do
             if pieces[i]:IsValid() then pieces[i]:Remove() end
             pieces[i]=nil
@@ -76,17 +90,20 @@ function M.attach(inst)
             if not piece then
                 piece=local_fx(inst,"nw_electric_arc","shock_fx");pieces[i]=piece
             end
-            local t=(i-.5)/count
-            piece.Transform:SetPosition(dx*t,raised+(dy-raised)*t,dz*t)
-            Glow.update(piece)
-            piece.AnimState:SetScale(scale,scale)
+            if changed then
+                local t=(i-.5)/count
+                piece.Transform:SetPosition(dx*t,raised+(dy-raised)*t,dz*t)
+                piece.AnimState:SetScale(scale,scale)
+            end
+            Glow.update(piece,nil,now,ambient)
             if piece._nw_direction~=direction then
                 piece._nw_direction=direction
                 piece.AnimState:PlayAnimation("arc_"..direction,true)
                 piece.AnimState:SetTime((age+(i%C.animation_frames)/C.animation_fps)%(C.animation_frames/C.animation_fps))
             end
-            piece.AnimState:SetMultColour(1,1,1,math.min(1,math.max(0,(C.lifetime-age)/C.fade_time)))
+            if changed or shape.alpha~=alpha then piece.AnimState:SetMultColour(1,1,1,alpha) end
         end
+        shape.alpha=alpha
         local target,anim=inst._contact:value(),inst._shockanim:value()
         if target~=last_target or anim~=last_anim then
             if contact and contact:IsValid() then contact:Remove() end
@@ -98,7 +115,7 @@ function M.attach(inst)
                 contact.AnimState:PlayAnimation(anim)
             end
         end
-        if contact and contact:IsValid() then Glow.update(contact) end
+        if contact and contact:IsValid() then Glow.update(contact,nil,now,ambient) end
     end
     inst:ListenForEvent("nw_arcdirty",refresh)
     inst:DoTaskInTime(0,function() positioned=true;refresh() end)

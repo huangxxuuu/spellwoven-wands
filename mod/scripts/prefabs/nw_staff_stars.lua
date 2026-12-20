@@ -52,13 +52,19 @@ local function make(id,native)
             self.Transform:SetPosition(x,0,z)
             local timer=self.components.timer
             local left=timer and timer:GetTimeLeft("extinguish")
-            if left then timer:SetTimeLeft("extinguish",left*(p.field_lifetime_mult or 1)) end
+            if left then timer:SetTimeLeft("extinguish",require("nw/field_effects").time(p,left)) end
             start(self,{p=p,dx=dx,dz=dz,userid=require("nw/persistent_fields").userid(caster),neutral=caster and caster._nw_neutral or nil},caster)
             cleanup()
         end
         inst:ListenForEvent("onstarkilled",function() inst.Physics:Stop() end)
         return inst
     end
-    return Prefab("nw_edge_"..id,fn,nil,{native})
+    return Prefab("nw_"..id,fn,nil,{native})
 end
-return make("yellowstaff","stafflight"),make("opalstaff","staffcoldlight")
+local definitions=require("nw/definitions")
+local prefabs={}
+for _,id in ipairs(definitions.order) do
+    local native=definitions.spells[id].components.native_field
+    if native then prefabs[#prefabs+1]=make(id,native) end
+end
+return unpack(prefabs)

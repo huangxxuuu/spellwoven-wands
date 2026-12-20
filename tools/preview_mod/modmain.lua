@@ -117,7 +117,9 @@ local function spawn()
             e.AnimState:PushAnimation("spore_idle",true)
         else
             Stages.setup(e,id);Stages.attach(e,id)
-            Stages.start(e,id,{size_mult=state.size,radius=field_radius[id]*state.size})
+            local card=state.modules.field_parameters.cards[id]
+            Stages.start(e,id,{size_mult=state.size,radius=field_radius[id]*state.size,
+                components=card and card.components})
             if id=="detonate" or id=="vortex" then Stages.pulse(e) end
         end
         -- Normal-life timelines mirror the actual gameplay event times. They

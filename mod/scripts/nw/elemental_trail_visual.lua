@@ -56,6 +56,7 @@ local function new_particle(state, part, now)
         fx.AnimState:SetSortOrder(profile.sort)
     end
     part.fx = fx
+    part.last_width, part.last_height, part.last_alpha = nil, nil, nil
     Budget.track(part, now, discard)
 end
 
@@ -173,7 +174,12 @@ end
 
 local function set_appearance(part, width, height, alpha)
     local anim = part.fx.AnimState
-    anim:SetScale(width, height)
+    if width ~= part.last_width or height ~= part.last_height then
+        anim:SetScale(width, height)
+        part.last_width, part.last_height = width, height
+    end
+    if part.last_alpha == alpha then return end
+    part.last_alpha = alpha
     if part.profile.water then
         anim:SetMultColour(.52, .86, 1, alpha)
     else
@@ -332,8 +338,10 @@ local function update(state, now)
     return true
 end
 
+local Pool=require("nw/visual_pool")
 local function tick(world)
     local pool = world._nw_elemental_trail_particles
+    if not pool then return end
     local now = GetTime()
     for i = #pool.segments, 1, -1 do
         if not update(pool.segments[i], now) then
@@ -341,10 +349,7 @@ local function tick(world)
             pool.segments[#pool.segments] = nil
         end
     end
-    if #pool.segments == 0 then
-        pool.task:Cancel()
-        world._nw_elemental_trail_particles = nil
-    end
+    if #pool.segments == 0 then Pool.stop(pool) end
 end
 
 function M.attach(inst)
@@ -366,9 +371,7 @@ function M.attach(inst)
     local world = TheWorld
     local pool = world._nw_elemental_trail_particles
     if not pool then
-        pool = { segments = {} }
-        world._nw_elemental_trail_particles = pool
-        pool.task = world:DoPeriodicTask(FRAMES, tick, 0)
+        pool = Pool.start(world,"_nw_elemental_trail_particles",{segments={}},FRAMES,tick,0)
     end
     pool.segments[#pool.segments + 1] = state
 end

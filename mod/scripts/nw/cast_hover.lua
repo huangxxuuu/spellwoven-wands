@@ -38,7 +38,8 @@ function M.install(hover)
         -- extra line's actual offset/size and inherited HUD scale at all edges.
         local scale=self:GetScale()
         local left,right,bottom,top
-        for _,text in ipairs({self.text,self.secondarytext,hint}) do
+        for i=1,3 do
+            local text=i==1 and self.text or i==2 and self.secondarytext or hint
             if text.shown then
                 local pos=text:GetPosition()
                 local w,h=text:GetRegionSize()
@@ -57,7 +58,8 @@ function M.install(hover)
     end
 
     hover.OnUpdate=function(self,...)
-        hint:Hide();layout=false
+        if hint.shown then hint:Hide() end
+        layout=false
         -- Restore only presentation state before the native widget updates;
         -- never substitute playercontroller actions or send an input/RPC.
         if replaced then
@@ -67,8 +69,7 @@ function M.install(hover)
         update(self,...)
         local p=self.owner
         local pc=p and p.components and p.components.playercontroller
-        if self.isFE or not self.shown or self.forcehide or not pc or not Binding.ready()
-            or not Input.world_input(pc) or not Cast.hand(p)
+        if self.isFE or not self.shown or self.forcehide or not Input.wand_input(pc)
             or p.HUD.controls:GetTooltip()~=nil or pc:GetHoverTextOverride()~=nil then return end
         local key=Binding.get()
         if not Key.valid(key) then return end
@@ -94,7 +95,8 @@ function M.install(hover)
             local at=self.secondarytext:GetPosition()
             local y=at.y
             local _,hint_height=hint:GetRegionSize()
-            for _,text in ipairs({self.text,self.secondarytext}) do
+            for i=1,2 do
+                local text=i==1 and self.text or self.secondarytext
                 if text.shown then
                     local _,height=text:GetRegionSize()
                     y=math.min(y,text:GetPosition().y-(height+hint_height)/2-C.line_gap)

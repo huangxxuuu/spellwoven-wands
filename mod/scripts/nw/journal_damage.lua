@@ -1,3 +1,4 @@
+local Hooks=require("nw/combat_hooks")
 local M={}
 function M.record(owner,p,loss)
     local journal=owner and owner.components and owner.components.nw_spelljournal
@@ -12,22 +13,26 @@ function M.tag(inst,owner,p)
     require("nw/base_damage_native").tag(inst,p)
     require("nw/native_targeting").tag(inst,owner,p)
 end
+local adapt_attacked=Hooks.adapter(function(attacked)
+    return function(self,attacker,damage,weapon,...)
+        local source=weapon and weapon._nw_journal_source or attacker and attacker._nw_journal_source
+        if not source then return attacked(self,attacker,damage,weapon,...) end
+        local health=self.inst.components.health
+        local before=health and health.currenthealth
+        local result=attacked(self,attacker,damage,weapon,...)
+        M.loss(source.owner,source,health,before)
+        return result
+    end
+end)
 function M.install(env)
+    local base,targeting
     env.AddComponentPostInit("combat",function(combat)
         if not TheWorld.ismastersim then return end
-        local key=combat.GetAttacked_Internal and "GetAttacked_Internal" or "GetAttacked"
-        local attacked=combat[key]
-        combat[key]=function(self,attacker,damage,weapon,...)
-            local source=weapon and weapon._nw_journal_source or attacker and attacker._nw_journal_source
-            if not source then return attacked(self,attacker,damage,weapon,...) end
-            local health=self.inst.components.health
-            local before=health and health.currenthealth
-            local result=attacked(self,attacker,damage,weapon,...)
-            M.loss(source.owner,source,health,before)
-            return result
-        end
-        require("nw/base_damage_native").wrap_combat(combat)
-        require("nw/native_targeting").wrap_combat(combat)
+        Hooks.wrap_attacked(combat,adapt_attacked)
+        base=base or require("nw/base_damage_native")
+        base.wrap_combat(combat)
+        targeting=targeting or require("nw/native_targeting")
+        targeting.wrap_combat(combat)
     end)
 end
 return M

@@ -22,8 +22,36 @@ DEFAULT_TOOLS = Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mo
 FIELDS = ('moon_fall', 'deer_decoy', 'shock_ring', 'vortex', 'guard_ring')
 EXTRA_BANKS = {**{f'nw_{card}_layers': card for card in FIELDS},
                'nw_end_beam': 'beam', 'nw_end_beam_head': 'beam_head'}
-LAYER_MODULES = ('field_layers', 'painted_layers', 'field_effects', 'beam_burst',
-                 *(card + '_vfx' for card in FIELDS))
+VISUAL_MODULES = {
+    'limits': 'spell_limits', 'glow': 'projectile_glow', 'beam_front': 'beam_front',
+    'budget': 'trail_budget', 'flight': 'flight_visual', 'trail': 'spark_trail', 'elemental': 'elemental_flight',
+    'beam_path': 'beam_path', 'beam_visual': 'beam_visual', 'tools': 'tool_flight',
+    'fields': 'field_stages', 'members': 'field_member_visual', 'field_parameters': 'constants/fields',
+    'size': 'projectile_size', 'electric': 'electric_visual',
+    'burst': 'beam_burst',
+}
+
+# Keep the watch list and the isolated Lua bundle on the same dependency set.
+# Server-only callbacks never execute in the client preview.
+SUPPORT_MODULES = (
+    'util', 'client_preference', 'component_order', 'modifier_components', 'spell_components',
+    'shot_components', 'field_components', 'weapon_components',
+    'field_layers', 'painted_layers', 'local_sprite', 'visual_pool', 'field_effects',
+    *(card + '_vfx' for card in FIELDS),
+)
+
+
+def visual_modules():
+    scripts = ROOT / 'mod/scripts'
+    preview = ROOT / 'tools/preview_scripts'
+    modules = {f'nw/{name}': scripts / 'nw' / (name + '.lua')
+               for name in (*VISUAL_MODULES.values(), *SUPPORT_MODULES)}
+    for path in sorted((scripts / 'nw/constants').rglob('*.lua')):
+        modules[path.relative_to(scripts).with_suffix('').as_posix()] = path
+    # The animated spark trail is only used by the standalone preview.
+    for path in sorted(preview.rglob('*.lua')):
+        modules[path.relative_to(preview).with_suffix('').as_posix()] = path
+    return modules
 
 
 def atomic_text(path, text):
@@ -43,7 +71,6 @@ def inputs():
     batch = ROOT / 'assets_src/projectiles/split_atlases_eleven_spells_20261213'
     files += [batch / (card + '-split-atlas-01-clean.png') for card in (*FIELDS, 'end_beam')]
     files += [ROOT / 'tools/painted_rigs' / (card + '.py') for card in FIELDS]
-    files += [ROOT / 'mod/scripts/nw' / (name + '.lua') for name in LAYER_MODULES]
     files += [ROOT / 'tools' / name for name in (
         'build_field_layers.py', 'build_painted_flights.py', 'build_end_beam.py', 'build_end_beam_head.py',
         'beam_texture.py')]
@@ -52,12 +79,7 @@ def inputs():
     files += [ROOT / 'tools' / name for name in (
         'build_spell_world.py', 'build_spark_flight.py', 'build_elemental_flight.py',
         'build_tool_flight.py', 'build_field_stages.py', 'spore_stage_art.py', 'build_electric_arc.py', 'native_animation.py', 'build_art_assets.py', 'animation_atlas.py')]
-    files += [ROOT / 'mod/scripts/nw' / name for name in (
-        'spell_limits.lua', 'projectile_glow.lua', 'beam_front.lua', 'projectile_size.lua',
-        'trail_budget.lua', 'flight_visual.lua', 'spark_trail.lua', 'elemental_flight.lua', 'beam_path.lua', 'beam_visual.lua',
-        'tool_flight.lua', 'field_stages.lua', 'field_member_visual.lua', 'electric_visual.lua')]
-    files.append(ROOT / 'mod/scripts/nw/util.lua')
-    files += list((ROOT / 'mod/scripts/nw/constants').rglob('*.lua'))
+    files += list(visual_modules().values())
     files += list((ROOT / 'tools/preview_mod').rglob('*.lua'))
     return sorted(files)
 
@@ -70,23 +92,8 @@ def signature():
 
 
 def visual_source(banks):
-    module_names = {
-        'limits': 'spell_limits', 'glow': 'projectile_glow', 'beam_front': 'beam_front',
-        'budget': 'trail_budget', 'flight': 'flight_visual', 'trail': 'spark_trail', 'elemental': 'elemental_flight',
-        'beam_path': 'beam_path', 'beam_visual': 'beam_visual', 'tools': 'tool_flight',
-        'fields': 'field_stages', 'members': 'field_member_visual',
-        'size': 'projectile_size', 'electric': 'electric_visual',
-        'burst': 'beam_burst',
-    }
     source = 'local factories,loaded={},{}\n'
-    modules = {f'nw/{name}': ROOT / 'mod/scripts/nw' / (name + '.lua')
-               for name in module_names.values()}
-    modules['nw/util'] = ROOT / 'mod/scripts/nw/util.lua'
-    for name in LAYER_MODULES:
-        modules['nw/' + name] = ROOT / 'mod/scripts/nw' / (name + '.lua')
-    for path in sorted((ROOT / 'mod/scripts/nw/constants').rglob('*.lua')):
-        modules[path.relative_to(ROOT / 'mod/scripts').with_suffix('').as_posix()] = path
-    for name, path in modules.items():
+    for name, path in visual_modules().items():
         text = path.read_text(encoding='utf8')
         for original_bank, key in (
             ('nw_spell_world', 'world'), ('nw_spark_flight', 'spark'),
@@ -101,7 +108,7 @@ def visual_source(banks):
                ' if not factories[name] then return require(name) end\n'
                ' if not loaded[name] then loaded[name]=factories[name](load) end\n'
                ' return loaded[name]\nend\n')
-    source += 'return {' + ','.join(f'{key}=load("nw/{name}")' for key, name in module_names.items()) + '}\n'
+    source += 'return {' + ','.join(f'{key}=load("nw/{name}")' for key, name in VISUAL_MODULES.items()) + '}\n'
     # Syntax check the generated, actual runtime modules before publication.
     from lupa.lua51 import LuaRuntime
     LuaRuntime().eval('function(s) assert(loadstring(s)) end')(source)

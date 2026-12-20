@@ -4,6 +4,8 @@ local Effects=require("nw/spell_effects")
 local Target=require("nw/targeting")
 local G=require("nw/geometry")
 local Perf=require("nw/perf")
+local shallow=require("nw/util").shallow
+local Components=require("nw/spell_components")
 local M={}
 local function sector(x,z,r,reach,a,b)
     local angle=math.atan2(z,x)
@@ -19,10 +21,10 @@ function M.contains(p,x,z,r,lo,hi)
     local arc=(p.arc or 360)*math.pi/180
     return sector(x,z,r,p.reach,arc*(lo-.5),arc*(hi-.5)) and true or false
 end
-local function prepare_native(inst,p,x,z)
-    if not p.source_weapon or inst._nw_native_checked then return end
+local function prepare_native(inst,prefab,x,z)
+    if not prefab or inst._nw_native_checked then return end
     inst._nw_native_checked=true
-    local native=SpawnPrefab(p.source_weapon)
+    local native=SpawnPrefab(prefab)
     if native then
         native.persists=false
         native:RemoveFromScene()
@@ -31,14 +33,26 @@ local function prepare_native(inst,p,x,z)
         inst:ListenForEvent("onremove",function() if native:IsValid() then native:Remove() end end)
     end
 end
-local function strike(inst,owner,e,p,x,z,kx,kz)
-    if p.source_weapon=="propsign" then
-        if e.sg and e.sg:HasState("knockback") and not e:HasTag("epic") then
-            e:PushEvent("knockback",{knocker=inst,radius=p.reach+C.range_padding,strengthmult=p.pillow})
-        end
-        return
+local function knockback(inst,e,p,params)
+    if e.sg and e.sg:HasState("knockback") and not e:HasTag("epic") then
+        e:PushEvent("knockback",{knocker=inst,radius=params.only and p.reach+C.range_padding or params.radius,strengthmult=params.strength})
     end
-    prepare_native(inst,p,x,z)
+end
+local function summon(owner,e,p,params)
+    if TryLuckRoll(owner,TUNING[params.chance],LuckFormulas[params.luck]) then
+        local ally=SpawnPrefab(params.prefab)
+        require("nw/journal_damage").tag(ally,owner,p)
+        ally.owner=owner;ally.Transform:SetPosition(e.Transform:GetWorldPosition())
+        ally.components.combat:SetTarget(e)
+    end
+end
+local function strike(inst,owner,e,p,x,z,kx,kz,bonus,c)
+    if c.knockback and c.knockback.only then return knockback(inst,e,p,c.knockback) end
+    if bonus then
+        p=shallow(p)
+        p.damage=p.damage*bonus
+    end
+    prepare_native(inst,c.native_melee,x,z)
     local native=inst._nw_native
     local typed=native and native.components.damagetypebonus
     local dynamic=native and type(native.components.weapon.damage)=="function"
@@ -48,17 +62,17 @@ local function strike(inst,owner,e,p,x,z,kx,kz)
             factor=factor*native.components.weapon.damage(native,owner,e)/p.native_base_damage
         end
         if factor~=1 then
-            p=require("nw/util").copy(p)
+            if not bonus then p=shallow(p) end
             p.damage=p.damage*factor
             if p.planar then p.planar=p.planar*factor end
         end
     end
-    if (p.electric or p.planar) and e.components.health and e.components.combat then
+    if (c.electric or p.planar) and e.components.health and e.components.combat then
         local weapon=inst.components.weapon or inst:AddComponent("weapon")
         weapon:SetDamage(p.damage*Effects.wet_mult(e,p.flags))
         local element
-        if p.electric=="always" then weapon:SetElectric();element="electric"
-        elseif p.electric=="wet" then
+        if c.electric=="always" then weapon:SetElectric();element="electric"
+        elseif c.electric=="wet" then
             weapon:SetElectric(1,TUNING.SPEAR_WATHGRITHR_LIGHTNING_WET_DAMAGE_MULT)
             weapon.stimuli=nil
             element=e:GetWetMultiplier()>0 and "electric" or nil
@@ -74,43 +88,29 @@ local function strike(inst,owner,e,p,x,z,kx,kz)
     else
         Effects.direct(owner,e,p,kx,kz)
     end
-    if p.source_weapon=="ruins_bat" and e:IsValid() then
-        if TryLuckRoll(owner,TUNING.SHADOW_TENTACLE_RUINS_BAT_CHANCE,LuckFormulas.ShadowTentacleSpawn) then
-            local tentacle=SpawnPrefab("shadowtentacle")
-            require("nw/journal_damage").tag(tentacle,owner,p)
-            tentacle.owner=owner;tentacle.Transform:SetPosition(e.Transform:GetWorldPosition())
-            tentacle.components.combat:SetTarget(e)
-        end
-        return
-    end
-    if native and e:IsValid() and (e.components.health or p.source_weapon=="torch" or p.source_weapon=="lighter") then
-        if not ((p.source_weapon=="torch" or p.source_weapon=="lighter") and Effects.evaporate(e,p.damage*Effects.wet_mult(e,p.flags))) then
+    if not e:IsValid() then return end
+    if c.summon then summon(owner,e,p,c.summon) end
+    if c.native_attack and native and (e.components.health or c.native_fire) then
+        if not (c.native_fire and Effects.evaporate(e,p.damage*Effects.wet_mult(e,p.flags))) then
             native.components.weapon:OnAttack(owner,e)
         end
     end
-    if p.pillow and e:IsValid() and e.sg and e.sg:HasState("knockback") and not e:HasTag("epic") then
-        e:PushEvent("knockback",{knocker=inst,radius=C.knockback_radius,strengthmult=p.pillow})
-    end
+    if c.knockback and e:IsValid() then knockback(inst,e,p,c.knockback) end
 end
 function M.launch(inst,owner,p,x,z,dx,dz,onremove)
+    local c=Components.of(p)
     require("nw/balance_damage").tag(inst,p)
     require("nw/projectile_size").visual(inst,require("nw/projectile_size").factor(p))
     if Perf.sample then Perf.sample.melee=Perf.sample.melee+1 end
     inst.Transform:SetPosition(x,0,z);inst.Transform:SetRotation(-math.atan2(dz,dx)/DEGREES)
     inst:ListenForEvent("onremove",onremove)
-    if p.source_weapon=="nightstick" or p.source_weapon=="torch" or p.source_weapon=="lighter" or p.source_weapon=="queen_torch" then
-        local glow=SpawnPrefab("nw_flyinglight")
-        glow.entity:SetParent(inst.entity)
-        glow.Transform:SetPosition(0,C.glow_height,0)
-        if p.source_weapon=="nightstick" or p.source_weapon=="queen_torch" then glow.Light:SetColour(unpack(C.glow_colour)) end
-    end
+    if c.glow then Effects.attach_light(inst,c.glow,C.glow_height) end
     local start,previous,seen=GetTime(),0,{}
     local worked=false
     inst:DoPeriodicTask(C.step_frames*FRAMES,function()
         if not Effects.live(owner) then inst:Remove();return end
         if inst._nw_motion then
             local px,_,pz=inst.Transform:GetWorldPosition()
-            if p.source_weapon=="lighter" then require("nw/engraved_fire").absorb(owner,x,z,px,pz,p.reach,p) end
             x,z=px,pz
             dx,dz=inst._nw_motion.dx,inst._nw_motion.dz
         end
@@ -118,12 +118,7 @@ function M.launch(inst,owner,p,x,z,dx,dz,onremove)
         local progress=math.min(1,math.max(0,age-(p.strike_delay or 0))/p.windup)
         if not worked and progress>=1 then
             worked=true
-            if p.source_weapon=="lighter" then
-                local fire=require("nw/engraved_fire")
-                fire.absorb(owner,x,z,x+dx*p.reach,z+dz*p.reach,p.reach,p)
-                fire.burst(inst,owner,x,z,p.reach,nil,p)
-            end
-            require("nw/weapon_work").strike(inst,owner,p,x,z,dx,dz)
+            if c.work then require("nw/weapon_work").strike(inst,owner,p,x,z,dx,dz,c.work) end
         end
         if progress>previous then
             local nearby=Effects.scan(x,z,p.reach+C.query_padding,p.flags)
@@ -142,10 +137,7 @@ function M.launch(inst,owner,p,x,z,dx,dz,onremove)
                         end
                         local bonus=e._nw_melee_timeout and require("nw/expanded_hits").consume_melee(e)
                         if prop then e._nw_break(owner)
-                        elseif bonus then
-                            local hit=require("nw/util").copy(p);hit.damage=hit.damage*bonus
-                            strike(inst,owner,e,hit,x,z,kx,kz)
-                        else strike(inst,owner,e,p,x,z,kx,kz) end
+                        else strike(inst,owner,e,p,x,z,kx,kz,bonus,c) end
                         require("nw/explosions").hit(owner,p,tx,tz)
                     end
                 end

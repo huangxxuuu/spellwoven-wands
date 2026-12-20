@@ -1,4 +1,84 @@
 local M={}
+local function saved_item_probe(player)
+    local Recycle=require("nw/recycle")
+    local wand=SpawnPrefab("nw_wand")
+    local cmp=wand.components.nw_wand
+    cmp:InitializePrototype()
+    cmp.data.runtime.remaining_recharge=4
+    cmp.cool_total=8
+    cmp.last_time=GetTime()
+    local record=wand:GetSaveRecord()
+    wand:Remove()
+    local cooling=assert(SpawnSaveRecord(record))
+    assert(cooling._nw_cooltotal:value()==800 and cooling._nw_cooldown:value()==400)
+    assert(math.abs(cooling.components.rechargeable:GetTimeToCharge()-4)<.001)
+
+    local slot=record.data.nw_wand.wand.cards[1]
+    slot.spell_id="unknown_next_version"
+    local saved_uid=slot.card_uid
+    local protected=assert(SpawnSaveRecord(record))
+    local inv=player.components.inventory
+    inv:GiveItem(protected)
+    inv:Equip(protected)
+    local loose=SpawnPrefab("nw_spellcard")
+    local card_record=loose:GetSaveRecord()
+    loose:Remove()
+    card_record.data.spell_id="unknown_next_version"
+    local unknown=assert(SpawnSaveRecord(card_record))
+    assert(unknown:HasTag("nw_unknown_card") and unknown._spell:value()==0 and not Recycle.amount(unknown))
+    local pile=SpawnPrefab("nw_spellpile")
+    local box=pile.components.container
+    assert(not box:GiveItem(unknown,1,nil,false) and not box:GetItemInSlot(1))
+    unknown:Remove()
+    assert(box:GiveItem(SpawnPrefab("nw_spellcard"),2))
+    local pile_record=pile:GetSaveRecord()
+    pile_record.data.container.items[1]=card_record
+    local copy=assert(SpawnSaveRecord(pile_record))
+    box:DestroyContents()
+    pile:Remove()
+    return function()
+        local w=protected.components.nw_wand
+        assert(w.invalid_save and not w.data and not protected._nw_ready:value())
+        assert(not w:CanCast(player) and not protected.components.container:IsOpenedBy(player))
+        assert(not Recycle.amount(protected) and not Recycle.amount(copy))
+        local stored=protected:GetSaveRecord().data.nw_wand.wand.cards[1]
+        assert(stored.card_uid==saved_uid and stored.spell_id=="unknown_next_version")
+        local restored=copy.components.container
+        local top=restored:GetItemInSlot(1)
+        assert(top:HasTag("nw_unknown_card") and top:GetSaveRecord().data.spell_id==stored.spell_id)
+        assert(top:GetCardUID()==card_record.data.card_uid)
+        assert(copy._surface:value()==2*require("nw/cardpile").stride)
+        assert(cooling._nw_cooltotal:value()==800 and cooling.components.nw_wand.cool_total==8)
+        copy.Transform:SetPosition(player.Transform:GetWorldPosition())
+        inv:Open();inv:Show()
+        restored:Open(player)
+        restored:TakeActiveItemFromAllOfSlot(1,player)
+        assert(inv:GetActiveItem()==top and not restored:CanTakeItemInSlot(top,3))
+        inv:ReturnActiveItem()
+        assert(not inv:GetActiveItem() and restored:GetItemInSlot(1)==top)
+
+        local fillers={}
+        for i=1,inv:GetNumSlots() do
+            if not inv:GetItemInSlot(i) then
+                local filler=SpawnPrefab("axe")
+                assert(inv:GiveItem(filler,i))
+                fillers[#fillers+1]=filler
+            end
+        end
+        local moved=false
+        copy:ListenForEvent("itemlose",function(_,data) moved=data.prev_item==top end)
+        restored:MoveItemFromAllOfSlot(1,player,player)
+        assert(moved and restored:GetItemInSlot(1)==top,"failed transfer lost the original card")
+        for _,item in ipairs(fillers) do inv:RemoveItem(item,true):Remove() end
+        restored:Close(player)
+        restored:DestroyContents()
+        copy:Remove()
+        protected:Remove()
+        cooling:Remove()
+        print("NW_SAVED_ITEMS_PASS: unknown cards, pile, equipped wand quarantine and partial cooldown")
+    end
+end
+
 local function recharge_probe()
     local wand=SpawnPrefab("nw_wand")
     local cmp=wand.components.nw_wand
@@ -138,8 +218,10 @@ function M.run()
         retained[#retained+1]={copy,copy._nw_stats:value()};old:Remove()
     end
     local check_recharge=recharge_probe()
+    local check_saved_items=saved_item_probe(player)
     TheWorld:DoTaskInTime(.2,function()
         check_recharge()
+        check_saved_items()
         for _,row in ipairs(retained) do
             assert(row[1]._nw_stats:value()==row[2],"NW_WAND: deferred starter overwrote crafted stats")
             row[1]:Remove()

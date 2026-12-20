@@ -17,6 +17,9 @@ for name, file, width, height, indices, size in (
     ("head", "head-6x64.png", 64, 64, (0, 1, 2, 3, 4, 5), (150, 150)),
     ("tail", "tail-3x48.png", 48, 24, (0, 0, 1, 1, 2, 2), (108, 84)),
 ):
+    # The game uses a particle emitter. Only the standalone preview plays "tail".
+    if name == "tail" and __name__ != "__preview__":
+        continue
     strip = Image.open(source / file).convert("RGBA")
     assert strip.size == (width * (max(indices) + 1), height)
     sequence = ET.SubElement(animations, "anim", name=name, root=BANK, framerate="30")

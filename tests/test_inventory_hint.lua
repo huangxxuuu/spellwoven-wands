@@ -2,6 +2,7 @@ local H=require("nw/inventory_hint")
 local D=require("nw/hover_data")
 local Cards=require("nw/cards")
 local Visual=require("nw/visual")
+local Locale=require("nw/locale")
 local wand=require("nw/generator").starter()
 wand.always_cast="precision"
 local slots={[2]={spell_id="scatter"},[12]={spell_id="spark"}}
@@ -62,6 +63,20 @@ function Widget:AddChild(w)
     w.parent=self;self.children[#self.children+1]=w;return w
 end
 function Widget:KillAllChildren() self.children={} end
+function Widget:MoveToBack()
+    local siblings=self.parent.children
+    for i,child in ipairs(siblings) do
+        if child==self then table.remove(siblings,i);table.insert(siblings,1,self);return end
+    end
+    error("cannot reorder a detached widget")
+end
+local function children_named(parent,name)
+    local found={}
+    for _,child in ipairs(parent.children) do
+        if child.name==name then found[#found+1]=child end
+    end
+    return unpack(found)
+end
 function Widget:SetClickable(v) self.click=v end
 function Widget:Hide() self.shown=false end
 function Widget:Show() self.shown=true end
@@ -109,6 +124,7 @@ local card_cursor={HasTag=function(_,tag) return tag=="nw_spellcard" end}
 ThePlayer={replica={inventory={GetActiveItem=function() return cursor end}}}
 local function hover(wand_item)
     local item={_nw_stats=net(""),_nw_cards=net(""),_nw_look=net(0),_spell=net(0),valid=true,
+        _nw_castreason=net(""),HasTag=function(self,tag) return self.unknown and tag=="nw_unknown_card" end,
         GetDisplayName=function() return "试杖" end,IsValid=function(self) return self.valid end}
     local tile=Widget("itemtile")
     local events,task={}
@@ -135,6 +151,35 @@ local function hover(wand_item)
     tile.focus=true;tile:SetPosition(35,45);tile:OnGainFocus()
     local panel=root.children[1]
     assert(root.shown and root.click==false and #panel.frame.pieces==9 and task)
+    if wand_item then
+        item._nw_castreason.v="INVALID_SAVE";task.tick()
+        assert(panel._nw_kind=="invalid_wand")
+    else
+        item.unknown=true;task.tick()
+        assert(panel._nw_unknown,"unknown and still-loading cards need separate hints")
+    end
+    local language=Locale.language
+    for _,lang in ipairs({"zh","en"}) do
+        Locale.language=lang
+        task.tick()
+        assert(panel.body.children[1].texture=="header.tex","header should be behind the warning")
+        local title,body=children_named(panel.body,"text")
+        local warning=wand_item and require("nw/cast_status").tip("INVALID_SAVE")
+            or Locale.t("卡牌数据已保留，暂时无法使用或分解。")
+        assert(title.str==(wand_item and "试杖" or Locale.t("未识别的法术卡")))
+        assert(body and body.str==warning,"protected item warning must appear in the panel body")
+        if lang=="en" then assert(body.h>body.fontsize*2,"long warning must wrap") end
+    end
+    if not wand_item then
+        local height=panel.height
+        tile.GetDescriptionString=function() return "Card\nInspect" end
+        task.tick()
+        local title=children_named(panel.body,"text")
+        assert(panel.height>height and title.str:find("Inspect"),"reserve space for cursor actions")
+        tile.GetDescriptionString=nil
+    end
+    Locale.language=language
+    item._nw_castreason.v="";item.unknown=false
     for _,piece in ipairs(panel.frame.pieces) do assert(piece.click==false) end
     item._nw_stats.v=D.encode(wand);item._nw_cards.v=Cards.encode(slots,12)
     item._spell.v=Cards.codes.arrow_hit
@@ -146,7 +191,7 @@ local function hover(wand_item)
         assert(not row.cells[1].icon.shown and row.cells[2].icon.texture=="nw_spell_scatter.tex")
         item._nw_look.v=Visual.per_style
         events.nw_lookdirty()
-        local art=panel.body.children[1]
+        local art=children_named(panel.body,"uianim")
         assert(art.name=="uianim" and art.state.bank=="nw_parts")
         assert(art.state.animation=="preview_short" and art.x==48 and art.y==-54)
         assert(art.state.symbols.body[2]=="body_02_short")
@@ -191,7 +236,6 @@ local second,card_panel=hover(false)
 assert(wand_panel==card_panel and #first.children==0 and #second.children==1)
 -- Tags stay in the upper-right header; effects precede the attributes, which
 -- end without a trailing divider. Cover every card in both interface languages.
-local Locale=require("nw/locale")
 local language=Locale.language
 for _,lang in ipairs({"zh","en"}) do
     Locale.language=lang
@@ -206,13 +250,13 @@ for _,lang in ipairs({"zh","en"}) do
             if child.str==data.effect then effect=child end
             if child.name=="hint_badge" then badges[#badges+1]=child end
             assert(child.str~=Locale.t("效果"),"effect heading must be omitted")
-            if child.texture=="square.tex" then divider=child;dividers=dividers+1 end
+            if child.texture=="square.tex" and child.h==1 then divider=child;dividers=dividers+1 end
         end
         assert(effect and dividers==1)
         assert(effect.y-effect.h/2>divider.y,"effects precede the property divider")
         assert(#badges==#data.tags)
         for i,tag in ipairs(badges) do
-            assert(tag.children[3].str==data.tags[i])
+            assert(tag.children[1].texture=="badge.tex" and children_named(tag,"text").str==data.tags[i])
             assert(tag.x-tag.width/2>=284 and tag.x+tag.width/2<=436)
             assert(tag.y+tag.height/2<=0)
             assert(tag.y-tag.height/2>effect.y+effect.h/2,"wrapped tags cannot overlap effects")
@@ -225,11 +269,11 @@ for _,length in ipairs({"short","medium","long"}) do
     local index=length=="short" and 0 or length=="medium" and 1 or 2
     local data=D.wand(D.encode(wand),Cards.encode(slots,12),Visual.per_style+index*9,"试杖")
     card_panel:Display(data)
-    local status=card_panel.body.children[3]
-    assert(status.name=="hint_badge" and status.children[3].str==data.subtitle)
+    local status=children_named(card_panel.body,"hint_badge")
+    assert(status and status.children[1].texture=="badge.tex" and children_named(status,"text").str==data.subtitle)
     data.wand_broken=true
     card_panel:Display(data)
-    local art=card_panel.body.children[1]
+    local art=children_named(card_panel.body,"uianim")
     assert(art.state.animation=="preview_"..length)
     assert(art.state.symbols.head[2]:find("_broken$"))
 end

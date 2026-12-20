@@ -1,8 +1,8 @@
 -- The server publishes one immutable chord per hop.
 -- Clients draw it without target searches, RNG or damage callbacks.
 local C=require("nw/constants/visuals/chain")
-local Glow=require("nw/projectile_glow")
-local Budget=require("nw/trail_budget")
+local View=require("nw/arc_view")
+local Chord=require("nw/arc_geometry")
 local Electric=require("nw/electric_visual")
 local M={}
 local TAU=2*math.pi
@@ -14,55 +14,8 @@ end
 
 local function saturate(t) return math.max(0,math.min(1,t)) end
 
--- Round to the nearest section. At n>=2 the stretch is always .75..1.25.
--- For a single section choose a second authored span before scaling. At very
--- close range shrink the entire object uniformly so neither tip overshoots.
-local function fit(length,size)
-    local ratio=length/(C.section*size)
-    local prefix="arc_"
-    if ratio<.75 then
-        prefix="short_"
-        ratio=ratio/.6
-        if ratio<.75 then size=size*ratio/.75;ratio=.75 end
-    elseif ratio>1.35 then
-        prefix="long_"
-        ratio=ratio/1.2
-        if ratio>1.35 then size=size*ratio/1.35;ratio=1.35 end
-    end
-    return prefix,ratio,size
-end
-
 function M.span(length,size)
-    local n=math.max(1,math.floor(length/(C.section*size)+.5))
-    return n,fit(length/n,size)
-end
-
--- The camera's GetRightVec uses *target* heading during rotation. Use its
--- current heading so both ends of this ruler lie at the same camera depth.
-local function screen_point(sim,x,y,z,rx,rz)
-    local px,py=sim:GetScreenPos(x,y,z)
-    local right,up=sim:GetScreenPos(x+rx,y,z+rz)
-    if not (px and py and right and up) then return end
-    local dx,dy=right-px,up-py
-    local ppu=math.sqrt(dx*dx+dy*dy)/C.ruler
-    if ppu>.001 and ppu<math.huge then return px,py,ppu end
-end
-
-local function screen_span(s,heading)
-    local sim=TheSim
-    if not (sim and sim.GetScreenPos) then return end
-    local rx,rz=-math.sin(heading)*C.ruler,math.cos(heading)*C.ruler
-    local x,y,a=screen_point(sim,s.x,s.y,s.z,rx,rz)
-    local tx,ty,b=screen_point(sim,s.x+s.dx,s.y+s.dy,s.z+s.dz,rx,rz)
-    if not (a and b) then return end
-    -- Native screen Y goes up; our clockwise animation directions go down.
-    local dx,dy=tx-x,y-ty
-    local pixels=math.sqrt(dx*dx+dy*dy)
-    if pixels<.5 then return 0,0,1,1 end
-    -- Reject a projection through the camera plane before computing any
-    -- allocation count. Offscreen or unavailable samples use the old basis.
-    local distance=math.sqrt(s.dx*s.dx+s.dy*s.dy+s.dz*s.dz)
-    if pixels<=(a+b)*distance+1 then return dx,dy,a,b end
+    return Chord.span(C,length,size)
 end
 
 local function fleck(put,id,kind,seed,age,x,y,z,size,brightness)
@@ -75,7 +28,7 @@ local function fleck(put,id,kind,seed,age,x,y,z,size,brightness)
         z+r*math.sin(angle),size*(.27-.09*t),brightness,saturate((1-t)*1.75),true)
 end
 
-function M.frame(s,age,heading,pitch,put,sx,sy,ppu0,ppu1)
+function M.frame(s,age,heading,pitch,put,sx,sy,ppu0,ppu1,pixels)
     if age<0 or age>=C.ground_life then return end
     local hop=s.hop
     local brightness=C.brightness[hop]
@@ -88,7 +41,7 @@ function M.frame(s,age,heading,pitch,put,sx,sy,ppu0,ppu1)
             sx,sy=Electric.project(s.dx,s.dy,s.dz,heading,pitch)
             ppu0,ppu1=1,1
         end
-        local pixels=math.sqrt(sx*sx+sy*sy)
+        pixels=pixels or math.sqrt(sx*sx+sy*sy)
         local length=pixels*2/(ppu0+ppu1)
         if length>.001 then
             local dir=math.floor(math.atan2(sy,sx)*C.directions/TAU+.5)%C.directions
@@ -105,7 +58,7 @@ function M.frame(s,age,heading,pitch,put,sx,sy,ppu0,ppu1)
                 if ppu0~=ppu1 then
                     local density=ppu0+(ppu1-ppu0)*u
                     u=u*ppu1/density
-                    prefix,stretch,base=fit(pixels/(n*density),size)
+                    prefix,stretch,base=Chord.fit(C,pixels/(n*density),size)
                     clip,scale=prefix..dir,stretch*base
                 end
                 local x,y,z=s.x+s.dx*u,s.y+s.dy*u,s.z+s.dz*u
@@ -157,216 +110,47 @@ function M.frame(s,age,heading,pitch,put,sx,sy,ppu0,ppu1)
     fleck(put,"fleck","fleck",seed+18,age,tx,ty,tz,size,brightness)
 end
 
-local function drop(part)
-    if part.fx and part.fx:IsValid() then part.fx:Remove() end
-    part.fx=nil
-end
-
-local function remove(part)
-    if part._trail_record then Budget.remove(part) else drop(part) end
-end
-
--- One additive sampler per contact. Quantised envelope names are shared
--- across shots, even when light levels change.
-local manager,scales,colours
-local function glow_envelopes(scale,alpha)
-    if manager~=EnvelopeManager then manager,scales,colours=EnvelopeManager,{},{} end
-    local w=math.floor(scale*32+.5)
-    local a=math.floor(alpha*32+.5)
-    if not scales[w] then
-        local v=w/32
-        scales[w]="nw_chain_flare_size_"..w
-        manager:AddVector2Envelope(scales[w],{{0,{v,v}},{1,{v,v}}})
-    end
-    if not colours[a] then
-        local v=a/32
-        local c=C.glow_colour
-        colours[a]="nw_chain_flare_colour_"..a
-        manager:AddColourEnvelope(colours[a],{{0,{c[1],c[2],c[3],v}},{1,{c[1],c[2],c[3],v}}})
-    end
-    return scales[w],colours[a]
-end
-M.glow_envelopes=glow_envelopes
-
-function M.make_glow()
-    local fx=CreateEntity()
-    fx.entity:AddTransform()
-    fx.entity:SetCanSleep(false)
-    fx:AddTag("FX");fx:AddTag("NOCLICK");fx.persists=false
-    if TheNet:IsDedicated() then return fx end
-    local e=fx.entity:AddVFXEffect()
-    e:InitEmitters(1)
-    e:SetRenderResources(0,resolvefilepath(C.glow_texture),C.glow_shader)
-    e:SetMaxNumParticles(0,1)
-    e:SetMaxLifetime(0,C.flare_life)
-    e:SetBlendMode(0,BLENDMODE.Additive)
-    e:EnableBloomPass(0,true)
-    e:SetUVFrameSize(0,1,1)
-    e:SetSortOrder(0,0)
-    e:SetSortOffset(0,5)
-    e:SetRadius(0,3)
-    e:SetFollowEmitter(0,true)
-    local scale,colour=glow_envelopes(1,1)
-    e:SetScaleEnvelope(0,scale)
-    e:SetColourEnvelope(0,colour)
-    return fx
-end
-
-local function show_glow(fx,scale,alpha)
-    local e=fx.VFXEffect
-    e:ClearAllParticles(0)
-    if alpha<=0 then return end
-    local size,colour=glow_envelopes(scale,alpha)
-    e:SetScaleEnvelope(0,size)
-    e:SetColourEnvelope(0,colour)
-    e:AddParticleUV(0,C.flare_life,0,0,0,0,0,0,0,0)
-end
-
-local function create(kind)
-    if kind=="glow" then return SpawnPrefab("nw_chain_glow") end
-    local fx=CreateEntity()
-    fx.entity:AddTransform()
-    fx.entity:AddAnimState()
-    fx.entity:SetCanSleep(false)
-    fx:AddTag("FX");fx:AddTag("NOCLICK");fx.persists=false
-    local a=fx.AnimState
-    a:SetBank(C.bank);a:SetBuild(C.bank)
-    a:SetOrientation(kind=="scorch" and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.BillBoard)
-    a:SetFinalOffset(C.order[kind])
-    if kind=="seam" then a:SetBloomEffectHandle("shaders/anim.ksh") end
-    return fx
-end
-
-function M.clear(view)
-    for id,part in pairs(view.parts) do
-        remove(part)
-        view.parts[id]=nil
-    end
-end
-
-function M.view(source)
-    local v={source=source,parts={},tint=C.tint}
-    v.put=function(id,kind,clip,pose,x,y,z,scale,brightness,alpha,optional)
-        local p=v.parts[id]
-        if not p then
-            p={}
-            v.parts[id]=p
-            local allowed=not v.detached or (v.pending_echo and kind=="echo")
-            if not optional or not v.source or (allowed and Budget.can_emit(v.source,C.reserve[kind])) then
-                p.fx=create(kind)
-                if optional and v.source and p.fx then Budget.track(p,v.now,drop) end
-            end
-        end
-        p.used=true
-        if not p.fx then return end
-        local fx=p.fx
-        fx.Transform:SetPosition(x,y,z)
-        local light=Glow.strength_at(p,x,y,z,v.now,v.ambient)
-        if kind=="glow" then
-            show_glow(fx,scale,brightness*alpha*light)
-            return
-        end
-        local a=fx.AnimState
-        if p.clip~=clip then
-            a:PlayAnimation(clip)
-            a:Pause()
-            p.clip=clip;p.pose=nil
-        end
-        if p.pose~=pose then
-            a:SetTime((pose+.1)*C.frame)
-            p.pose=pose
-        end
-        a:SetScale(scale,scale)
-        a:SetLightOverride(kind=="scorch" and 0 or light)
-        if kind=="scorch" then
-            a:SetMultColour(brightness,brightness,brightness,alpha*light)
-        else
-            local tint=v.tint[kind] or v.tint.bolt
-            a:SetMultColour(brightness*tint[1],brightness*tint[2],brightness*tint[3],alpha*light)
-            if kind=="echo" then a:SetAddColour(0,0,C.echo_blue*light,0) end
-        end
-    end
-    return v
-end
+M.clear=View.clear
+M.glow_envelopes=View.glow_envelopes
+M.make_glow=View.make_glow
+function M.view(source) return View.new(source,C) end
 
 function M.draw(v,s,age)
     if TheNet and TheNet:IsDedicated() then return end
-    local camera=TheCamera
-    local heading=math.rad(camera and camera.heading or 0)
-    local pitch=math.rad(camera and camera.pitch or C.camera_pitch)
-    v.now=GetTime()
-    v.ambient=Glow.ambient_floor()
-    local state=TheWorld and TheWorld.state
-    local autumn=state and state.isday and (state.isautumn or state.season=="autumn")
-        and not (TheWorld.HasTag and TheWorld:HasTag("cave"))
-    v.tint=autumn and C.autumn_tint or C.tint
-    local sx,sy,ppu0,ppu1
+    local heading,pitch=View.begin(v,C)
+    local sx,sy,ppu0,ppu1,pixels
     if age>=0 and age<C.echo_start+C.echo_life then
-        sx,sy,ppu0,ppu1=screen_span(s,heading)
+        sx,sy,ppu0,ppu1,pixels=Chord.screen(C,s.x,s.y,s.z,s.dx,s.dy,s.dz,heading)
     end
-    M.frame(s,age,heading,pitch,v.put,sx,sy,ppu0,ppu1)
-    for id,p in pairs(v.parts) do
-        if not p.used then remove(p);v.parts[id]=nil else p.used=nil end
+    M.frame(s,age,heading,pitch,v.put,sx,sy,ppu0,ppu1,pixels)
+    View.finish_frame(v)
+end
+
+local function capture(s,inst,age)
+    local code=inst._chain_step:value()
+    s.hop=(code-1)%4+1
+    s.hit=code>4;s.backfire=code>8
+    s.size=inst._chain_size:value()
+    s.userid=inst._nw_trail_userid:value()
+    s.x,s.y,s.z=inst.Transform:GetWorldPosition()
+    s.dx,s.dy,s.dz=inst._dx:value(),inst._dy:value(),inst._dz:value()
+    local target=inst._contact:value()
+    if s.hit and age<C.contact and target and target:IsValid() then
+        local x,y,z=target.Transform:GetWorldPosition()
+        s.net_lift=s.net_lift or s.y+s.dy-y
+        s.net_x,s.net_y,s.net_z=x,y+s.net_lift,z
+    else
+        s.net_x,s.net_y,s.net_z=nil,nil,nil
     end
 end
 
+local function can_detach(s,world,age)
+    -- Late replicas finish the contact even if the proxy was already removed.
+    return s.hop and (not world.ismastersim or age>=C.contact)
+end
+
 function M.attach(inst)
-    if TheNet:IsDedicated() then return end
-    local v=M.view(inst)
-    local born,world=GetTime(),TheWorld
-    local s={seed=inst.GUID}
-    local task
-    local function finish()
-        if v.closed then return end
-        v.closed=true
-        if task then task:Cancel() end
-        world:RemoveEventCallback("onremove",finish)
-        M.clear(v)
-    end
-    world:ListenForEvent("onremove",finish)
-    local function refresh()
-        if v.closed then return end
-        local age=GetTime()-born
-        if age>=C.ground_life then finish();return end
-        if not v.detached then
-            local code=inst._chain_step:value()
-            s.hop=(code-1)%4+1
-            s.hit=code>4;s.backfire=code>8
-            s.size=inst._chain_size:value()
-            s.userid=inst._nw_trail_userid:value()
-            s.x,s.y,s.z=inst.Transform:GetWorldPosition()
-            s.dx,s.dy,s.dz=inst._dx:value(),inst._dy:value(),inst._dz:value()
-            local target=inst._contact:value()
-            if s.hit and age<C.contact and target and target:IsValid() then
-                local x,y,z=target.Transform:GetWorldPosition()
-                s.net_lift=s.net_lift or s.y+s.dy-y
-                s.net_x,s.net_y,s.net_z=x,y+s.net_lift,z
-            else
-                s.net_x,s.net_y,s.net_z=nil,nil,nil
-            end
-        end
-        M.draw(v,s,age)
-        if v.detached then
-            if age>=C.echo_start then v.pending_echo=nil end
-            for _,p in pairs(v.parts) do if p.fx then return end end
-            finish()
-        end
-    end
-    local function detach()
-        if v.closed or v.detached then return end
-        -- The .22 s proxy can already be near expiry when replicated. Once
-        -- the hop was shown, finish its local flash and transition to the
-        -- residual thread even if removal arrives before the second frame.
-        if not s.hop or not world:IsValid() or (world.ismastersim and GetTime()-born<C.contact) then
-            finish();return
-        end
-        v.detached=true
-        v.pending_echo=not world.ismastersim
-        v.source={_nw_owner={userid=s.userid}}
-        refresh()
-        if not v.closed then task=world:DoPeriodicTask(C.frame,refresh) end
-    end
-    return {refresh=refresh,detach=detach}
+    return View.attach(inst,C,C.ground_life,capture,M.draw,can_detach)
 end
 
 return M

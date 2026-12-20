@@ -1,12 +1,12 @@
 # 织法之杖 · Spellwoven Wands
 
-**正式版 1.0.19 · 2026-12-14**
+**正式版 1.0.20 · 2026-12-21**
 
-[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.19)
+[Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3834454416) · [中文资料站](https://huangxxuuu.github.io/spellwoven-wands/) · [English field guide](https://huangxxuuu.github.io/spellwoven-wands/en/) · [下载正式版](https://github.com/huangxxuuu/spellwoven-wands/releases/tag/v1.0.20)
 
-收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。1.0.19 新增 7 张法术卡，更新大量法术特效并调整卡牌平衡。[本版说明](docs/releases/1.0.19-public.txt) · [完整发布记录](docs/releases/1.0.19-commit.txt)
+收集随机法杖，自由编排法术卡，将战斗、工具与乐器组合进同一套玩法。支持中文与 English，房主启用，参与玩家安装。1.0.20 更新法杖与容器界面，优化施法性能，改进读档和联机同步。游戏内中文资料站入口现已改为 [B 站只读手册](https://www.bilibili.com/toy/spellwoven-wands/index.html)。[本版说明](docs/releases/1.0.20-public.txt) · [完整发布记录](docs/releases/1.0.20-commit.txt)
 
-Collect randomized wands and arrange spell cards to create your own attacks in Don't Starve Together. Inspired by Noita. Chinese and English are supported. Version 1.0.19 adds seven spell cards, updates spell effects and rebalances existing cards.
+Collect randomized wands and arrange spell cards to create your own attacks in Don't Starve Together. Inspired by Noita. Chinese and English are supported. Version 1.0.20 refreshes the wand and container interfaces and improves spellcasting performance, save loading and multiplayer synchronization. The in-game guide link in Chinese now opens the [read-only guide on Bilibili](https://www.bilibili.com/toy/spellwoven-wands/index.html).
 
 ## 开发入口
 

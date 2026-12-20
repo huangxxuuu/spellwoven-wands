@@ -44,8 +44,8 @@ local function start(inst,data,caster)
         if burnable:IsBurning() then burnable:ExtendBurning() else burnable:Ignite(true,owner(inst)) end
     end
 end
-local function fn()
-    local inst=Prefabs.gunpowder.fn()
+local function create(native)
+    local inst=Prefabs[native].fn()
     inst:AddTag("NOCLICK")
     inst:RemoveTag("molebait")
     MakeProjectilePhysics(inst,C.mass,C.radius)
@@ -103,4 +103,10 @@ local function fn()
     end
     return inst
 end
-return Prefab("nw_gunpowder",fn,nil,{"gunpowder"})
+local definitions=require("nw/definitions")
+local prefabs={}
+for _,id in ipairs(definitions.order) do
+    local native=definitions.spells[id].components.native_explosive
+    if native then prefabs[#prefabs+1]=Prefab("nw_"..id,function() return create(native) end,nil,{native}) end
+end
+return unpack(prefabs)

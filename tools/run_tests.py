@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def runtime():
     from lupa.lua51 import LuaRuntime
     vm = LuaRuntime(unpack_returned_tuples=True)
-    vm.globals().package.path = str(ROOT / "mod/scripts/?.lua").replace("\\", "/") + ";" + vm.globals().package.path
+    paths = (ROOT / "mod/scripts/?.lua", ROOT / "tools/preview_scripts/?.lua")
+    vm.globals().package.path = ";".join(p.as_posix() for p in paths) + ";" + vm.globals().package.path
     vm.execute("local seq=0; TheWorld={components={nw_identity={Next=function() seq=seq+1; return 'test:'..seq end}}}")
     return vm
 

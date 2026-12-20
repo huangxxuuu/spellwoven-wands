@@ -1,4 +1,3 @@
-local C=require("nw/constants/field_runtime").electricity
 local Collision=require("nw/constants/projectile_runtime").collision
 local Geometry=require("nw/geometry")
 local Target=require("nw/targeting")
@@ -24,9 +23,9 @@ local function strike(owner,p,e,x,z,dx,dz)
     Hits.electric(owner,e,sx,sz,p.damage*Effects.wet_mult(e,p.flags),p,false,0)
 end
 
-function M.start(inst,owner,p,duration)
+function M.start(inst,owner,p,duration,rim)
     local radius=p.radius
-    local half_width=radius*C.ring_half_width_ratio
+    local half_width=radius*rim.half_width_ratio
     local reach=radius+half_width+Collision.max_target_radius
     local expires=GetTime()+duration
     local ox,_,oz=inst.Transform:GetWorldPosition()
@@ -52,7 +51,7 @@ function M.start(inst,owner,p,duration)
                     and (touching or not due and crossed(state.dx,state.dz,dx,dz,inner,outer)) then
                     strike(owner,p,e,x,z,dx,dz)
                     if not inst:IsValid() then return end
-                    due=now+C.ring_contact_interval
+                    due=now+rim.interval
                 end
                 state.dx,state.dz,state.due=dx,dz,touching and due or nil
                 current[e]=state

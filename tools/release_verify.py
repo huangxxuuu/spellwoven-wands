@@ -1,4 +1,4 @@
-"""Read-only final verification of the frozen release on GitHub and Pages."""
+"""Read-only final verification of the frozen release on GitHub, Pages and Toy."""
 from __future__ import annotations
 
 import hashlib
@@ -144,4 +144,12 @@ def verify_remote(directory: Path, state: dict, gh_json: callable) -> dict:
                          'draft': False, 'prerelease': audience == 'private', 'assets': evidence}}
     result['pages'] = (_verify_pages(directory, state) if audience == 'public'
                        else {'status': 'skipped', 'reason': 'private audience'})
+    if audience == 'public' and 'bilibili_toy' in state['config']:
+        import release_toy
+        from release_console import set_stage
+        set_stage('verify/Bilibili-Toy')
+        try:
+            result['toy'] = release_toy.verify(directory, state)
+        except release_toy.ToyError as exc:
+            raise RemoteVerificationError(f'Bilibili Toy v{version}: {exc}') from None
     return result

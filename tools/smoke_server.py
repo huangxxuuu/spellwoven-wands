@@ -1,16 +1,19 @@
 """Isolated offline server smoke test. Never reads/writes the user's clusters."""
 import argparse
+import os
 import re
 import shutil
 import socket
 import subprocess
 import time
 from pathlib import Path
+from install_mod import RETIRED_SCRIPTS
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--server", type=Path, default=Path("E:/SteamLibrary/steamapps/common/Don't Starve Together"))
-parser.add_argument("--seconds", type=int, default=50)
+parser.add_argument("--seconds", type=int, default=360,
+                    help="maximum time for startup and the suite, in seconds (default: 360)")
 parser.add_argument("--pvp",action="store_true",help="use a separate PvP-enabled test world")
 parser.add_argument("--bounds",action="store_true",help="isolated boundary suite with a separate test mod installation")
 parser.add_argument("--cleanup",action="store_true",help="isolated native sleep and permanent motion cleanup suite")
@@ -25,9 +28,58 @@ parser.add_argument("--dustbox",action="store_true",help="isolated native dust c
 parser.add_argument("--loot-only",action="store_true",help="isolated loot-only difficulty crafting and reward suite")
 parser.add_argument("--balance",action="store_true",help="isolated fresh balanced-world resource and damage suite")
 parser.add_argument("--dark-fog",action="store_true",help="isolated native creature control, fog trail and lifetime suite")
-args = parser.parse_args()
-if sum((args.loot_only,args.balance,args.dark_fog,args.dustbox,args.bounds,args.cleanup,args.pvp,args.scenes,args.bag_bonus,args.revision,args.wands,args.journal,args.crafting))>1:
-    parser.error("Select only one smoke suite; --balance and the other suite flags use separate worlds")
+
+PASS_MARKERS = {
+    "default": "NW_SMOKE_PASS:",
+    "pvp": "NW_SCOPE_PASS:",
+    "loot_only": "NW_LOOT_ONLY_PASS:",
+    "balance": "NW_BALANCE_PASS:",
+    "dark_fog": "NW_DARK_FOG_PASS:",
+    "dustbox": "NW_DUSTBOX_PASS:",
+    "crafting": "NW_CRAFTING_FILTER_PASS:",
+    "journal": "NW_JOURNAL_PASS:",
+    "wands": "NW_WAND_GENERATION_PASS:",
+    "revision": "NW_REVISION_PASS:",
+    "bag_bonus": "NW_BAG_BONUS_PASS:",
+    "scenes": "NW_SCENES_PASS:",
+    "cleanup": "NW_CLEANUP_PASS:",
+    "bounds": "NW_BOUNDS_PASS:",
+}
+
+
+def select_suite(args):
+    selected = [name for name in PASS_MARKERS if name != "default" and getattr(args, name)]
+    if len(selected) > 1:
+        parser.error("Select only one smoke suite; --balance and the other suite flags use separate worlds")
+    return selected[0] if selected else "default"
+
+
+def prepare_test_mod(server, suite):
+    if suite not in PASS_MARKERS:
+        raise ValueError(f"Unknown smoke suite: {suite}")
+    target = server.resolve() / "mods" / f"nw_weave_{suite}_test"
+    marker = target / ".nw_workspace"
+    if target.resolve() != target or marker.is_symlink():
+        raise SystemExit(f"Refusing redirected test directory or marker: {target}")
+    if target.exists():
+        if not marker.is_file() or marker.read_text() != str(ROOT):
+            raise SystemExit(f"Refusing to overwrite unowned directory: {target}")
+        # copytree follows existing links, which could lead into the daily install.
+        for root, dirs, files in os.walk(target):
+            for name in dirs + files:
+                path = Path(root) / name
+                if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+                    raise SystemExit(f"Refusing redirected test file: {path}")
+                if path.is_file() and path.stat().st_nlink > 1:
+                    raise SystemExit(f"Refusing hard-linked test file: {path}")
+    source = ROOT / "mod"
+    shutil.copytree(source, target, dirs_exist_ok=True)
+    marker.write_text(str(ROOT))
+    for relative in RETIRED_SCRIPTS:
+        if not (source / relative).exists():
+            (target / relative).unlink(missing_ok=True)
+    return target.name
+
 
 # LAN servers reject ports outside this engine-defined range and silently
 # fall back to 10999, which may belong to the user's running world.
@@ -43,65 +95,64 @@ def available_lan_port():
             return candidate
     raise SystemExit("No free DST LAN test port (10998-11018); existing servers left untouched")
 
-lan_port=available_lan_port()
-print("Isolated LAN test port:",lan_port,flush=True)
-test_mod = "nw_weave_loot_only_test" if args.loot_only else "nw_weave_balance_test" if args.balance else "nw_weave_dark_fog_test" if args.dark_fog else "nw_weave_dustbox_test" if args.dustbox else "nw_weave_crafting_test" if args.crafting else "nw_weave_journal_test" if args.journal else "nw_weave_wands_test" if args.wands else "nw_weave_revision_test" if args.revision else "nw_weave_bag_bonus_test" if args.bag_bonus else "nw_weave_scenes_test" if args.scenes else "nw_weave_cleanup_test" if args.cleanup else "nw_weave_bounds_test" if args.bounds else "nw_weave_dev"
-target = args.server / "mods" / test_mod
-marker = target / ".nw_workspace"
-if target.exists() and (not marker.exists() or marker.read_text() != str(ROOT)):
-    raise SystemExit(f"Refusing to overwrite unowned directory: {target}")
-shutil.copytree(ROOT / "mod", target, dirs_exist_ok=True)
-# Retired custom cast-input module, only inside our ownership-checked install.
-obsolete=target / "scripts/nw/network.lua"
-if obsolete.exists():
-    obsolete.unlink()
-marker.write_text(str(ROOT))
-storage = ROOT / "test_worlds"
-version = (args.server / "version.txt").read_text().strip()
-mod_version=re.search(r'^version = "([^"]+)"',(ROOT/"mod/modinfo.lua").read_text("utf8"),re.M).group(1)
-conf_dir = "nw_smoke_" + version + "_" + mod_version + ("_loot_only" if args.loot_only else "_balance" if args.balance else "_dark_fog" if args.dark_fog else "_dustbox" if args.dustbox else "_crafting" if args.crafting else "_journal" if args.journal else "_wands" if args.wands else "_revision" if args.revision else "_bag_bonus" if args.bag_bonus else "_scenes" if args.scenes else "_cleanup" if args.cleanup else "_bounds" if args.bounds else "_pvp" if args.pvp else "")
-if args.fresh or args.balance or args.loot_only:
-    conf_dir += "_run_" + str(time.time_ns())
-cluster = storage / conf_dir / "Cluster_1"
-master = cluster / "Master"
-master.mkdir(parents=True, exist_ok=True)
-(cluster / "cluster.ini").write_text(f"[GAMEPLAY]\ngame_mode = survival\nmax_players = 2\npvp = {str(args.pvp).lower()}\npause_when_empty = false\n\n[NETWORK]\ncluster_name = NW Isolated Offline Smoke\nlan_only_cluster = true\noffline_cluster = true\n\n[SHARD]\nshard_enabled = false\n", encoding="utf-8")
-(master / "server.ini").write_text(f"[NETWORK]\nserver_port = {lan_port}\n\n[STEAM]\nmaster_server_port = 27997\nauthentication_port = 8797\n", encoding="utf-8")
-smoke_mode = '"loot_only"' if args.loot_only else '"balance"' if args.balance else '"dark_fog"' if args.dark_fog else '"dustbox"' if args.dustbox else '"crafting"' if args.crafting else '"journal"' if args.journal else '"wands"' if args.wands else '"revision"' if args.revision else '"bag_bonus"' if args.bag_bonus else '"scenes"' if args.scenes else '"cleanup"' if args.cleanup else '"bounds"' if args.bounds else 'true'
-smoke_options = ', world_difficulty = "balanced_loot"' if args.loot_only else ', world_difficulty = "balanced"' if args.balance else ', permanent_motion_cleanup = true' if args.cleanup else ', boundary_cleanup = true' if args.bounds else ''
-(master / "modoverrides.lua").write_text('return { ["' + test_mod + '"] = { enabled = true, configuration_options = { development_smoke = ' + smoke_mode + smoke_options + ' } } }\n', encoding="utf-8")
-report = ROOT / "test_reports" / ("server_smoke_loot_only.log" if args.loot_only else "server_smoke_balance.log" if args.balance else "server_smoke_dark_fog.log" if args.dark_fog else "server_smoke_dustbox.log" if args.dustbox else "server_smoke_crafting.log" if args.crafting else "server_smoke_journal.log" if args.journal else "server_smoke_wands.log" if args.wands else "server_smoke_revision.log" if args.revision else "server_smoke_bag_bonus.log" if args.bag_bonus else "server_smoke_scenes.log" if args.scenes else "server_smoke_cleanup.log" if args.cleanup else "server_smoke_bounds.log" if args.bounds else "server_smoke_pvp.log" if args.pvp else "server_smoke.log")
-report.parent.mkdir(exist_ok=True)
-# The cooperative run covers the full suite; the second world verifies PvP specifically.
-pass_marker="NW_LOOT_ONLY_PASS:" if args.loot_only else "NW_BALANCE_PASS:" if args.balance else "NW_DARK_FOG_PASS:" if args.dark_fog else "NW_DUSTBOX_PASS:" if args.dustbox else "NW_CRAFTING_FILTER_PASS:" if args.crafting else "NW_JOURNAL_PASS:" if args.journal else "NW_WAND_GENERATION_PASS:" if args.wands else "NW_REVISION_PASS:" if args.revision else "NW_BAG_BONUS_PASS:" if args.bag_bonus else "NW_SCENES_PASS:" if args.scenes else "NW_CLEANUP_PASS:" if args.cleanup else "NW_BOUNDS_PASS:" if args.bounds else "NW_SCOPE_PASS:" if args.pvp else "NW_SMOKE_PASS:"
-command = [str(args.server / "bin64/dontstarve_dedicated_server_nullrenderer_x64.exe"),
-           "-persistent_storage_root", str(storage), "-conf_dir", conf_dir, "-cluster", "Cluster_1",
-           "-shard", "Master", "-offline", "-console"]
-with report.open("wb") as stream:
-    process = subprocess.Popen(command, cwd=args.server / "bin64", stdout=stream, stderr=subprocess.STDOUT,
-                               stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
-    try:
-        deadline = time.monotonic() + args.seconds
-        while process.poll() is None and time.monotonic() < deadline:
-            time.sleep(.5)
-            progress=report.read_text(encoding="utf-8", errors="replace")
-            if any(marker in progress for marker in (pass_marker,"LUA ERROR","Server failed to start!")):
-                break
-        if process.poll() is None:
-            try:
-                process.stdin.write(b"c_shutdown(false)\n")
-                process.stdin.flush()
-                process.wait(timeout=5)
-            except (subprocess.TimeoutExpired, BrokenPipeError, OSError):
-                process.terminate()
-                process.wait(timeout=5)
-    finally:
-        if process.poll() is None:
-            process.kill()
-            process.wait()
-text = report.read_text(encoding="utf-8", errors="replace")
-passed = pass_marker in text and "LUA ERROR" not in text
-if args.pvp: passed = passed and any("NW_SCOPE_PASS:" in line and "true" in line for line in text.splitlines())
-print("PASS" if passed else "NOT PASSED", report)
-print(text[-6500:])
-raise SystemExit(0 if passed else 1)
+
+def main(argv=None):
+    args = parser.parse_args(argv)
+    suite = select_suite(args)
+    suffix = "" if suite == "default" else "_" + suite
+    lan_port = available_lan_port()
+    print("Isolated LAN test port:", lan_port, flush=True)
+    test_mod = prepare_test_mod(args.server, suite)
+    storage = ROOT / "test_worlds"
+    version = (args.server / "version.txt").read_text().strip()
+    mod_version=re.search(r'^version = "([^"]+)"',(ROOT/"mod/modinfo.lua").read_text("utf8"),re.M).group(1)
+    conf_dir = "nw_smoke_" + version + "_" + mod_version + suffix
+    if args.fresh or args.balance or args.loot_only:
+        conf_dir += "_run_" + str(time.time_ns())
+    cluster = storage / conf_dir / "Cluster_1"
+    master = cluster / "Master"
+    master.mkdir(parents=True, exist_ok=True)
+    (cluster / "cluster.ini").write_text(f"[GAMEPLAY]\ngame_mode = survival\nmax_players = 2\npvp = {str(args.pvp).lower()}\npause_when_empty = false\n\n[NETWORK]\ncluster_name = NW Isolated Offline Smoke\nlan_only_cluster = true\noffline_cluster = true\n\n[SHARD]\nshard_enabled = false\n", encoding="utf-8")
+    (master / "server.ini").write_text(f"[NETWORK]\nserver_port = {lan_port}\n\n[STEAM]\nmaster_server_port = 27997\nauthentication_port = 8797\n", encoding="utf-8")
+    smoke_mode = "true" if suite in ("default", "pvp") else f'"{suite}"'
+    smoke_options = ', world_difficulty = "balanced_loot"' if args.loot_only else ', world_difficulty = "balanced"' if args.balance else ', permanent_motion_cleanup = true, boundary_cleanup = false' if args.cleanup else ', boundary_cleanup = true' if args.bounds else ''
+    (master / "modoverrides.lua").write_text('return { ["' + test_mod + '"] = { enabled = true, configuration_options = { development_smoke = ' + smoke_mode + smoke_options + ' } } }\n', encoding="utf-8")
+    report = ROOT / "test_reports" / f"server_smoke{suffix}.log"
+    report.parent.mkdir(exist_ok=True)
+    # The cooperative run covers the full suite; the second world verifies PvP specifically.
+    pass_marker = PASS_MARKERS[suite]
+    command = [str(args.server / "bin64/dontstarve_dedicated_server_nullrenderer_x64.exe"),
+               "-persistent_storage_root", str(storage), "-conf_dir", conf_dir, "-cluster", "Cluster_1",
+               "-shard", "Master", "-offline", "-console"]
+    with report.open("wb") as stream:
+        process = subprocess.Popen(command, cwd=args.server / "bin64", stdout=stream, stderr=subprocess.STDOUT,
+                                   stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
+        try:
+            deadline = time.monotonic() + args.seconds
+            while process.poll() is None and time.monotonic() < deadline:
+                time.sleep(.5)
+                progress=report.read_text(encoding="utf-8", errors="replace")
+                if any(marker in progress for marker in (pass_marker,"LUA ERROR","Server failed to start!")):
+                    break
+            if process.poll() is None:
+                try:
+                    process.stdin.write(b"c_shutdown(false)\n")
+                    process.stdin.flush()
+                    process.wait(timeout=5)
+                except (subprocess.TimeoutExpired, BrokenPipeError, OSError):
+                    process.terminate()
+                    process.wait(timeout=5)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    text = report.read_text(encoding="utf-8", errors="replace")
+    passed = pass_marker in text and "LUA ERROR" not in text
+    if args.pvp: passed = passed and any("NW_SCOPE_PASS:" in line and "true" in line for line in text.splitlines())
+    print("PASS" if passed else "NOT PASSED", report)
+    print(text[-6500:])
+    raise SystemExit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()

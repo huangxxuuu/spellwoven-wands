@@ -13,8 +13,14 @@ function M.run()
     local stations={}
     Balance.configure("balanced")
     for i,prefab in ipairs({"nw_workbench","nw_engraver"}) do
+        -- A resumed smoke save can already contain both original stations.
+        -- Keep the builder's native nearest-station search unambiguous.
+        local sx,sz=x+i*24,z+24
+        while #TheSim:FindEntities(sx+1,0,sz,TUNING.RESEARCH_MACHINE_DIST,{"prototyper"})>0 do
+            sz=sz+12
+        end
         local inst=assert(SpawnPrefab(prefab))
-        inst.Transform:SetPosition(x+i*24,0,z+24)
+        inst.Transform:SetPosition(sx,0,sz)
         stations[prefab]=inst
     end
     local saved={}
@@ -101,7 +107,7 @@ function M.run()
             built:Remove()
         end
     end
-    assert(denied==157 and crafted==15,"recipe coverage changed")
+    assert(denied==164 and crafted==15 and denied+crafted==#Rules.recipes,"recipe coverage changed")
     assert(require("nw/wand_factory").build(0,"starter",nil,42).cards[1].spell_id=="spark","spawn gift lost spark")
     for _,mode in ipairs({"balanced","fun","balanced_loot"}) do
         Balance.configure(mode)
@@ -122,6 +128,6 @@ function M.run()
     for _,inst in pairs(stations) do inst:Remove() end
     player:Remove()
     Balance.configure(oldmode)
-    print("NW_LOOT_ONLY_PASS: 157 forbidden recipes reject forced DoBuild without consumption; 15 allowed recipes crafted including blank; starter spark retained; native station/builder catalogue and old-record rebuild")
+    print("NW_LOOT_ONLY_PASS: 164 forbidden recipes reject forced DoBuild without consumption; 15 allowed recipes crafted including blank; starter spark retained; native station/builder catalogue and old-record rebuild")
 end
 return M

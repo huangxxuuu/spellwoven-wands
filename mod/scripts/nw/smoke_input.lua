@@ -1,11 +1,19 @@
 local M={}
 function M.run(x,z,done)
     local player=SpawnPrefab("wilson")
+    player.entity:SetCanSleep(false)
     player.userid=player.userid or ""
     player:AddComponent("playeractionpicker")
     player:AddComponent("playercontroller")
     player.components.playercontroller:Enable(true)
     player.Transform:SetPosition(x,0,z)
+    -- The server applies a fresh player's default binding after save restoration.
+    -- A zero-delay task and a one-frame task can share the same scheduler tick.
+    player:DoTaskInTime(3*FRAMES,function() M.after_binding(player,done) end)
+end
+function M.after_binding(player,done)
+    local binding=require("nw/cast_binding").get(player)
+    assert(binding=="mouse:1001","NW_NATIVE: default right-click binding missing: "..tostring(binding))
     local wand=SpawnPrefab("nw_wand")
     local cmp=wand.components.nw_wand
     cmp:InitializePrototype();cmp.data.stats.mana_regen=8

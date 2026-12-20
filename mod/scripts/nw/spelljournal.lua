@@ -1,8 +1,12 @@
 local C=require("nw/constants/journal")
 local M={}
+local function relevant(item)
+    local c=item and item.components
+    return item and (item.prefab=="nw_spellcard" or c and (c.nw_wand or c.container))
+end
 function M.observe(player,item,seen)
     local journal=player and player.components and player.components.nw_spelljournal
-    if not journal or not item then return end
+    if not journal or not relevant(item) then return end
     seen=seen or {}
     if seen[item] then return end
     seen[item]=true
@@ -74,6 +78,10 @@ function M.renamed(wand,doer)
         if journal and player~=doer then journal:RenameWand(data.wand_uid,wand.components.named.name) end
     end
 end
+local function container_acquired(inst,data)
+    local item=data and data.item
+    if relevant(item) then M.observe(M.owner(inst),item) end
+end
 function M.install(env)
     env.AddPlayerPostInit(function(player)
         if not TheWorld.ismastersim then return end
@@ -83,23 +91,11 @@ function M.install(env)
         player:ListenForEvent("equip",acquired)
         player:ListenForEvent("newactiveitem",acquired)
         player:DoTaskInTime(0,function() M.scan(player) end)
-        local save,load=player.SaveForReroll,player.LoadForReroll
-        player.SaveForReroll=function(self,...)
-            local data=save and save(self,...) or {}
-            data=data or {};data.nw_spelljournal=self.components.nw_spelljournal:OnSave()
-            return data
-        end
-        player.LoadForReroll=function(self,data,...)
-            if load then load(self,data,...) end
-            self.components.nw_spelljournal:OnLoad(data and data.nw_spelljournal)
-            M.scan(self)
-        end
+        require("nw/reroll")(player,"nw_spelljournal",M.scan)
     end)
     env.AddComponentPostInit("container",function(container)
         if not TheWorld.ismastersim then return end
-        container.inst:ListenForEvent("itemget",function(_,data)
-            M.observe(M.owner(container.inst),data and data.item)
-        end)
+        container.inst:ListenForEvent("itemget",container_acquired)
     end)
 end
 return M

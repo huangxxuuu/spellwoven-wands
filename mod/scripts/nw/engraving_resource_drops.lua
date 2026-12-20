@@ -1,4 +1,5 @@
 local M = {}
+local adapter=require("nw/method_adapter")
 
 local pickables = {
     sapling = "sapling", sapling_moon = "sapling",
@@ -20,34 +21,60 @@ local function collector_position(collector)
     return collector and collector ~= TheWorld and collector:IsValid() and collector:GetPosition() or nil
 end
 
-local function hook_barnacles(inst, pay)
-    local harvestable = inst.components.harvestable
-    local harvest = harvestable.Harvest
-    function harvestable:Harvest(picker)
-        local success, reason = harvest(self, picker)
-        if success then pay(inst, "waterplant", collector_position(picker)) end
-        return success, reason
-    end
-
-    local shaveable = inst.components.shaveable
-    local shave = shaveable.Shave
-    function shaveable:Shave(shaver, tool)
-        local success, reason = shave(self, shaver, tool)
-        if success then pay(inst, "waterplant", collector_position(shaver)) end
-        return success, reason
+-- Share wrappers only within one source and one installation. Keep a foreign
+-- component's original method, and bind its owner explicitly if it lacks the
+-- usual component.inst link.
+local function method_hook(name,wrap)
+    local shared=adapter(wrap)
+    return function(inst,component)
+        local original=component[name]
+        if component.inst==inst then component[name]=shared(original)
+        else component[name]=wrap(original,inst) end
     end
 end
 
-local function hook_mine(inst, source, use_worker_position, pay)
-    local workable = inst.components.workable
-    local work = workable.WorkedBy_Internal
-    function workable:WorkedBy_Internal(worker, amount)
-        local origin = self:CanBeWorked() and
-            ((use_worker_position and collector_position(worker)) or inst:GetPosition())
-        work(self, worker, amount)
-        if origin and self.workleft <= 0 then
+local function barnacle_hook(pay)
+    local harvest=method_hook("Harvest",function(original,owner)
+        return function(self,picker)
+            local inst=owner or self.inst
+            local success,reason=original(self,picker)
+            if success then pay(inst,"waterplant",collector_position(picker)) end
+            return success,reason
+        end
+    end)
+    local shave=method_hook("Shave",function(original,owner)
+        return function(self,shaver,tool)
+            local inst=owner or self.inst
+            local success,reason=original(self,shaver,tool)
+            if success then pay(inst,"waterplant",collector_position(shaver)) end
+            return success,reason
+        end
+    end)
+    return function(inst)
+        harvest(inst,inst.components.harvestable)
+        shave(inst,inst.components.shaveable)
+    end
+end
+
+local function mine_hook(source,use_worker_position,pay)
+    local work=method_hook("WorkedBy_Internal",function(original,owner)
+        return function(self,worker,amount)
+            local inst=owner or self.inst
             -- Ordinary rocks are removed when their last hit finishes.
-            pay(inst, source, origin)
+            local origin=self:CanBeWorked() and
+                ((use_worker_position and collector_position(worker)) or inst:GetPosition())
+            original(self,worker,amount)
+            if origin and self.workleft<=0 then pay(inst,source,origin) end
+        end
+    end)
+    return function(inst) work(inst,inst.components.workable) end
+end
+
+local function picked_listener(source,pay)
+    return function(plant,data)
+        if data and data.picker then
+            local point=source=="bullkelp_plant" and collector_position(data.picker) or nil
+            pay(plant,source,point)
         end
     end
 end
@@ -77,22 +104,18 @@ function M.install(env, pay)
     end
 
     for prefab, source in pairs(pickables) do
+        local picked=picked_listener(source,pay)
         server_prefab(prefab, function(inst)
-            inst:ListenForEvent("picked", function(plant, data)
-                if data and data.picker then
-                    local point = source == "bullkelp_plant" and collector_position(data.picker) or nil
-                    pay(plant, source, point)
-                end
-            end)
+            inst:ListenForEvent("picked",picked)
         end)
     end
 
     for prefab, source in pairs(mines) do
         local use_worker_position = prefab:find("^grotto_moonglass_") ~= nil
-        server_prefab(prefab, function(inst) hook_mine(inst, source, use_worker_position, pay) end)
+        server_prefab(prefab,mine_hook(source,use_worker_position,pay))
     end
 
-    server_prefab("waterplant", function(inst) hook_barnacles(inst, pay) end)
+    server_prefab("waterplant",barnacle_hook(pay))
     server_prefab("moonbase", function(inst) hook_moonbase(inst, pay) end)
 end
 

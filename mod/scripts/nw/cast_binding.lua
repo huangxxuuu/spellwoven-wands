@@ -146,16 +146,7 @@ function M.install(env,globals)
             player:ListenForEvent("onremove",function() players[player]=nil end)
             -- Saved components load before this task; never replace a migrated default.
             player:DoTaskInTime(0,function() initialize(player);query_default() end)
-            local save,load=player.SaveForReroll,player.LoadForReroll
-            player.SaveForReroll=function(self,...)
-                local data=save and save(self,...) or {};data=data or {}
-                data.nw_castbinding=component(self):OnSave()
-                return data
-            end
-            player.LoadForReroll=function(self,data,...)
-                if load then load(self,data,...) end
-                component(self):OnLoad(data and data.nw_castbinding)
-            end
+            require("nw/reroll")(player,"nw_castbinding")
         end
         local function deactivate()
             if current~=player then return end

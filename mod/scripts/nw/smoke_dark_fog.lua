@@ -454,11 +454,12 @@ function M.run()
             wand.runtime=Compiler.initial(wand.cards,wand.stats,7)
             return assert(Compiler.compile(wand)).blocks[1].projectiles[1]
         end
-        local probe=spawn("rabbit",sx+dx*3,sz+dz*3)
+        -- Test inside the enlarged radius, away from the floating-point boundary.
+        local probe=spawn("rabbit",sx+dx*2.5,sz+dz*2.5)
         idle_fixture(probe);wait(2*FRAMES)
         for _,case in ipairs({{compile("dark","spark"),2,false},
-            {compile("giant_shot","dark","spark"),5,true},
-            {compile("shrink_shot","dark","spark"),.8,false}}) do
+            {compile("giant_shot","dark","spark"),3,true},
+            {compile("shrink_shot","dark","spark"),4/3,false}}) do
             local region=remember(Fog.leave(player,sx,sz,case[1]))
             local record=TheWorld._nw_dark_fog.sources[region]
             assert(math.abs(record.radius-case[2])<.0001,"compiled fog radius")
@@ -490,12 +491,19 @@ function M.run()
         local count=0
         for region,record in pairs(TheWorld._nw_dark_fog.sources) do
             remember(region);count=count+1
-            assert(math.abs(record.radius-.8)<.0001,"empty chain retains shrink modifier")
+            assert(math.abs(record.radius-4/3)<.0001,"empty chain retains shrink modifier")
         end
         assert(count>=3,"empty chain also paints its path")
         clear_fog();player_unchanged()
         print("NW_DARK_FOG_STAGE: compiled sizes, net radius, native chain hit/empty paths passed")
 
+        -- Keep the 2.3s body-sweep check independent of the separately tested
+        -- random 2-4s expiry. Only a sweep may dissipate these fixtures in time.
+        local function body_cloud(px,pz,params)
+            local region=spawn("nw_dark_fog",px,pz)
+            Fog.register(region,player,4,params)
+            return region,TheWorld._nw_dark_fog.sources[region].expires
+        end
         local function waiting_bear()
             local e=spawn("bearger",sx,sz)
             wait(2*FRAMES)
@@ -507,25 +515,25 @@ function M.run()
             e.components.timer:StopTimer("GroundPound")
             e.components.timer:StartTimer("GroundPound",30)
             e.sg:GoToState("idle")
-            local region=remember(Fog.leave(player,sx,sz,{size_mult=10}))
+            local region,expires=body_cloud(sx,sz,{size_mult=10})
             Fog.refresh(TheWorld)
             local deadline=GetTime()+2
             while not e._nw_fog_boss_wait and GetTime()<deadline do wait(.05) end
             assert(e._nw_fog_boss_wait,"both cooldowns start native boss panic; state="..e.sg.currentstate.name)
-            return e,region
+            return e,region,expires
         end
-        local cooling,cooling_fog=waiting_bear()
-        local later_fog=remember(Fog.leave(player,sx+12,sz))
+        local cooling,cooling_fog,first_expires=waiting_bear()
+        local later_fog,later_expires=body_cloud(sx+24,sz)
         wait(1.7)
         assert(cooling._nw_fog_boss_wait and not cooling_fog._nw_dark_inactive,"body does not clear first two seconds")
         wait(.6)
-        assert(cooling_fog._nw_dark_inactive,"body clears after two seconds")
+        assert(cooling_fog._nw_dark_inactive and GetTime()<first_expires,"body clears after two seconds")
         assert(not cooling._nw_fog_boss_wait and not (cooling._brainstopped and cooling._brainstopped.nw_fog_boss_wait),
             "leaving self-cleared fog stops panic and restores the native brain immediately")
         local body=assert(cooling._nw_fog_boss_body,"body clearing survives the initial exit")
         assert(not later_fog._nw_dark_inactive,"distant preexisting cloud has not been cleared yet")
-        position(cooling,sx+12,sz);wait(.2)
-        assert(later_fog._nw_dark_inactive and cooling._nw_fog_boss_body==body,
+        position(cooling,sx+24,sz);wait(.2)
+        assert(later_fog._nw_dark_inactive and GetTime()<later_expires and cooling._nw_fog_boss_body==body,
             "body keeps sweeping preexisting fog after first leaving coverage")
         while GetTime()<body.until_time+.1 do wait(.1) end
         assert(not cooling._nw_fog_boss_body,"body sweep expires after its finite 2.5-second window")

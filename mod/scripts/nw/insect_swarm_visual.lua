@@ -2,6 +2,7 @@ local C=require("nw/constants/visuals/insect_swarm_visual")
 local Flight=require("nw/elemental_flight")
 local Glow=require("nw/projectile_glow")
 local Layers=require("nw/painted_layers")
+local Pool=require("nw/visual_pool")
 local M={}
 local FRAME=C.frame
 local profiles=C.profiles
@@ -24,18 +25,7 @@ local function remove(s)
     s.inst:RemoveEventCallback("onremove",s.onremove)
     if s.inst._nw_insect_swarm==s then s.inst._nw_insect_swarm=nil end
     local pool=s.pool
-    for index=#pool.fields,1,-1 do
-        if pool.fields[index]==s then
-            pool.fields[index]=pool.fields[#pool.fields]
-            pool.fields[#pool.fields]=nil
-            break
-        end
-    end
-    if #pool.fields==0 then
-        pool.task:Cancel()
-        pool.world:RemoveEventCallback("onremove",pool.onremove)
-        if pool.world._nw_insect_swarms==pool then pool.world._nw_insect_swarms=nil end
-    end
+    Pool.remove(pool,pool.fields,s)
 end
 
 local function member_offset(profile,part,age,scale)
@@ -188,19 +178,16 @@ function M.attach(inst,id)
     if previous then remove(previous) end
     local pool=TheWorld._nw_insect_swarms
     if not pool then
-        pool={world=TheWorld,fields={}}
-        TheWorld._nw_insect_swarms=pool
-        pool.task=TheWorld:DoPeriodicTask(FRAME,tick)
+        pool={fields={}}
         pool.onremove=function()
             for index=#pool.fields,1,-1 do remove(pool.fields[index]) end
         end
-        TheWorld:ListenForEvent("onremove",pool.onremove)
+        Pool.start(TheWorld,"_nw_insect_swarms",pool,FRAME,tick)
     end
     local s=make(id,inst.GUID or 0,GetTime(),inst)
-    s.pool=pool
     s.onremove=function() remove(s) end
     inst._nw_insect_swarm=s
-    pool.fields[#pool.fields+1]=s
+    Pool.add(pool,pool.fields,s)
     inst:ListenForEvent("onremove",s.onremove)
     return s
 end

@@ -40,13 +40,21 @@ function M.swap(s,e)
     Effects.fx("nw_swap_ripple",tx,tz)
 end
 
-function M.flashback(owner,p,x,z)
-    if not owner:IsValid() or not owner:HasTag("player") then return end
+M.anchor_prefab="nw_return_anchor"
+function M.can_recall(owner)
+    return owner and owner:IsValid() and owner:HasTag("player")
+end
+function M.flashback(owner,p,x,z,anchor)
+    if not M.can_recall(owner) then
+        if anchor and anchor:IsValid() then anchor:Remove() end
+        return
+    end
     local world=TheWorld
     -- Each anchor owns its coordinates, timer and departure listeners.
     -- Recasting never replaces or reschedules another pending return.
-    local anchor=Effects.fx("nw_return_anchor",x,z)
-    if not anchor then return end
+    anchor=anchor or require("nw/entity_limits").spawn(owner,"fields",M.anchor_prefab)
+    if not anchor or not anchor:IsValid() then return end
+    anchor.Transform:SetPosition(x,0,z)
     local function cancel() anchor:Remove() end
     for _,event in ipairs({"onremove","ms_playerdespawnanddelete","ms_playerdespawnandmigrate"}) do
         anchor:ListenForEvent(event,cancel,owner)

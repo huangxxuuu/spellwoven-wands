@@ -26,8 +26,9 @@ class TargetingNativeCallbacks(unittest.TestCase):
 
     def test_lunar_native_hit_schedules_selected_bounce(self):
         source = self.source("prefabs/brilliance_projectile_fx.lua")
-        body = source[source.index("local function PlayAnimAndRemove"):source.index("local function OnMiss")]
-        self.lua.execute("local BOUNCE_RANGE=12;local BOUNCE_SPEED=10\n" + body + "\nnative_hit=OnHit")
+        body = source[source.index("local BOUNCE_RANGE"):source.index("local function OnMiss")]
+        self.lua.execute(body + "\nnative_hit=OnHit",
+                         name="@scripts/prefabs/brilliance_projectile_fx.lua")
         self.lua.execute('''
 local Native=require("nw/native_targeting")
 Vector3=function(x,y,z) return {x=x,y=y,z=z} end
@@ -42,7 +43,7 @@ shot.components.projectile=cp
 shot.DoTaskInTime=function(self,time,fn,...) task={fn=fn,args={...}} end
 local schedule=shot.DoTaskInTime
 Native.tag(shot,native_test_owner,{engraving="staff_lunarplant",flags={targets={players_other=true}}})
-Native.bounce(shot)
+assert(Native.bounce(shot))
 cp.onhit(shot,native_test_owner,previous)
 assert(shot.DoTaskInTime==schedule and shot.bounces==2 and task)
 task.fn(shot,unpack(task.args))
@@ -58,21 +59,21 @@ shot.bounces=3
 Native.tag(shot,native_test_owner,{engraving="staff_lunarplant",flags={targets={nature=true}}})
 cp.onhit(shot,native_test_owner,previous);task.fn(shot,unpack(task.args))
 assert(chosen==native_test_targets[6],"bounce selection must not pre-require health/combat")
--- A failed native callback must not leave a temporary scheduling override.
-local failing={prefab="brilliance_projectile_fx",components={projectile={}},DoTaskInTime=schedule}
-local TryBounce=function() end
-failing.components.projectile.onhit=function(self) self:DoTaskInTime(.1,TryBounce);error("expected native failure") end
-Native.tag(failing,native_test_owner,{engraving="staff_lunarplant",flags={targets={friendly=true}}})
-Native.bounce(failing)
-assert(not pcall(failing.components.projectile.onhit,failing))
-assert(failing.DoTaskInTime==schedule)
+-- Fail from inside the real callback with a scheduler inherited from a
+-- metatable. Restoring a raw copy would shadow later class-level changes.
+local class={DoTaskInTime=function() error("expected native failure") end}
+shot.DoTaskInTime=nil;setmetatable(shot,{__index=class});shot.bounces=3
+local ok,err=pcall(cp.onhit,shot,native_test_owner,previous)
+assert(not ok and tostring(err):find("expected native failure",1,true))
+assert(rawget(shot,"DoTaskInTime")==nil and shot.DoTaskInTime==class.DoTaskInTime)
 ''')
 
     def test_real_bell_native_disk_is_suppressed_only_for_selected_landing(self):
         source = self.source("prefabs/dumbbells.lua")
         can_damage = source[source.index("local function CanDamage"):source.index("local function ResetPhysics")]
         callback = source[source.index("local AOE_ATTACK_MUST_TAGS"):source.index("local LAUNCH_OFFSET")]
-        self.lua.execute(can_damage + callback + "\nnative_land=OnThrownHit")
+        self.lua.execute(can_damage + callback + "\nnative_land=OnThrownHit",
+                         name="@scripts/prefabs/dumbbells.lua")
         self.lua.execute('''
 local noop=function() end
 local Native=require("nw/native_targeting")
@@ -82,8 +83,15 @@ local bell={prefab="dumbbell",components={weapon={damage=34,OnAttack=noop},compl
     SoundEmitter={KillSound=noop,PlaySound=noop}}
 for _,e in ipairs(native_test_targets) do e.hits=0 end
 Native.tag(bell,native_test_owner,{engraving="dumbbell",flags={targets={neutral=true}}})
-require("nw/giant_native").bell(bell,native_test_owner,1)
-require("nw/native_size").filtered(native_land,1,2,.5,0,function() return false end,bell,native_test_owner,nil)
+local Size=require("nw/native_size")
+local env=getfenv(native_land)
+local change=setfenv
+setfenv=function() error("restricted environment") end
+assert(not Size.bell(native_land,bell,native_test_owner,1,.5,0))
+setfenv=change
+for _,e in ipairs(native_test_targets) do assert(e.hits==0,"no manual disk before protection") end
+assert(Size.bell(native_land,bell,native_test_owner,1,.5,0))
+assert(getfenv(native_land)==env)
 for _,e in ipairs(native_test_targets) do assert(e.hits==(e.prefab=="neutral" and 1 or 0)) end
 assert(bell.components.weapon.damage==34)
 -- Unmarked original attacks remain the game's own callback.

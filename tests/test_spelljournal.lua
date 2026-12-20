@@ -161,6 +161,45 @@ assert(live.components.nw_spelljournal:GetCard("heavy").collected)
 local reroll=live:SaveForReroll()
 local nextplayer=events({components={inventory={}}});init(nextplayer);nextplayer:LoadForReroll(reroll)
 assert(nextplayer.components.nw_spelljournal:GetCard("frost").collected)
+-- All three registrations must share one hook, even if another mod or
+-- native code returns extra values, holes and a trailing nil.
+local register=require("nw/reroll")
+local shared=events({components={inventory={itemslots={}}}})
+local saves,loads,scans=0,0,0
+function shared:SaveForReroll(value)
+    saves=saves+1
+    return {external=value},nil,7,nil
+end
+function shared:LoadForReroll(data,arg)
+    loads=loads+1
+    assert(data.external=="third-party" and arg==8)
+    self.components.inventory.itemslots[1]={prefab="nw_spellcard",spell_id="arrow",components={}}
+    return nil,"native",nil
+end
+local scan=Hooks.scan
+Hooks.scan=function(p)
+    scans=scans+1
+    assert(p.components.nw_spelljournal:GetCard("frost").collected)
+    assert(p.components.nw_firstboss.loaded and p.components.nw_castbinding.loaded)
+    scan(p)
+end
+init(shared)
+Hooks.scan=scan
+local save,load=shared.SaveForReroll,shared.LoadForReroll
+for _,key in ipairs({"nw_firstboss","nw_castbinding"}) do
+    shared.components[key]={OnSave=function() return {original=key} end,
+        OnLoad=function(self,data) assert(data.original==key);self.loaded=true end}
+    register(shared,key)
+end
+assert(shared.SaveForReroll==save and shared.LoadForReroll==load)
+shared.components.nw_spelljournal:Collect("frost")
+local function pack(...) return {n=select("#",...),...} end
+local result=pack(shared:SaveForReroll("third-party"))
+assert(result.n==4 and result[1].external=="third-party" and result[2]==nil and result[3]==7 and result[4]==nil)
+shared.components.nw_spelljournal=Journal(shared)
+local response=pack(shared:LoadForReroll(result[1],8))
+assert(response.n==3 and response[1]==nil and response[2]=="native" and response[3]==nil)
+assert(shared.components.nw_spelljournal:GetCard("arrow").collected and saves==1 and loads==1 and scans==1)
 print("spell journal: collection, physical-card dedup, mana skips, native damage, sliding windows, bounded ranks, save/reroll")
 
 -- Achievement timestamps and equipment AT THE HIT, including delayed spells.

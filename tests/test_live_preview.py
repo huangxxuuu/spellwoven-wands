@@ -19,7 +19,8 @@ class PreviewTests(unittest.TestCase):
         self.assertIn(ROOT / 'mod/scripts/nw/elemental_flight.lua', watched)
         for name in ('spell_limits.lua', 'projectile_glow.lua', 'beam_front.lua', 'projectile_size.lua',
                      'trail_budget.lua', 'beam_path.lua', 'beam_visual.lua', 'tool_flight.lua',
-                     'field_stages.lua', 'field_member_visual.lua', 'electric_visual.lua'):
+                     'field_stages.lua', 'field_member_visual.lua', 'electric_visual.lua',
+                     'modifier_components.lua', 'spell_components.lua', 'component_order.lua'):
             self.assertIn(ROOT / 'mod/scripts/nw' / name, watched)
         for name in ('build_tool_flight.py', 'build_field_stages.py', 'build_electric_arc.py'):
             self.assertIn(ROOT / 'tools' / name, watched)

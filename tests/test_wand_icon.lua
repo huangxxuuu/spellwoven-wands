@@ -10,7 +10,7 @@ local seen={}
 for code=0,Visual.count-1 do
     for _,broken in ipairs({false,true}) do
         inst.code,inst.broken=code,broken
-        inst.events.nw_lookdirty()
+        inst.events.nw_lookdirty(inst)
         local layers=inst.layeredinvimagefn(inst)
         assert(layers==inst.layeredinvimagefn(inst),"unchanged look should reuse its layer list")
         local names=Visual.icon_parts(code,broken)
@@ -34,6 +34,6 @@ end
 -- or a repaired wand refreshes the image even if the image hash arrived first.
 inst.code,inst.broken=27,true
 assert(inst.layeredinvimagefn(inst)[3].image:find("_broken_",1,true))
-inst.broken=false;inst.events.nw_lookdirty()
+inst.broken=false;inst.events.nw_lookdirty(inst)
 assert(not inst.layeredinvimagefn(inst)[3].image:find("_broken_",1,true))
 print("wand icons: 8748 native layer lists, client dirty events, broken/repair transitions, caching and all recipe tiers")

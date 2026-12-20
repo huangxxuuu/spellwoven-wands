@@ -3,6 +3,10 @@ local M = {}
 -- Server-only transient state, independent of the world's current cloud pool.
 -- Weak keys and lazy deadlines need neither save data nor per-creature timers.
 local records = setmetatable({}, { __mode = "k" })
+local lifecycle = { "death", "onremove", "entitysleep" }
+local function clear_owner(owner) M.clear(owner) end
+local function sleep_owner(owner) M.leave(owner) end
+local handlers = { death = clear_owner, onremove = clear_owner, entitysleep = sleep_owner }
 local function detach(inst, record)
     if record.events and inst.RemoveEventCallback then
         for event, fn in pairs(record.events) do inst:RemoveEventCallback(event, fn) end
@@ -38,18 +42,16 @@ end
 function M.mark(inst, now)
     if M.is_immune(inst, now) then return false end
     if records[inst] then return true end
-    local record = { affected = true, events = {} }
+    local record = { affected = true }
     records[inst] = record
     -- Native Boss hits can acquire coverage between the shared scan ticks.
     -- Include them in the union's exit cleanup even if this hit removes all fog.
     local pool = TheWorld and TheWorld._nw_dark_fog
     if pool then pool.members[inst] = true end
     if inst.ListenForEvent then
-        for _, event in ipairs({ "death", "onremove", "entitysleep" }) do
-            local fn = event == "entitysleep" and function(owner) M.leave(owner) end
-                or function(owner) M.clear(owner) end
-            record.events[event] = fn
-            inst:ListenForEvent(event, fn)
+        record.events = handlers
+        for _, event in ipairs(lifecycle) do
+            inst:ListenForEvent(event, handlers[event])
         end
     end
     return true

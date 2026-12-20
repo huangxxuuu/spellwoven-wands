@@ -4,6 +4,7 @@ local Front=require("nw/beam_front")
 local Glow=require("nw/projectile_glow")
 local Budget=require("nw/trail_budget")
 local Flight=require("nw/elemental_flight")
+local Pool=require("nw/visual_pool")
 local BASE_RADIUS=require("nw/constants/projectile_runtime").size.hit_radius
 local M={}
 local FRAME=C.frame
@@ -40,10 +41,18 @@ function M.shade(fx,alpha,ambient,clock,visible)
     elseif fx._nw_beam_hidden then fx:Show();fx._nw_beam_hidden=nil end
     local state=fx._nw_beam_light or {}
     fx._nw_beam_light=state
-    local x,y,z=fx.Transform:GetWorldPosition()
+    local x,y,z
+    if not ambient or ambient<Glow.threshold then x,y,z=fx.Transform:GetWorldPosition() end
     local value=Glow.strength_at(state,x,y,z,clock,ambient)
-    fx.AnimState:SetLightOverride(value)
-    fx.AnimState:SetMultColour(1,1,1,alpha*value)
+    local opacity=alpha*value
+    if not fx._nw_beam_clip or state.light~=value then
+        fx.AnimState:SetLightOverride(value)
+        state.light=value
+    end
+    if not fx._nw_beam_clip or state.opacity~=opacity then
+        fx.AnimState:SetMultColour(1,1,1,opacity)
+        state.opacity=opacity
+    end
 end
 
 local function play(fx,phase,animation)
@@ -141,9 +150,13 @@ local function connected(left,right)
 end
 
 local function sync_chains(s,now)
-    local ids={}
-    for id in pairs(s.parts) do ids[#ids+1]=id end
-    table.sort(ids)
+    local ids=s.ids
+    if not ids then
+        ids={}
+        for id in pairs(s.parts) do ids[#ids+1]=id end
+        table.sort(ids)
+        s.ids=ids
+    end
     for _,id in ipairs(ids) do
         local part=s.parts[id]
         local previous=s.parts[id-1]
@@ -188,12 +201,20 @@ local function visible_length(part,s)
     return math.max(0,part.length-(s.front_clips[part.id] or 0))
 end
 
-local function join_overlap(left,right,s,now)
+local function set_line(part,x1,z1,x2,z2,radius,length)
+    part.x1,part.z1,part.x2,part.z2=x1,z1,x2,z2
+    part.radius,part.length=radius,length
+    part.ux,part.uz=(x2-x1)/length,(z2-z1)/length
+    part.rotation=-math.deg(math.atan2(z2-z1,x2-x1))
+    part.held_height=nil
+end
+
+local function measure_join(left,right,s,now)
     if not connected(left,right) then return 0 end
     local a,b=visible_length(left,s),visible_length(right,s)
     if a<=.001 or b<=.001 then return 0 end
-    local ux,uz=(left.x2-left.x1)/left.length,(left.z2-left.z1)/left.length
-    local vx,vz=(right.x2-right.x1)/right.length,(right.z2-right.z1)/right.length
+    local ux,uz=left.ux,left.uz
+    local vx,vz=right.ux,right.uz
     if math.abs(left.x1+ux*a-right.x1)>JOIN_EPS
         or math.abs(left.z1+uz*a-right.z1)>JOIN_EPS then return 0 end
     local joint_scale,joint_alpha=profile_at(left,(left.origin_dist or math.huge)+left.length,left.born,now,s)
@@ -206,12 +227,37 @@ local function join_overlap(left,right,s,now)
     return math.min(base+turn,halfwidth,C.join_length_limit*math.min(a,b))
 end
 
+-- Adjacent slices ask for the same join from opposite sides of the seam.
+-- Neither the connector nor the clip map changes within this draw pass.
+local function join_overlap(left,right,s,now)
+    if not left or not right then return 0 end
+    if left.join_pass~=s.draw_pass then
+        left.join_pass=s.draw_pass
+        left.join=measure_join(left,right,s,now)
+    end
+    return left.join
+end
+
+-- Slices are unparented native animations. During a fully lit hold they keep
+-- playing without any Lua writes. Only skip a segment if its entire projected
+-- length, including the joins, is outside the head's sorting footprint.
+local function clear_of_head(part,s,back,forward)
+    local anchor=s.ended and s.endpoint or s.anchor
+    if not s.head or not anchor then return true end
+    local dx,dz=part.x1-s.front_x,part.z1-s.front_z
+    local px,pz=dz*s.sort_c-dx*s.sort_s,(dx*s.sort_c+dz*s.sort_s)*s.sort_pitch
+    local extent=part.length+back+forward+JOIN_OVERLAP+JOIN_EPS
+        +math.max(BASE_RADIUS,anchor.radius)*HEAD_SORT_RADIUS+part.radius*BEAM_WIDTH_SCALE
+    return px*px+pz*pz>extent*extent
+end
+
 local function draw(part,height,clip,s,now)
     local length=math.max(0,part.length-(clip or 0))
-    local ux,uz=(part.x2-part.x1)/part.length,(part.z2-part.z1)/part.length
+    local ux,uz=part.ux,part.uz
     if not part.fx:IsValid() then
         discard_piece(part)
         part.fx=beam_piece(s,part.id,now)
+        part.held_height=nil
     end
     local slices=part.fx._nw_beam_slices
     local count=#slices
@@ -220,10 +266,20 @@ local function draw(part,height,clip,s,now)
     local following=s.parts[part.id+1] or s.tip and s.tip.id==part.id+1 and s.tip
     local back=join_overlap(previous,part,s,now)
     local forward=join_overlap(part,following,s,now)
-    local rotation=-math.deg(math.atan2(part.z2-part.z1,part.x2-part.x1))
     local start_born=part.start_born or part.born
-    local span_born=part.born-start_born
     local origin_dist=part.origin_dist or math.huge
+    if not clip and part~=s.tip and s.ambient>=Glow.threshold
+        and now-start_born<Path.hold-.000001 and clear_of_head(part,s,back,forward) then
+        local taper=taper_length(part,s)
+        if height==part.held_height and origin_dist==part.held_origin and taper==part.held_taper
+            and back==part.held_back and forward==part.held_forward then return end
+        part.held_height,part.held_origin,part.held_taper=height,origin_dist,taper
+        part.held_back,part.held_forward=back,forward
+    else
+        part.held_height=nil
+    end
+    local rotation=part.rotation
+    local span_born=part.born-start_born
     local cutoff_born=now-Path.lifetime
     local max_overlap=math.min(JOIN_OVERLAP,C.overlap_fraction*piece_length)
     for index,fx in ipairs(slices) do
@@ -279,6 +335,7 @@ local function remove_part(s,id)
     if part then
         discard_piece(part)
         s.parts[id]=nil
+        s.ids=nil
         s.retired=math.max(s.retired,id)
     end
 end
@@ -301,18 +358,7 @@ local function leave_pool(s)
     local pool=s.pool
     if not pool then return end
     s.pool=nil
-    for index=#pool.shots,1,-1 do
-        if pool.shots[index]==s then
-            pool.shots[index]=pool.shots[#pool.shots]
-            pool.shots[#pool.shots]=nil
-            break
-        end
-    end
-    if #pool.shots==0 then
-        pool.task:Cancel()
-        pool.world:RemoveEventCallback("onremove",pool.onremove)
-        if pool.world._nw_beam_visuals==pool then pool.world._nw_beam_visuals=nil end
-    end
+    Pool.remove(pool,pool.shots,s)
 end
 
 local function refresh_tip(s,now,height)
@@ -367,9 +413,13 @@ local function refresh_tip(s,now,height)
     if s.tip and s.tip.id~=tip_id then remove_tip(s) end
     if not s.tip then s.tip={id=tip_id,fx=beam_piece(s,tip_id,now)} end
     local tip=s.tip
-    tip.x1,tip.z1,tip.x2,tip.z2=anchor.x,anchor.z,x,z
-    tip.radius,tip.length=anchor.radius,length
+    set_line(tip,anchor.x,anchor.z,x,z,anchor.radius,length)
     return true
+end
+
+local function without_connector(s)
+    discard_piece(s.connector);s.connector=nil
+    return s.front_clips,0
 end
 
 local function front_clips(s,now,height)
@@ -381,19 +431,15 @@ local function front_clips(s,now,height)
         end
         clips[s.front_tail.id]=s.front_cut
     end
-    local function absent()
-        discard_piece(s.connector);s.connector=nil
-        return clips,0
-    end
-    if not s.head then return absent() end
+    if not s.head then return without_connector(s) end
     local anchor=s.ended and s.endpoint or s.anchor
     local tail=s.front_tail or s.tip or anchor and s.parts[anchor.id]
-    if not tail or tail.length<.001 then return absent() end
+    if not tail or tail.length<.001 then return without_connector(s) end
     local hx,hz=s.front_x,s.front_z
-    if math.abs(tail.x2-hx)>JOIN_EPS or math.abs(tail.z2-hz)>JOIN_EPS then return absent() end
+    if math.abs(tail.x2-hx)>JOIN_EPS or math.abs(tail.z2-hz)>JOIN_EPS then return without_connector(s) end
     local dx,dz=(tail.x2-tail.x1)/tail.length,(tail.z2-tail.z1)/tail.length
     local wanted=HEAD_CONNECTOR_LENGTH*anchor.radius
-    local run,total={},0
+    local count,total=0,0
     local part=tail
     local x,z=hx,hz
     while part do
@@ -404,15 +450,16 @@ local function front_clips(s,now,height)
             or dot<1-.000001 or lateral>math.min(JOIN_EPS,tail.radius*.01)
             or math.abs(part.width-tail.width)>.000001
             or math.abs(part.radius*part.width-tail.radius*tail.width)>.000001 then break end
-        run[#run+1]=part;total=total+part.length
+        count=count+1;total=total+part.length
         if total>=wanted+CONNECTOR_RESERVE then break end
         x,z=part.x1,part.z1
         part=s.parts[part.id-1]
     end
     local remaining=math.min(wanted,total-CONNECTOR_RESERVE)
-    if remaining<=CONNECTOR_RESERVE then return absent() end
+    if remaining<=CONNECTOR_RESERVE then return without_connector(s) end
     local terminal,cut
-    for _,candidate in ipairs(run) do
+    local candidate=tail
+    for index=1,count do
         if remaining<candidate.length then
             cut=math.min(remaining,math.max(0,candidate.length-CONNECTOR_RESERVE))
             terminal=candidate
@@ -420,6 +467,7 @@ local function front_clips(s,now,height)
         end
         clips[candidate.id]=(clips[candidate.id] or 0)+candidate.length
         remaining=remaining-candidate.length
+        candidate=s.parts[candidate.id-1]
     end
     if not terminal then
         for id in pairs(clips) do clips[id]=nil end
@@ -427,7 +475,7 @@ local function front_clips(s,now,height)
             for id,part in pairs(s.parts) do if id>s.front_tail.id then clips[id]=part.length end end
             clips[s.front_tail.id]=s.front_cut
         end
-        return absent()
+        return without_connector(s)
     end
     clips[terminal.id]=(clips[terminal.id] or 0)+cut
     local fraction=(terminal.length-cut)/terminal.length
@@ -450,10 +498,10 @@ local function front_clips(s,now,height)
     return clips,s.tip and clips[s.tip.id] or 0
 end
 
-local function update(s,now)
+local function update(s,now,ambient)
     if not s.inst:IsValid() then M.detach(s.inst);return false end
     local camera=TheCamera
-    s.ambient=Glow.ambient_floor()
+    s.ambient=ambient or Glow.ambient_floor()
     s.clock=now
     local heading=(camera and camera.heading or 0)*math.pi/180
     s.sort_c,s.sort_s=math.cos(heading),math.sin(heading)
@@ -484,6 +532,7 @@ local function update(s,now)
         end
     end
     local clips,tipclip=front_clips(s,now,height)
+    s.draw_pass=(s.draw_pass or 0)+1
     for id,part in pairs(s.parts) do draw(part,height,clips[id],s,now) end
     if s.tip then draw(s.tip,height,tipclip,s,now) end
     return remaining or tip or not s.ended and s.anchor and now-s.received+s.anchor.age<=TIP_MAX_AGE
@@ -492,10 +541,10 @@ end
 local function tick(world)
     local pool=world._nw_beam_visuals
     if not pool then return end
-    local now=GetTime()
+    local now,ambient=GetTime(),Glow.ambient_floor()
     for index=#pool.shots,1,-1 do
         local s=pool.shots[index]
-        if not update(s,now) then leave_pool(s) end
+        if not update(s,now,ambient) then leave_pool(s) end
     end
 end
 
@@ -503,16 +552,13 @@ local function enter_pool(s)
     if s.pool then return end
     local pool=TheWorld._nw_beam_visuals
     if not pool then
-        pool={world=TheWorld,shots={}}
-        TheWorld._nw_beam_visuals=pool
-        pool.task=TheWorld:DoPeriodicTask(FRAME,tick)
+        pool={shots={}}
         pool.onremove=function()
             for index=#pool.shots,1,-1 do M.detach(pool.shots[index].inst) end
         end
-        TheWorld:ListenForEvent("onremove",pool.onremove)
+        Pool.start(TheWorld,"_nw_beam_visuals",pool,FRAME,tick)
     end
-    s.pool=pool
-    pool.shots[#pool.shots+1]=s
+    Pool.add(pool,pool.shots,s)
 end
 
 function M.detach(inst)
@@ -528,6 +574,58 @@ function M.detach(inst)
     inst._nw_beam_visual=nil
 end
 
+local function apply_segment(s,segment,now)
+    local id=segment.id
+    local part=s.parts[id]
+    if not part and id<=s.retired then return end
+    local same=part and part.x1==segment.x1 and part.z1==segment.z1
+        and part.x2==segment.x2 and part.z2==segment.z2 and part.radius==segment.radius
+    local length
+    if same then
+        length=part.length
+    else
+        local dx,dz=segment.x2-segment.x1,segment.z2-segment.z1
+        length=math.sqrt(dx*dx+dz*dz)
+    end
+    if segment.age>=Path.lifetime or segment.radius<=0 or length<=.001 then
+        remove_part(s,id)
+        s.retired=math.max(s.retired,id)
+        return
+    end
+    local born=now-segment.age
+    if not part then
+        part={id=id,fx=beam_piece(s,id,now),born=born}
+        s.parts[id]=part
+        s.ids=nil
+    elseif born<part.born then
+        part.born=born
+    end
+    if not same then
+        set_line(part,segment.x1,segment.z1,segment.x2,segment.z2,segment.radius,length)
+    end
+    part.revision=s.revision
+end
+
+local function merge_snapshot(s,snapshot,now)
+    if not snapshot or s.stamp and snapshot.time<s.stamp then return end
+    if not s.stamp or snapshot.time>s.stamp then s.received=now end
+    s.stamp=snapshot.time
+    s.revision=s.revision+1
+    local newest
+    for _,segment in ipairs(snapshot.segments) do
+        if not newest or segment.id>newest.id then newest=segment end
+        apply_segment(s,segment,now)
+    end
+    for id,part in pairs(s.parts) do
+        if part.revision~=s.revision then remove_part(s,id) end
+    end
+    -- The reader overwrites its rows on the next packet. Keep the endpoint
+    -- independent so an old or malformed packet cannot move a stopped head.
+    s.anchor=newest and {id=newest.id,x=newest.x2,z=newest.z2,
+        dx=newest.x2-newest.x1,dz=newest.z2-newest.z1,radius=newest.radius,age=newest.age} or nil
+    if s.ended and s.anchor then s.endpoint=s.anchor end
+end
+
 function M.refresh(inst)
     if TheNet:IsDedicated() or not inst._beam_path then return end
     local s=inst._nw_beam_visual
@@ -535,44 +633,9 @@ function M.refresh(inst)
     if inst._launch_heading and inst._launch_heading:value()==0 then return end
     s.ended=s.ended or inst._beam_ended:value()
     if s.ended then remove_tip(s) end
-    local snapshot=Path.decode(inst._beam_path:value())
+    local snapshot=Path.decode(inst._beam_path:value(),s.reader)
     local now=GetTime()
-    if snapshot and (not s.stamp or snapshot.time>=s.stamp) then
-        if not s.stamp or snapshot.time>s.stamp then s.received=now end
-        s.stamp=snapshot.time
-        local seen={}
-        local newest
-        for _,segment in ipairs(snapshot.segments) do
-            local id=segment.id
-            seen[id]=true
-            if not newest or id>newest.id then newest=segment end
-            local part=s.parts[id]
-            if part or id>s.retired then
-                local dx,dz=segment.x2-segment.x1,segment.z2-segment.z1
-                local length=math.sqrt(dx*dx+dz*dz)
-                if segment.age<Path.lifetime and segment.radius>0 and length>.001 then
-                    local born=now-segment.age
-                    if not part then
-                        part={id=id,fx=beam_piece(s,id,now),born=born}
-                        s.parts[id]=part
-                    elseif born<part.born then
-                        part.born=born
-                    end
-                    part.x1,part.z1,part.x2,part.z2=segment.x1,segment.z1,segment.x2,segment.z2
-                    part.radius,part.length=segment.radius,length
-                else
-                    remove_part(s,id)
-                    s.retired=math.max(s.retired,id)
-                end
-            end
-        end
-        for id in pairs(s.parts) do if not seen[id] then remove_part(s,id) end end
-        s.anchor=newest and {id=newest.id,x=newest.x2,z=newest.z2,
-            dx=newest.x2-newest.x1,dz=newest.z2-newest.z1,radius=newest.radius,age=newest.age} or nil
-        if s.ended and s.anchor then
-            s.endpoint=s.anchor
-        end
-    end
+    merge_snapshot(s,snapshot,now)
     if update(s,now) then enter_pool(s) else leave_pool(s) end
 end
 
@@ -580,7 +643,8 @@ function M.attach(inst)
     if TheNet:IsDedicated() or not inst._beam_path or not inst:IsValid() then return end
     local previous=inst._nw_beam_visual
     if previous then return previous end
-    local s={inst=inst,world=TheWorld,parts={},front_clips={},retired=0,received=-math.huge,ended=false}
+    local s={inst=inst,world=TheWorld,parts={},front_clips={},reader={},revision=0,
+        retired=0,received=-math.huge,ended=false}
     s.onrefresh=function() M.refresh(inst) end
     s.onremove=function() M.detach(inst) end
     s.onworldremove=s.onremove

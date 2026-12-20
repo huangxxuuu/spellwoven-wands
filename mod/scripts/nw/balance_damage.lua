@@ -1,5 +1,8 @@
-local M=require("nw/util").copy(require("nw/constants/balance").repeated_hit)
-local function balanced() return require("nw/balance").is_balanced() end
+local Hooks=require("nw/combat_hooks")
+local Util=require("nw/util")
+local Balance=require("nw/balance")
+local M=Util.copy(require("nw/constants/balance").repeated_hit)
+local function balanced() return Balance.is_balanced() end
 function M.multiplier(previous_hits)
     return M.floor+(1-M.floor)*M.decay^previous_hits
 end
@@ -13,8 +16,7 @@ function M.tag(inst,p)
 end
 function M.parameters(p,root)
     if not root or p._nw_root==root then return p end
-    local copy={}
-    for k,v in pairs(p) do copy[k]=v end
+    local copy=Util.shallow(p)
     copy._nw_root=root
     return copy
 end
@@ -48,20 +50,29 @@ local function commit(inst,root)
         inst._nw_balance_cleanup=inst:DoTaskInTime(M.timeout,prune)
     end
 end
-local function pack(...) return {n=select("#",...),...} end
-local function wrap_health(health)
-    if health._nw_balance_wrapped or not health.DoDelta then return end
-    health._nw_balance_wrapped=true
-    local delta=health.DoDelta
-    health.DoDelta=function(self,amount,...)
+local function after_delta(health,token,before,...)
+    if before and health.currenthealth<before then commit(token.target,token.root) end
+    return ...
+end
+local adapt_delta=Hooks.adapter(function(delta)
+    return function(self,amount,...)
         local token=self._nw_balance_token
         if not token or not amount or amount>=0 then return delta(self,amount,...) end
         self._nw_balance_token=nil;token.observed=true
         local before=self.currenthealth
-        local result=pack(delta(self,amount,...))
-        if before and self.currenthealth<before then commit(token.target,token.root) end
-        return unpack(result,1,result.n)
+        return after_delta(self,token,before,delta(self,amount,...))
     end
+end)
+local function wrap_health(health)
+    if health._nw_balance_wrapped or not health.DoDelta then return end
+    health._nw_balance_wrapped=true
+    health.DoDelta=adapt_delta(health.DoDelta)
+end
+local function after_resolve(health,previous,token,before,inst,root,ok,...)
+    health._nw_balance_token=previous
+    if not token.observed and before and health.currenthealth<before then commit(inst,root) end
+    if not ok then error((...),0) end
+    return ...
 end
 local function resolve(inst,root,fn,...)
     local health=inst.components and inst.components.health
@@ -71,18 +82,10 @@ local function resolve(inst,root,fn,...)
     local token={target=inst,root=root}
     health._nw_balance_token=token
     local before=health.currenthealth
-    local result=pack(pcall(fn,...))
-    health._nw_balance_token=previous
-    if not token.observed and before and health.currenthealth<before then commit(inst,root) end
-    if not result[1] then error(result[2],0) end
-    return unpack(result,2,result.n)
+    return after_resolve(health,previous,token,before,inst,root,pcall(fn,...))
 end
-function M.wrap_combat(combat)
-    if combat._nw_balance_wrapped then return end
-    combat._nw_balance_wrapped=true
-    local key=combat.GetAttacked_Internal and "GetAttacked_Internal" or "GetAttacked"
-    local attacked=combat[key]
-    combat[key]=function(self,attacker,damage,weapon,stimuli,spdamage,...)
+local adapt_attacked=Hooks.adapter(function(attacked)
+    return function(self,attacker,damage,weapon,stimuli,spdamage,...)
         local pending=self._nw_balance_pending
         local root
         if pending and pending.attacker==attacker and pending.weapon==weapon then
@@ -102,18 +105,17 @@ function M.wrap_combat(combat)
         end
         if not root or not balanced() then return attacked(self,attacker,damage,weapon,stimuli,spdamage,...) end
         local factor=M.factor(self.inst,root)
-        local scaled
-        if spdamage then
-            scaled={}
-            for k,v in pairs(spdamage) do scaled[k]=type(v)=="number" and v*factor or v end
-        end
+        local scaled=Hooks.scale_special(spdamage,factor)
         local previous=self._nw_balance_forward
         self._nw_balance_forward={root=root,factor=factor}
-        local result=pack(pcall(resolve,self.inst,root,attacked,self,attacker,damage and damage*factor,weapon,stimuli,scaled,...))
-        self._nw_balance_forward=previous
-        if not result[1] then error(result[2],0) end
-        return unpack(result,2,result.n)
+        return Hooks.restore(self,"_nw_balance_forward",previous,
+            pcall(resolve,self.inst,root,attacked,self,attacker,damage and damage*factor,weapon,stimuli,scaled,...))
     end
+end)
+function M.wrap_combat(combat)
+    if combat._nw_balance_wrapped then return end
+    combat._nw_balance_wrapped=true
+    Hooks.wrap_attacked(combat,adapt_attacked)
 end
 function M.attack(p,owner,target,damage,weapon,stimuli,spdamage)
     local combat=target.components.combat
@@ -122,10 +124,8 @@ function M.attack(p,owner,target,damage,weapon,stimuli,spdamage)
     M.wrap_combat(combat)
     local previous=combat._nw_balance_pending
     combat._nw_balance_pending={root=root,attacker=owner,weapon=weapon}
-    local result=pack(pcall(combat.GetAttacked,combat,owner,damage,weapon,stimuli,spdamage))
-    combat._nw_balance_pending=previous
-    if not result[1] then error(result[2],0) end
-    return unpack(result,2,result.n)
+    return Hooks.restore(combat,"_nw_balance_pending",previous,
+        pcall(combat.GetAttacked,combat,owner,damage,weapon,stimuli,spdamage))
 end
 function M.delta(p,target,amount,...)
     local h=target.components.health

@@ -1,4 +1,5 @@
 local M={default="mouse:1001"}
+local decoded={}
 local function integer(value) return type(value)=="number" and value==math.floor(value) end
 function M.mouse(button)
     -- DST's keyboard/mouse input table includes buttons 4/5 (1005/1006).
@@ -16,10 +17,17 @@ function M.keyboard(key)
 end
 function M.decode(value)
     if type(value)~="string" then return end
+    local binding=decoded[value]
+    if binding then return binding[1],binding[2] end
     local kind,number=value:match("^(%a+):(%d+)$")
     local code=tonumber(number)
     local canonical=kind=="mouse" and M.mouse(code) or (kind=="key" and M.keyboard(code))
-    if canonical==value then return kind,code end
+    if canonical==value then
+        -- Only canonical values from the finite mouse/keyboard ranges enter
+        -- the cache. Resolve the live game mapping separately on each poll.
+        decoded[value]={kind,code}
+        return kind,code
+    end
 end
 function M.valid(value) return M.decode(value)~=nil end
 function M.down(value)

@@ -1,5 +1,6 @@
 local C = require("nw/constants/visuals/heavy_vfx")
 local Particles = require("nw/heavy_particles")
+local Records = require("nw/particle_records")
 local Glow = require("nw/projectile_glow")
 local Budget = require("nw/trail_budget")
 local Limits = require("nw/spell_limits")
@@ -9,6 +10,7 @@ local Emitter = require("nw/pixel_trail_emitter")({
 })
 local M = {create_emitter=Emitter.create_emitter}
 local channels = {ash=Emitter.outer, ember=Emitter.compact}
+local spare_limit = C.ash.particles + C.ember.particles
 local layers = {"ash","chip","echo","ember"}
 local reserve = {ash=1,chip=3,echo=5,ember=9}
 
@@ -24,9 +26,13 @@ local function light_at(fx,time,ambient)
     else
         local state = fx._nw_projectile_glow or {}
         fx._nw_projectile_glow = state
-        local x,y,z = fx.Transform:GetWorldPosition()
+        local x,y,z
+        if not ambient or ambient<Glow.threshold then x,y,z = fx.Transform:GetWorldPosition() end
         local light = Glow.strength_at(state,x,y,z,time,ambient)
-        fx.AnimState:SetLightOverride(light)
+        if state.heavy_light~=light then
+            fx.AnimState:SetLightOverride(light)
+            state.heavy_light=light
+        end
     end
     return fx._nw_projectile_glow.strength
 end
@@ -70,7 +76,10 @@ function M.segment(fx, kind, index, age, progress, scale, time, ambient)
         end
         scale = scale*(1-.08*progress)
         anim:SetMultColour(.67,.47,.86,.46*(1-progress^1.45)*light)
-        anim:SetAddColour(.115*light,.05*light,.21*light,0)
+        if fx._heavy_add~=light then
+            anim:SetAddColour(.115*light,.05*light,.21*light,0)
+            fx._heavy_add=light
+        end
     elseif kind=="chip" then
         pose(fx,"rock"..index,age%C.chip.clip_time)
         anim:SetMultColour(1,1,1,math.min(1,4*(1-progress))*light)
@@ -78,7 +87,10 @@ function M.segment(fx, kind, index, age, progress, scale, time, ambient)
         pose(fx,"ring",age)
         anim:SetMultColour(1,1,1,(1-progress^1.5)*light)
     end
-    anim:SetScale(scale,scale)
+    if fx._heavy_scale~=scale then
+        anim:SetScale(scale,scale)
+        fx._heavy_scale=scale
+    end
 end
 
 local function animate(s, p)
@@ -189,11 +201,10 @@ local function emit(s,kind,e)
     local life = e.lifetime or cfg.lifetime
     local age = s.burst_age or s.dt*back
     if age >= life then return end
-    local p = {
-        kind=kind, angle=e.angle, born=s.time-age, lifetime=life, expires=s.time-age+life,
-        x=s.x-s.dx*back+(e.x or 0), y=math.max(0,s.y+(e.y or 0)), z=s.z-s.dz*back+(e.z or 0),
-        vx=e.vx or 0, vy=e.vy or 0, vz=e.vz or 0, gravity=cfg and cfg.gravity,
-    }
+    local p = channels[kind] and Records.take(s) or {}
+    p.kind,p.angle,p.born,p.lifetime,p.expires=kind,e.angle,s.time-age,life,s.time-age+life
+    p.x,p.y,p.z=s.x-s.dx*back+(e.x or 0),math.max(0,s.y+(e.y or 0)),s.z-s.dz*back+(e.z or 0)
+    p.vx,p.vy,p.vz,p.gravity=e.vx or 0,e.vy or 0,e.vz or 0,cfg and cfg.gravity
     if kind=="echo" then return emit_echo(s,p) end
     if channels[kind] then
         -- Use sub-tick compensation without replaying every smoke channel for
@@ -223,6 +234,7 @@ local function advance(s,parts)
         local p = parts[i]
         if p.expires <= s.time+.000001 then
             Budget.remove(p)
+            if parts==s.parts and s.inst then Records.keep(s,p,spare_limit) end
         else
             n = n+1
             parts[n] = p
@@ -259,7 +271,10 @@ local function sample(s,visual,x,y,z)
     if not valid then s.samples={};return end
     if d<.001 then return end
     s.dx,s.dz = dx,dz
-    local frame = {dx=dx/d,dz=dz/d,distance=d,speed=d/s.dt,dt=s.dt,time=age,size=size,stage=stage,seed=s.seed}
+    local frame = s.frame
+    if not frame then frame={seed=s.seed,reuse_events=true};s.frame=frame end
+    frame.dx,frame.dz,frame.distance,frame.speed=dx/d,dz/d,d,d/s.dt
+    frame.dt,frame.time,frame.size,frame.stage=s.dt,age,size,stage
     if inst and Budget.limit~=0 then
         local others = s.world._nw_elemental_flights
         local shots = s.world._nw_heavy_flights+(others and #others.shots or 0)

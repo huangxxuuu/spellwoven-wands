@@ -12,6 +12,12 @@ from pathlib import Path, PureWindowsPath
 from animation_atlas import validate_animation_archive
 
 ROOT = Path(__file__).resolve().parents[1]
+RETIRED_SCRIPTS = (
+    'scripts/nw/network.lua', 'scripts/nw/projectile_height.lua',
+    'scripts/nw/height_motion.lua', 'scripts/nw/smoke_height.lua',
+    'scripts/nw/edit_protocol.lua', 'scripts/nw/editor_client.lua',
+    'scripts/nw/spark_trail.lua', 'scripts/nw/constants/visuals/spark_trail.lua',
+)
 GAME_PROCESSES = {
     'dontstarve_steam.exe', 'dontstarve_steam_x64.exe',
     'dontstarve_dedicated_server_nullrenderer.exe',
@@ -51,8 +57,8 @@ def copy_atomic(source, destination):
 
 def retired_assets(target, source):
     """Exact retired names only; never delete unrelated locally installed files."""
-    names = ['scripts/nw/network.lua', 'scripts/nw/projectile_height.lua',
-             'scripts/nw/height_motion.lua', 'scripts/nw/smoke_height.lua']
+    names = list(RETIRED_SCRIPTS)
+    names += ['images/nw_frame.xml', 'images/nw_frame.tex', 'fx/nw_spark_vfx_tail.tex']
     names += [f'anim/nw_ground_cards_{i}.zip' for i in range(2)]
     names += [f'images/cards/nw_card_album_{i}.{ext}' for i in range(4) for ext in ('xml', 'tex')]
     names += [f'images/inventoryimages/nw_wands{suffix}.{ext}'

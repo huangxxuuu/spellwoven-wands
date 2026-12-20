@@ -1,3 +1,6 @@
+local Locale=require("nw/locale")
+local Def=require("nw/definitions")
+local arsenal=require("nw/arsenal")
 local M={}
 local text={
 cursed_orb={"命中后在目标头顶留下厄运印记，用另一枚伤害弹引爆。","Marks the target overhead. Hit it with another damaging shot to detonate the mark."},
@@ -102,7 +105,7 @@ storm_cloud={"召唤向附近目标落雷的局部雷云。","Summons a local st
 vortex={"生成将附近目标拉向中心的漩涡。","Creates a vortex that pulls nearby targets inward."},
 harmless={"移除投射物的直接伤害，但保留其载荷。","Removes a projectile's direct damage while retaining its payload."},
 searing_halo={"持续对附近目标造成火焰伤害，不点燃目标。","Deals periodic fire damage to nearby targets without igniting them."},
-twin_arc={"在同时施放的投射物之间连接伤害电弧。","Links projectiles from the same cast with damaging arcs."},
+twin_arc={"用持续电弧连接同批投射物或同批场地，反复造成电伤。","Sustained arcs link pairs of projectiles or pairs of fields from the same batch, dealing repeated electric damage."},
 side_embers={"使飞行中的投射物向两侧发射余烬。","Makes flying projectiles emit embers to either side."},
 crit_rune={"提高法术造成暴击的机会。","Increases the chance of a critical spell hit."},
 cast_four={"同时施放后续的一组四个法术。","Casts the next four spells together."},
@@ -136,38 +139,54 @@ shieldofterror={"召唤环绕自身、替自己挡下伤害的恐怖盾牌。","
 minifan={"发射旋转的扇叶。","Fires a spinning fan blade."},
 yoth_lance={"射出能够穿透目标的冲锋骑枪。","Fires a charging lance that pierces targets."},
 }
+local kind={hostile={"敌对生物","hostile creatures"},neutral={"中立生物","neutral creatures"},friendly={"友好生物","friendly creatures"},building={"建筑","structures"},nature={"自然物","natural objects"},players_other={"其他玩家","other players"},self={"自身","the caster"}}
+local lyre_note={"奏响琴音，使周围玩家回复理智。","Plays a lyre note that restores nearby players' sanity."}
+local echo_note={"发出短鸣，为命中的目标留下回声标记。","Fires a short note that marks its target for an echo."}
+local on_hit={"命中时释放载荷法术。"," Releases its payload on impact."}
+local on_timer={"飞行片刻后释放载荷法术，每枚弹体独立触发。"," Releases its payload after a brief flight; each projectile triggers independently."}
+local dumbbell={"抛出哑铃贯穿沿途目标，落地时再造成范围伤害。","Lobs a dumbbell through targets, then strikes an area on landing."}
+local ignite={"能够点燃目标。"," Can ignite targets."}
+local electric={"附带电击效果。"," Carries an electric effect."}
+local planar={"附带位面伤害。"," Deals planar damage."}
+local knockback={"能够击退目标。"," Can knock targets back."}
+
 function M.get(id)
-    local lang=require("nw/locale").language=="en" and 2 or 1
-    local d=require("nw/definitions").spells[id]
+    local lang=Locale.language=="en" and 2 or 1
     local row=text[id]
-    local arsenal=require("nw/arsenal")
     if arsenal.notes[id] then
         local summary=row and row[lang] or (arsenal.notes[id].instrument=="kantele"
-            and ({"奏响琴音，使周围玩家回复理智。","Plays a lyre note that restores nearby players' sanity."})[lang]
-            or ({"发出短鸣，为命中的目标留下回声标记。","Fires a short note that marks its target for an echo."})[lang])
+            and lyre_note[lang]
+            or echo_note[lang])
         return summary.."\n"..arsenal.tone_description(id)
     end
     if row then return row[lang] end
+    local d=Def.spells[id]
     if d and d.base then
-        return M.get(d.base)..(d.event=="hit" and ({"命中时释放载荷法术。"," Releases its payload on impact."})[lang]
-            or ({"飞行片刻后释放载荷法术，每枚弹体独立触发。"," Releases its payload after a brief flight; each projectile triggers independently."})[lang])
+        return M.get(d.base)..(d.event=="hit" and on_hit[lang]
+            or on_timer[lang])
     end
     if d and d.select_target then
-        local kind={hostile={"敌对生物","hostile creatures"},neutral={"中立生物","neutral creatures"},friendly={"友好生物","friendly creatures"},building={"建筑","structures"},nature={"自然物","natural objects"},players_other={"其他玩家","other players"},self={"自身","the caster"}}
         return lang==1 and "使本组法术选取"..kind[d.select_target][1].."作为目标。" or "Lets this spell group target "..kind[d.select_target][2].."."
     end
     if d and d.source_weapon then
         local key=d.source_weapon
         if weapons[key] then return weapons[key][lang] end
-        if key:find("^dumbbell") then return ({"抛出哑铃贯穿沿途目标，落地时再造成范围伤害。","Lobs a dumbbell through targets, then strikes an area on landing."})[lang] end
-        local actions={}
-        for _,a in ipairs(d.work or {}) do if tools[a] then actions[#actions+1]=tools[a][lang] end end
+        if key:find("^dumbbell") then return dumbbell[lang] end
+        local actions
+        if d.work then
+            for _,a in ipairs(d.work) do
+                if tools[a] then
+                    actions=actions or {}
+                    actions[#actions+1]=tools[a][lang]
+                end
+            end
+        end
         local summary=lang==1 and "挥出"..require("nw/spell_info").names[id].."的攻击。" or "Attacks with "..require("nw/spell_info").names[id].."."
-        if #actions>0 then summary=summary..(lang==1 and "同时可以"..table.concat(actions,"、").."。" or " Can also "..table.concat(actions,", ")..".") end
-        if key=="torch" or key=="lighter" then summary=summary..({"能够点燃目标。"," Can ignite targets."})[lang] end
-        if d.electric then summary=summary..({"附带电击效果。"," Carries an electric effect."})[lang] end
-        if d.planar then summary=summary..({"附带位面伤害。"," Deals planar damage."})[lang] end
-        if d.pillow then summary=summary..({"能够击退目标。"," Can knock targets back."})[lang] end
+        if actions then summary=summary..(lang==1 and "同时可以"..table.concat(actions,"、").."。" or " Can also "..table.concat(actions,", ")..".") end
+        if key=="torch" or key=="lighter" then summary=summary..ignite[lang] end
+        if d.electric then summary=summary..electric[lang] end
+        if d.planar then summary=summary..planar[lang] end
+        if d.pillow then summary=summary..knockback[lang] end
         return summary
     end
     error("Missing brief spell description: "..tostring(id))

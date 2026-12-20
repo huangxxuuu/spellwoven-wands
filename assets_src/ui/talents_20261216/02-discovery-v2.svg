@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <!-- Shared Materials -->
+    <radialGradient id="scrimBg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#1E1815"/>
+      <stop offset="65%" stop-color="#120E0C"/>
+      <stop offset="100%" stop-color="#090706"/>
+    </radialGradient>
+    <linearGradient id="woodFrameV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6B4C33"/>
+      <stop offset="18%" stop-color="#553A26"/>
+      <stop offset="85%" stop-color="#442E1D"/>
+      <stop offset="100%" stop-color="#312014"/>
+    </linearGradient>
+    <linearGradient id="modalInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#221B16"/>
+      <stop offset="45%" stop-color="#1B1512"/>
+      <stop offset="100%" stop-color="#140F0D"/>
+    </linearGradient>
+    <linearGradient id="headerBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#30241B"/>
+      <stop offset="100%" stop-color="#221913"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2D284"/>
+      <stop offset="45%" stop-color="#CE9A3E"/>
+      <stop offset="100%" stop-color="#875E1E"/>
+    </linearGradient>
+    <linearGradient id="brassBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A87627"/>
+      <stop offset="18%" stop-color="#C28D35"/>
+      <stop offset="85%" stop-color="#845919"/>
+      <stop offset="100%" stop-color="#5E3D0F"/>
+    </linearGradient>
+    <linearGradient id="crimsonCloth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9A313E"/>
+      <stop offset="55%" stop-color="#78222D"/>
+      <stop offset="100%" stop-color="#4C131B"/>
+    </linearGradient>
+    <linearGradient id="amethystBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7D4CA3"/>
+      <stop offset="50%" stop-color="#5E357F"/>
+      <stop offset="100%" stop-color="#40215A"/>
+    </linearGradient>
+    <linearGradient id="woodBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#433226"/>
+      <stop offset="100%" stop-color="#2B2018"/>
+    </linearGradient>
+    <linearGradient id="plaqueBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#261D17"/>
+      <stop offset="100%" stop-color="#17110E"/>
+    </linearGradient>
+    <linearGradient id="plaqueFocusBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#35261A"/>
+      <stop offset="55%" stop-color="#261B13"/>
+      <stop offset="100%" stop-color="#1A120E"/>
+    </linearGradient>
+    <radialGradient id="amberHalo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#F2A438" stop-opacity="0.28"/>
+      <stop offset="58%" stop-color="#B85D1A" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#261B13" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emeraldHalo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#3DB870" stop-opacity="0.18"/>
+      <stop offset="70%" stop-color="#1E6B3E" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#1C1511" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="citrineHalo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#EBBE3A" stop-opacity="0.20"/>
+      <stop offset="70%" stop-color="#9E7416" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#1C1511" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Reusable 4-point Compass Star Emblem -->
+    <g id="compass-star">
+      <circle cx="0" cy="0" r="14" fill="none" stroke="#D9A84C" stroke-width="1.8"/>
+      <polygon points="0,-19 3.6,-4.2 18,0 3.6,4.2 0,19 -3.6,4.2 -18,0 -3.6,-4.2" fill="#E9C36A" stroke="#140E0A" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="0,-19 3.6,-4.2 0,0 -3.6,-4.2" fill="#FFF0BE"/>
+      <polygon points="0,0 18,0 3.6,4.2" fill="#B57E27"/>
+      <circle cx="0" cy="0" r="3" fill="#78222D" stroke="#140E0A" stroke-width="1.4"/>
+    </g>
+
+    <!-- Sculpted Stone & Brass Pedestal Dish with Hand-Inked Highlights -->
+    <g id="altar-pedestal">
+      <ellipse cx="0" cy="23" rx="68" ry="15" fill="#0D0907" opacity="0.85"/>
+      <polygon points="-60,10 -45,0 45,0 60,10 50,23 -50,23" fill="#3B2C21" stroke="#0E0907" stroke-width="2.8" stroke-linejoin="round"/>
+      <polygon points="-45,0 45,0 52,8 -52,8" fill="#543E2D"/>
+      <polygon points="-50,23 50,23 39,32 -39,32" fill="#251B14" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- Engraved brass inlay band & subtle specular -->
+      <path d="M-38,14.5 L38,14.5" stroke="#9C763B" stroke-width="1.8"/>
+      <path d="M-32,13.5 L-8,13.5" stroke="#E5C57B" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="-41" cy="14.5" r="1.8" fill="#C9A054"/>
+      <circle cx="41" cy="14.5" r="1.8" fill="#C9A054"/>
+      <!-- Short DST contact shadow hatching -->
+      <path d="M-36,4 L34,4 M-25,7 L23,7" stroke="#0E0907" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+    </g>
+
+    <!-- Hand-Drawn Pale-Gold Astrolabe & Irregular Sparkles (Focal Card Centerpiece Backdrop) -->
+    <g id="focus-astrolabe">
+      <!-- Outer hand-inked astrolabe rings -->
+      <circle cx="0" cy="0" r="92" fill="none" stroke="#D9B162" stroke-width="1.6" opacity="0.52"/>
+      <circle cx="0" cy="0" r="85" fill="none" stroke="#C99D4E" stroke-width="1" stroke-dasharray="6,5" opacity="0.48"/>
+      <circle cx="0" cy="0" r="64" fill="none" stroke="#E5C072" stroke-width="1.4" opacity="0.46"/>
+      <circle cx="0" cy="0" r="46" fill="none" stroke="#B88E44" stroke-width="1" opacity="0.38"/>
+
+      <!-- Irregular hand-engraved compass degree ticks around outer ring -->
+      <g stroke="#E6C275" stroke-width="1.4" stroke-linecap="round" opacity="0.62">
+        <path d="M0,-96 L0,-82 M0,82 L0,96 M-96,0 L-82,0 M82,0 L96,0"/>
+        <path d="M-64,-64 L-57,-57 M64,-64 L57,-57 M-64,64 L-57,57 M64,64 L57,57"/>
+        <path d="M-35,-84 L-32,-78 M35,-84 L32,-78 M-84,-35 L-78,-32 M84,-35 L78,-32"/>
+        <path d="M-35,84 L-32,78 M35,84 L32,78 M-84,35 L-78,32 M84,35 L78,32"/>
+      </g>
+
+      <!-- Cardinal hand-drawn brass diamond finials on astrolabe -->
+      <polygon points="0,-102 4.5,-92 0,-84 -4.5,-92" fill="#F0CE7C" stroke="#1A120A" stroke-width="1.2" opacity="0.82"/>
+      <polygon points="-102,0 -92,-4.2 -84,0 -92,4.2" fill="#E6BE6B" stroke="#1A120A" stroke-width="1.2" opacity="0.72"/>
+      <polygon points="102,0 92,-4.2 84,0 92,4.2" fill="#E6BE6B" stroke="#1A120A" stroke-width="1.2" opacity="0.72"/>
+
+      <!-- Tilted Ecliptic Orbit Arc with Crescent Moon & Sol Bead -->
+      <g transform="rotate(-24)">
+        <ellipse cx="0" cy="0" rx="98" ry="38" fill="none" stroke="#E5C072" stroke-width="1.3" opacity="0.5"/>
+        <!-- Hand-drawn pale-gold crescent moon on upper-left orbit -->
+        <path d="M-86,-16 A11,11 0 1,0 -74,-4 A8.5,8.5 0 1,1 -86,-16 Z" fill="#F5D98E" stroke="#181008" stroke-width="1.1" opacity="0.86"/>
+        <!-- Opposite sol node -->
+        <circle cx="88" cy="11" r="4" fill="#F2CD76" stroke="#181008" stroke-width="1.2" opacity="0.82"/>
+      </g>
+
+      <!-- Organic asymmetric thin hand-etched radial rays -->
+      <g stroke="#F0CE7C" stroke-linecap="round" opacity="0.42">
+        <line x1="-22" y1="-44" x2="-34" y2="-70" stroke-width="1.3"/>
+        <line x1="25" y1="-40" x2="43" y2="-68" stroke-width="1.2"/>
+        <line x1="-46" y1="-16" x2="-74" y2="-26" stroke-width="1.2"/>
+        <line x1="48" y1="-12" x2="72" y2="-18" stroke-width="1.1"/>
+        <line x1="-44" y1="22" x2="-68" y2="34" stroke-width="1.1"/>
+        <line x1="44" y1="24" x2="70" y2="38" stroke-width="1.2"/>
+      </g>
+    </g>
+
+    <!-- ========== THREE UNOWNED FACETED GEMS (DST STYLE) ========== -->
+
+    <!-- Emerald (绿宝石) -->
+    <g id="gem-green-lit">
+      <path d="M-24,27 L24,27 M-17,31 L18,31 M-9,34 L10,34" stroke="#0C0806" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+      <polygon points="-13,-30 15,-30 28,-14 25,16 12,28 -15,27 -27,13 -24,-15" fill="#218A4E" stroke="#0E0907" stroke-width="3.8" stroke-linejoin="round"/>
+      <polygon points="-13,-30 15,-30 9,-15 -9,-15" fill="#5FD48A"/>
+      <polygon points="-24,-15 -13,-30 -9,-15 -12,12 -27,13" fill="#37AC67"/>
+      <polygon points="15,-30 28,-14 12,-7 9,-15" fill="#1C703F"/>
+      <polygon points="28,-14 25,16 12,13 12,-7" fill="#124F2B"/>
+      <polygon points="12,13 25,16 12,28 -15,27 -12,12" fill="#0D3B20"/>
+      <polygon points="-9,-15 9,-15 12,-7 12,13 -12,12 -13,-6" fill="#27A05A" stroke="#0A2916" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-13,-30 L-9,-15 M15,-30 L9,-15 M28,-14 L12,-7 M25,16 L12,13 M12,28 L12,13 M-15,27 L-12,12 M-27,13 L-12,12 M-24,-15 L-13,-6" stroke="#0A2916" stroke-width="1.7" stroke-linecap="round"/>
+      <polygon points="-11,-24 8,-24 5,-19 -9,-19" fill="#E8FFF0"/>
+      <polygon points="-9,-11 -3,-11 -4,9 -10,9" fill="#B6F5CC"/>
+      <path d="M-19,-11 L-21,5" stroke="#D4FFE2" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M15,9 L22,7 M14,15 L21,13 M4,22 L12,20" stroke="#071F11" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Orange Gem (橙宝石) -->
+    <g id="gem-orange-lit">
+      <path d="M-24,27 L24,27 M-17,31 L18,31 M-9,34 L10,34" stroke="#0C0806" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+      <polygon points="1,-33 25,-10 21,17 0,30 -23,16 -25,-11" fill="#D9671B" stroke="#0E0907" stroke-width="3.8" stroke-linejoin="round"/>
+      <polygon points="1,-33 25,-10 10,-5 -8,-8" fill="#F9B03F"/>
+      <polygon points="-25,-11 1,-33 -8,-8 -11,11 -23,16" fill="#EE8828"/>
+      <polygon points="25,-10 21,17 8,13 10,-5" fill="#9E3F0C"/>
+      <polygon points="8,13 21,17 0,30 -11,11" fill="#732B07"/>
+      <polygon points="-23,16 -11,11 0,30" fill="#8C370A"/>
+      <polygon points="-8,-8 10,-5 8,13 -11,11" fill="#E4751F" stroke="#361303" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M1,-33 L-8,-8 M1,-33 L10,-5 M25,-10 L10,-5 M21,17 L8,13 M0,30 L8,13 M0,30 L-11,11 M-23,16 L-11,11 M-25,-11 L-8,-8" stroke="#361303" stroke-width="1.7" stroke-linecap="round"/>
+      <polygon points="-1,-24 12,-13 8,-10 -5,-20" fill="#FFF7DF"/>
+      <polygon points="-6,-4 5,-2 3,4 -8,2" fill="#FFE0A3"/>
+      <path d="M-18,-6 L-17,8" stroke="#FFE9BF" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M12,9 L19,7 M8,17 L15,15 M2,23 L9,21" stroke="#290D02" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Yellow Gem (黄宝石) -->
+    <g id="gem-yellow-lit">
+      <path d="M-24,27 L24,27 M-17,31 L18,31 M-9,34 L10,34" stroke="#0C0806" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+      <polygon points="0,-32 27,-12 23,14 0,30 -23,14 -27,-12" fill="#DFB026" stroke="#0E0907" stroke-width="3.8" stroke-linejoin="round"/>
+      <polygon points="0,-32 27,-12 10,-6 -10,-6" fill="#FCE57B"/>
+      <polygon points="-27,-12 0,-32 -10,-6 -12,9 -23,14" fill="#F2CC46"/>
+      <polygon points="27,-12 23,14 11,10 10,-6" fill="#A67A10"/>
+      <polygon points="11,10 23,14 0,30 0,18" fill="#7D5808"/>
+      <polygon points="-23,14 -12,9 0,18 0,30" fill="#996F0D"/>
+      <polygon points="-10,-6 10,-6 11,10 0,18 -12,9" fill="#ECC032" stroke="#362504" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0,-32 L-10,-6 M0,-32 L10,-6 M27,-12 L10,-6 M23,14 L11,10 M0,30 L0,18 M-23,14 L-12,9 M-27,-12 L-10,-6" stroke="#362504" stroke-width="1.7" stroke-linecap="round"/>
+      <polygon points="-2,-24 12,-14 8,-10 -5,-19" fill="#FFFDF0"/>
+      <polygon points="-7,-2 6,-2 4,4 -8,4" fill="#FFF3B8"/>
+      <path d="M-19,-8 L-17,6" stroke="#FFF8D4" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M13,9 L20,7 M7,19 L14,17" stroke="#2B1C03" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- ==================== FULLSCREEN DARKENED GAME SCRIM (1280x720) ==================== -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#scrimBg)"/>
+  <path d="M0,720 L0,430 L28,465 L14,475 L46,540 L26,550 L68,645 L95,720 Z" fill="#0B0908" opacity="0.65"/>
+  <path d="M1280,720 L1280,390 L1246,445 L1260,460 L1220,545 L1238,560 L1195,650 L1170,720 Z" fill="#0B0908" opacity="0.65"/>
+
+  <!-- ==================== SHARED CENTRAL MODAL WINDOW (x=104, y=46, w=1072, h=628) ==================== -->
+  <polygon points="124,62 1170,62 1188,80 1188,668 1170,686 124,686 106,668 106,80" fill="#050303" opacity="0.72"/>
+
+  <!-- Hanging Purple Bookmark (bottom-right) -->
+  <g transform="translate(1098, 666)">
+    <polygon points="-14,-8 14,-8 18,38 0,24 -16,38" fill="#5D2B78" stroke="#0E0907" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="-9,-8 -4,-8 -5,26 -10,30" fill="#7D419E" opacity="0.65"/>
+    <polygon points="0,12 7,21 0,30 -7,21" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2"/>
+    <path d="M-2,17 L1,15" stroke="#FFF2C2" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="0" cy="21" r="2.2" fill="#2A1238"/>
+  </g>
+
+  <!-- Outer Beveled Wood Frame with Irregular Hand-Carved Woodcut Grain & Edge Notches -->
+  <polygon points="124,46 1156,46 1176,66 1176,654 1156,674 124,674 104,654 104,66" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M128,52 L1152,52 L1170,70" fill="none" stroke="#8C6746" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M110,650 L128,668 L1152,668" fill="none" stroke="#22150D" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Irregular corner & rail woodcut gouges -->
+  <path d="M196,50 L234,50 M260,47 L268,57 M274,52 L298,52 M486,47 L480,56 M502,51 L548,51 M820,47 L827,57 M842,51 L882,51 M1018,47 L1012,56 M1044,50 L1088,50" stroke="#1A100B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M106,154 L115,161 M111,176 L111,214 M106,226 L116,232 M106,474 L115,468 M111,490 L111,536 M106,574 L114,568" stroke="#1A100B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M1174,168 L1165,174 M1169,192 L1169,240 M1174,264 L1164,270 M1174,506 L1165,499 M1169,520 L1169,572" stroke="#1A100B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M210,666 L264,666 M340,673 L347,663 M576,668 L628,668 M790,673 L783,663 M936,667 L992,667" stroke="#1A100B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M168,54 L212,54 M912,54 L968,54 M112,118 L112,148 M1168,122 L1168,154" stroke="#9E7652" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Inner Modal Field (serene, uncluttered) -->
+  <polygon points="130,60 1150,60 1162,72 1162,648 1150,660 130,660 118,648 118,72" fill="url(#modalInner)" stroke="#120C09" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="134,65 1146,65 1157,76 1157,644 1146,655 134,655 123,644 123,76" fill="none" stroke="#6E5128" stroke-width="1.3" opacity="0.8"/>
+
+  <!-- Brass Corner Clasps with Rivets & Crisp Metallic Highlights -->
+  <polygon points="102,64 122,44 158,44 158,57 129,57 117,69 117,98 102,98" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M124,48 L151,48 M107,67 L122,52 M107,69 L107,80" fill="none" stroke="#FFF2C4" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M132,53 L137,56 M112,73 L115,77" stroke="#3B260F" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="145" cy="50.5" r="2.6" fill="#3B260F"/><circle cx="144.3" cy="49.8" r="0.9" fill="#F8E2A0"/>
+  <circle cx="109.5" cy="86" r="2.6" fill="#3B260F"/><circle cx="108.8" cy="85.3" r="0.9" fill="#F8E2A0"/>
+
+  <polygon points="1178,64 1158,44 1122,44 1122,57 1151,57 1163,69 1163,98 1178,98" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M1129,48 L1156,48 M1158,52 L1173,67" fill="none" stroke="#FFF2C4" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1148,53 L1143,56 M1168,73 L1165,77" stroke="#3B260F" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="1135" cy="50.5" r="2.6" fill="#3B260F"/><circle cx="1134.3" cy="49.8" r="0.9" fill="#F8E2A0"/>
+  <circle cx="1170.5" cy="86" r="2.6" fill="#3B260F"/><circle cx="1169.8" cy="85.3" r="0.9" fill="#F8E2A0"/>
+
+  <polygon points="102,656 122,676 158,676 158,663 129,663 117,651 117,622 102,622" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M107,632 L107,651 M125,666 L151,666" fill="none" stroke="#F8E09B" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="145" cy="669.5" r="2.6" fill="#3B260F"/><circle cx="109.5" cy="634" r="2.6" fill="#3B260F"/>
+
+  <polygon points="1178,656 1158,676 1122,676 1122,663 1151,663 1163,651 1163,622 1178,622" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M1173,632 L1173,651 M1129,666 L1155,666" fill="none" stroke="#F8E09B" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="1135" cy="669.5" r="2.6" fill="#3B260F"/><circle cx="1170.5" cy="634" r="2.6" fill="#3B260F"/>
+
+  <!-- ==================== HEADER BAR & TABS ==================== -->
+  <polygon points="124,75 135,65 1145,65 1156,75 1156,125 124,125" fill="url(#headerBar)"/>
+  <line x1="124" y1="125" x2="1156" y2="125" stroke="#0E0907" stroke-width="3"/>
+  <line x1="124" y1="127.5" x2="1156" y2="127.5" stroke="#7A5A2C" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- Crimson Draped Banner (Top-Left) -->
+  <g transform="translate(158, 65)">
+    <path d="M-24,-10 L24,-10 L28,64 L12,52 L0,72 L-12,52 L-26,64 Z" fill="url(#crimsonCloth)" stroke="#0E0907" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-19,-10 L-19,54 M19,-10 L19,54" stroke="#B68336" stroke-width="1.3" opacity="0.7"/>
+    <use href="#compass-star" xlink:href="#compass-star" transform="translate(0, 22) scale(0.9)"/>
+  </g>
+
+  <text x="198" y="104" font-family="KaiTi, STKaiti, 'Microsoft YaHei', SimSun, serif" font-size="30" font-weight="bold" fill="#F7ECD8" letter-spacing="2">奥术天赋</text>
+
+  <!-- Tab 1: 天赋装配 (Inactive) -->
+  <g transform="translate(362, 78)">
+    <polygon points="7,0 147,0 154,8 154,47 0,47 0,8" fill="#1B1511" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M8,3 L146,3" stroke="#53402F" stroke-width="1.2"/>
+    <text x="77" y="31" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" fill="#CFC0AC">天赋装配</text>
+  </g>
+
+  <!-- Tab 2: 领悟天赋 (ACTIVE) -->
+  <g transform="translate(526, 74)">
+    <polygon points="8,0 150,0 158,9 158,53 0,53 0,9" fill="#291F18" stroke="#0E0907" stroke-width="2.8" stroke-linejoin="round"/>
+    <polygon points="10,2 148,2 154,8 154,12 4,12 4,8" fill="url(#brassGrad)"/>
+    <path d="M18,5 L64,5" stroke="#FFF3C8" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="3" y="48" width="152" height="7" fill="#211A15"/>
+    <text x="68" y="37" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#F5D78A">领悟天赋</text>
+    <polygon points="122,16 135,16 142,27 135,38 122,38 115,27" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2"/>
+    <text x="128.5" y="32.5" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="13" font-weight="bold" fill="#1C1208">1</text>
+  </g>
+
+  <!-- Tab 3: 法术记录 (Inactive) -->
+  <g transform="translate(694, 78)">
+    <polygon points="7,0 137,0 144,8 144,47 0,47 0,8" fill="#1B1511" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M8,3 L136,3" stroke="#53402F" stroke-width="1.2"/>
+    <text x="72" y="31" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" fill="#CFC0AC">法术记录</text>
+  </g>
+
+  <!-- Status Pill: 奥术台旁 · 可编辑 -->
+  <g transform="translate(888, 80)">
+    <polygon points="8,0 198,0 206,8 206,26 198,34 8,34 0,26 0,8" fill="#18241A" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="9,2 197,2 204,9 204,25 197,32 9,32 2,25 2,9" fill="none" stroke="#4D7A54" stroke-width="1.2"/>
+    <polygon points="18,10 24,17 18,24 12,17" fill="#78D487" stroke="#101A12" stroke-width="1.5"/>
+    <text x="114" y="22.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" font-weight="bold" fill="#B8E8BE">奥术台旁 · 可编辑</text>
+  </g>
+
+  <!-- Close Button -->
+  <g transform="translate(1110, 80)">
+    <polygon points="7,0 27,0 34,7 34,27 27,34 7,34 0,27 0,7" fill="#3B2320" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="8,2 26,2 32,8 32,26 26,32 8,32 2,26 2,8" fill="none" stroke="#8C5949" stroke-width="1.2"/>
+    <path d="M11,11 L23,23 M23,11 L11,23" stroke="#F0DFCA" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== STREAMLINED CEREMONY HEADER ==================== -->
+  <g transform="translate(154, 144)">
+    <!-- Single concise instruction (works equally well for 1, 2, or 3 remaining gems) -->
+    <text x="4" y="27" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="25" font-weight="bold" fill="#F6E9D2">选择一颗宝石加入收藏</text>
+
+    <!-- Prominent Counter Plaque: 剩余领悟 1 次 -->
+    <g transform="translate(764, -2)">
+      <polygon points="9,0 201,0 210,9 210,33 201,42 9,42 0,33 0,9" fill="#302114" stroke="#0E0907" stroke-width="2.4"/>
+      <polygon points="11,2.5 199,2.5 207.5,11 207.5,31 199,39.5 11,39.5 2.5,31 2.5,11" fill="none" stroke="#D9A84C" stroke-width="1.4"/>
+      <polygon points="24,11 27.5,18 34.5,21 27.5,24 24,31 20.5,24 13.5,21 20.5,18" fill="#F5D378" stroke="#181007" stroke-width="1.3"/>
+      <text x="116" y="27" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#F8DE94">剩余领悟 1 次</text>
+    </g>
+  </g>
+
+  <!-- Subtle brass rule -->
+  <line x1="154" y1="194" x2="616" y2="194" stroke="#59432B" stroke-width="1.3"/>
+  <polygon points="640,188 648,194 640,200 632,194" fill="#CE9A3E" stroke="#0E0907" stroke-width="1.8"/>
+  <line x1="664" y1="194" x2="1126" y2="194" stroke="#59432B" stroke-width="1.3"/>
+
+  <!-- ==================== THREE CLEAN HAND-CRAFTED GEM ALTAR PLAQUES ==================== -->
+
+  <!-- ===== LEFT PLAQUE: 绿宝石 ===== -->
+  <g transform="translate(154, 214)">
+    <polygon points="18,10 282,10 298,26 298,350 282,364 18,364 4,350 4,26" fill="#080605" opacity="0.58"/>
+    <polygon points="22,0 274,0 296,22 296,338 274,356 22,356 0,338 0,22" fill="url(#plaqueBg)" stroke="#0E0907" stroke-width="3.4" stroke-linejoin="round"/>
+    <polygon points="25,5 271,5 290,24 290,334 271,351 25,351 6,334 6,24" fill="none" stroke="#6B5338" stroke-width="1.5"/>
+    <!-- Subtle handcrafted edge notches & corner brass studs -->
+    <path d="M2,118 L9,122 M294,186 L287,190 M84,2 L88,8" stroke="#140D09" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.2" fill="#8C6B3D"/><circle cx="272" cy="24" r="2.2" fill="#8C6B3D"/>
+    <circle cx="24" cy="332" r="2.2" fill="#8C6B3D"/><circle cx="272" cy="332" r="2.2" fill="#8C6B3D"/>
+    <!-- Recessed arch niche -->
+    <path d="M28,214 L28,62 Q148,18 268,62 L268,214" fill="none" stroke="#473728" stroke-width="1.4"/>
+    <!-- Top brass diamond finial -->
+    <polygon points="148,-9 156,0 148,9 140,0" fill="#9E7B42" stroke="#0E0907" stroke-width="2"/>
+    <path d="M145,-2 L148,-5" stroke="#F0D796" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Emerald Hero -->
+    <circle cx="148" cy="128" r="72" fill="url(#emeraldHalo)"/>
+    <use href="#altar-pedestal" xlink:href="#altar-pedestal" transform="translate(148, 174)"/>
+    <use href="#gem-green-lit" xlink:href="#gem-green-lit" transform="translate(148, 128) scale(1.56)"/>
+
+    <!-- Gem Name ONLY -->
+    <text x="148" y="254" text-anchor="middle" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="28" font-weight="bold" fill="#F2E4CE">绿宝石</text>
+    <line x1="92" y1="269" x2="204" y2="269" stroke="#4D3D2D" stroke-width="1.2"/>
+
+    <!-- Concise Action Button: 领悟 -->
+    <g transform="translate(52, 288)">
+      <polygon points="8,0 184,0 192,8 192,38 184,46 8,46 0,38 0,8" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="10,2.5 182,2.5 189.5,10 189.5,36 182,43.5 10,43.5 2.5,36 2.5,10" fill="none" stroke="#856949" stroke-width="1.3"/>
+      <text x="96" y="29" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#EFE0C9">领悟</text>
+    </g>
+  </g>
+
+  <!-- ===== CENTER PLAQUE (FOCUSED): 橙宝石 ===== -->
+  <g transform="translate(492, 206)">
+    <polygon points="18,14 282,14 300,32 300,362 282,376 18,376 2,362 2,32" fill="#050303" opacity="0.78"/>
+    <!-- Highlighted Double Antique-Gold Focus Frame -->
+    <polygon points="20,-4 276,-4 300,20 300,342 276,364 20,364 -4,342 -4,20" fill="#2A1E14" stroke="#F0CA70" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="22,0 274,0 296,22 296,340 274,360 22,360 0,340 0,22" fill="url(#plaqueFocusBg)" stroke="#0E0907" stroke-width="3.2" stroke-linejoin="round"/>
+    <polygon points="26,5 270,5 290,25 290,336 270,354 26,354 6,336 6,25" fill="none" stroke="#D9A84C" stroke-width="1.8"/>
+
+    <!-- Hand-Drawn Gold Corner Specular Brackets & Studs -->
+    <path d="M-2,36 L-2,18 L18,-2 L36,-2 M260,-2 L278,-2 L298,18 L298,36 M-2,326 L-2,344 L18,362 L36,362 M260,362 L278,362 L298,344 L298,326" fill="none" stroke="#FFF2C4" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.5" fill="#E6BE68" stroke="#181007" stroke-width="1"/>
+    <circle cx="272" cy="24" r="2.5" fill="#E6BE68" stroke="#181007" stroke-width="1"/>
+    <circle cx="24" cy="336" r="2.5" fill="#E6BE68" stroke="#181007" stroke-width="1"/>
+    <circle cx="272" cy="336" r="2.5" fill="#E6BE68" stroke="#181007" stroke-width="1"/>
+
+    <!-- Engraved Top Crest Finial (text-free, sculptural gold compass jewel) -->
+    <g transform="translate(148, -2)">
+      <polygon points="0,-13 13,0 0,13 -13,0" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="0,-6 6,0 0,6 -6,0" fill="#7D232E" stroke="#140A09" stroke-width="1.2"/>
+      <path d="M-22,0 L-13,0 M13,0 L22,0" stroke="#F0CA70" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Recessed arch niche -->
+    <path d="M28,218 L28,62 Q148,18 268,62 L268,218" fill="none" stroke="#9C7336" stroke-width="1.5" opacity="0.72"/>
+
+    <!-- Warm Halo + Hand-Drawn Pale-Gold Astrolabe Backdrop -->
+    <circle cx="148" cy="132" r="88" fill="url(#amberHalo)"/>
+    <use href="#focus-astrolabe" xlink:href="#focus-astrolabe" transform="translate(148, 128)"/>
+
+    <!-- Pedestal & Enlarged Hero Orange Gem -->
+    <use href="#altar-pedestal" xlink:href="#altar-pedestal" transform="translate(148, 178)"/>
+    <use href="#gem-orange-lit" xlink:href="#gem-orange-lit" transform="translate(148, 128) scale(1.66)"/>
+
+    <!-- Hand-Drawn Irregular Scattered Sparkles (varied sizes & slight angles) -->
+    <polygon points="79,76 82,84 90,87 82,89.5 79,98 76.5,89.5 68.5,87 76.5,84" fill="#FFF5CE" stroke="#1A1107" stroke-width="1.1"/>
+    <polygon points="218,86 220,91.5 225.5,93.5 220,95.5 218,101 216,95.5 210.5,93.5 216,91.5" fill="#FFE8A8" stroke="#1A1107" stroke-width="1"/>
+    <polygon points="200,56 201.5,60 205.5,61.5 201.5,63 200,67 198.5,63 194.5,61.5 198.5,60" fill="#FFF4CC"/>
+    <polygon points="94,154 96,158 100,159.5 96,161 94,165 92,161 88,159.5 92,158" fill="#FFE6A2" opacity="0.88"/>
+    <polygon points="214,150 216.5,153.5 214,157 211.5,153.5" fill="#FFF3C8" opacity="0.85"/>
+    <circle cx="102" cy="64" r="1.8" fill="#FFF4CC" opacity="0.85"/>
+
+    <!-- Gem Name ONLY -->
+    <text x="148" y="258" text-anchor="middle" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="30" font-weight="bold" fill="#FFF4D8">橙宝石</text>
+    <line x1="84" y1="273" x2="212" y2="273" stroke="#A67B3A" stroke-width="1.5"/>
+
+    <!-- Prominent Primary Gold Button: 领悟 -->
+    <g transform="translate(46, 292)">
+      <polygon points="8,0 196,0 204,8 204,38 196,46 8,46 0,38 0,8" fill="url(#brassBtn)" stroke="#0E0907" stroke-width="2.8" stroke-linejoin="round"/>
+      <polygon points="10,2.5 194,2.5 201.5,10 201.5,36 194,43.5 10,43.5 2.5,36 2.5,10" fill="none" stroke="#F8DC88" stroke-width="1.5"/>
+      <path d="M22,5 L78,5" stroke="#FFF4CC" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+      <text x="102" y="29.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="17" font-weight="bold" fill="#FFF9E6">领悟</text>
+    </g>
+  </g>
+
+  <!-- ===== RIGHT PLAQUE: 黄宝石 ===== -->
+  <g transform="translate(830, 214)">
+    <polygon points="18,10 282,10 298,26 298,350 282,364 18,364 4,350 4,26" fill="#080605" opacity="0.58"/>
+    <polygon points="22,0 274,0 296,22 296,338 274,356 22,356 0,338 0,22" fill="url(#plaqueBg)" stroke="#0E0907" stroke-width="3.4" stroke-linejoin="round"/>
+    <polygon points="25,5 271,5 290,24 290,334 271,351 25,351 6,334 6,24" fill="none" stroke="#6B5338" stroke-width="1.5"/>
+    <path d="M2,188 L9,192 M294,114 L287,118 M212,2 L208,8" stroke="#140D09" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="2.2" fill="#8C6B3D"/><circle cx="272" cy="24" r="2.2" fill="#8C6B3D"/>
+    <circle cx="24" cy="332" r="2.2" fill="#8C6B3D"/><circle cx="272" cy="332" r="2.2" fill="#8C6B3D"/>
+    <path d="M28,214 L28,62 Q148,18 268,62 L268,214" fill="none" stroke="#473728" stroke-width="1.4"/>
+    <polygon points="148,-9 156,0 148,9 140,0" fill="#9E7B42" stroke="#0E0907" stroke-width="2"/>
+    <path d="M145,-2 L148,-5" stroke="#F0D796" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Citrine Hero -->
+    <circle cx="148" cy="128" r="72" fill="url(#citrineHalo)"/>
+    <use href="#altar-pedestal" xlink:href="#altar-pedestal" transform="translate(148, 174)"/>
+    <use href="#gem-yellow-lit" xlink:href="#gem-yellow-lit" transform="translate(148, 128) scale(1.56)"/>
+
+    <!-- Gem Name ONLY -->
+    <text x="148" y="254" text-anchor="middle" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="28" font-weight="bold" fill="#F2E4CE">黄宝石</text>
+    <line x1="92" y1="269" x2="204" y2="269" stroke="#4D3D2D" stroke-width="1.2"/>
+
+    <!-- Concise Action Button: 领悟 -->
+    <g transform="translate(52, 288)">
+      <polygon points="8,0 184,0 192,8 192,38 184,46 8,46 0,38 0,8" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="10,2.5 182,2.5 189.5,10 189.5,36 182,43.5 10,43.5 2.5,36 2.5,10" fill="none" stroke="#856949" stroke-width="1.3"/>
+      <text x="96" y="29" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#EFE0C9">领悟</text>
+    </g>
+  </g>
+
+  <!-- ==================== BOTTOM RITUAL CONTROL BAR ==================== -->
+  <g transform="translate(152, 594)">
+    <!-- Left: Return Button + Shortened Preservation Hint -->
+    <g transform="translate(0, 2)">
+      <polygon points="7,0 137,0 144,7 144,37 137,44 7,44 0,37 0,7" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="9,2.5 135,2.5 141.5,9 141.5,35 135,41.5 9,41.5 2.5,35 2.5,9" fill="none" stroke="#7A5E42" stroke-width="1.2"/>
+      <path d="M26,22 L17,22 M21,17 L16,22 L21,27" fill="none" stroke="#E8D6BE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="82" y="28" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" font-weight="bold" fill="#EFE0CA">返回装配</text>
+    </g>
+    <text x="162" y="29" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" fill="#AA9884">返回后保留本次候选</text>
+
+    <!-- Right: Dust Holding (持有 24) + Reroll Button (重新抽取 · 消耗 4 奥术粉尘) -->
+    <g transform="translate(502, 2)">
+      <polygon points="8,0 156,0 164,8 164,36 156,44 8,44 0,36 0,8" fill="#17121A" stroke="#0E0907" stroke-width="2.4"/>
+      <polygon points="10,2.5 154,2.5 161.5,10 161.5,34 154,41.5 10,41.5 2.5,34 2.5,10" fill="none" stroke="#6E4A8A" stroke-width="1.3"/>
+      <image href="../../art_v1/runtime/nw_supplies/nw_dust.png" xlink:href="../../art_v1/runtime/nw_supplies/nw_dust.png" x="10" y="3" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>
+      <text x="56" y="19" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#BAA5C9">奥术粉尘</text>
+      <text x="56" y="37" font-family="'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="bold" fill="#F4E6FF">持有 24</text>
+    </g>
+
+    <g transform="translate(680, 0)">
+      <polygon points="8,0 288,0 296,8 296,40 288,48 8,48 0,40 0,8" fill="url(#amethystBtn)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="10,2.5 286,2.5 293.5,10 293.5,38 286,45.5 10,45.5 2.5,38 2.5,10" fill="none" stroke="#BF90E6" stroke-width="1.3"/>
+      <path d="M25,18 A9,9 0 1,1 21,30" fill="none" stroke="#F6E5FF" stroke-width="2.4" stroke-linecap="round"/>
+      <polygon points="27,13 31,20 23,21" fill="#F6E5FF"/>
+      <text x="82" y="30" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#FFF2FF">重新抽取</text>
+      <polygon points="134,8 282,8 287,13 287,35 282,40 134,40 129,35 129,13" fill="#2A153B" stroke="#12091A" stroke-width="1.8"/>
+      <image href="../../art_v1/runtime/nw_supplies/nw_dust.png" xlink:href="../../art_v1/runtime/nw_supplies/nw_dust.png" x="135" y="11" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>
+      <text x="222" y="29" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#EBD0FF">消耗 4 奥术粉尘</text>
+    </g>
+  </g>
+</svg>

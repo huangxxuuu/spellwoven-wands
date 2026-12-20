@@ -1,5 +1,6 @@
 local C=require("nw/constants/performance").permanent_motion
 local Limits=require("nw/spell_limits")
+local Registry=require("nw/cleanup_registry")
 local M={timeout=C.timeout_minutes*C.seconds_per_minute,max_elapsed=C.max_elapsed_minutes*C.seconds_per_minute,threshold=C.threshold}
 
 local function advance(state,now)
@@ -24,10 +25,13 @@ local function observe(inst,state,now)
     end
 end
 
-function M.sync(inst)
+function M.sync(inst,x,z)
     local state=inst._nw_cleanup_state
     if not state then return end
-    local x,_,z=inst.Transform:GetWorldPosition()
+    if x==nil or z==nil then
+        local px,_,pz=inst.Transform:GetWorldPosition()
+        x,z=px,pz
+    end
     if state.x~=x or state.z~=z then
         state.x,state.z=x,z
         state.probe.Transform:SetPosition(x,0,z)
@@ -38,16 +42,21 @@ local function tick(world)
     local pool=world._nw_permanent_motion_cleanup
     local now=GetTime()
     local collect=Limits.permanent_motion_cleanup and pool.count>M.threshold
-    local expired={}
+    local expired
     for inst,state in pairs(pool.items) do
         if inst:IsValid() then
             observe(inst,state,now)
             if not Limits.permanent_motion_cleanup then state.absent=0 end
             if collect and state.active==false and not state.probe.sleepstatepending
-                and state.absent>=M.timeout then expired[#expired+1]=inst end
+                and state.absent>=M.timeout then
+                expired=expired or {}
+                expired[#expired+1]=inst
+            end
         end
     end
-    for _,inst in ipairs(expired) do if inst:IsValid() then inst:Remove() end end
+    if expired then
+        for _,inst in ipairs(expired) do if inst:IsValid() then inst:Remove() end end
+    end
 end
 
 function M.unwatch(inst)
@@ -55,9 +64,14 @@ function M.unwatch(inst)
     if state and state.release then state.release() end
 end
 
+function M.track(inst)
+    if not inst._nw_stored or not inst._nw_motion then return false end
+    Registry.add(TheWorld,"permanent_motion_cleanup",inst)
+    return true
+end
+
 function M.watch(inst)
-    if not Limits.permanent_motion_cleanup or inst._nw_cleanup_state
-        or not inst._nw_stored or not inst._nw_motion then return end
+    if not M.track(inst) or not Limits.permanent_motion_cleanup or inst._nw_cleanup_state then return end
     local pool=TheWorld._nw_permanent_motion_cleanup
     if not pool then pool={items={},count=0};TheWorld._nw_permanent_motion_cleanup=pool end
     local absent=tonumber(inst._nw_stored.cleanup_absent) or 0
@@ -84,6 +98,16 @@ function M.watch(inst)
     end
     inst:ListenForEvent("onremove",state.release)
     if not pool.task then pool.task=TheWorld:DoPeriodicTask(C.interval,tick) end
+end
+
+local function disable(inst)
+    if not inst._nw_cleanup_state then return end
+    if inst._nw_stored then inst._nw_stored.cleanup_absent=0 end
+    M.unwatch(inst)
+end
+
+function M.refresh(world,enabled)
+    Registry.refresh(world,"permanent_motion_cleanup",enabled and M.watch or disable)
 end
 
 function M.elapsed(inst)

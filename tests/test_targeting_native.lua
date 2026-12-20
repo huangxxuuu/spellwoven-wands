@@ -219,4 +219,83 @@ Native.tag(bell,native_test_owner,spell("players_other","dumbbell_bluegem"))
 Giant.bell(bell,native_test_owner,1)
 assert(player.hits==0 and player.cold==2,"damage rejection must not reject independent cold")
 player.components.combat.CanBeAttacked=canattack
+-- Re-enter the same function with a new selection and preserve all results.
+local function nested(inner)
+    if not inner then
+        local count=Size.filtered(nested,1,2,0,0,function(e) return e.prefab=="friendly" end,true)
+        assert(count==1)
+    end
+    local entities=TheSim:FindEntities(0,0,0,2)
+    return #entities,nil,entities[1].prefab,nil
+end
+local result=require("nw/native_adapter").pack(Size.filtered(nested,1,2,0,0,function(e) return e.prefab=="nature" end))
+assert(result.n==4 and result[1]==1 and result[3]=="nature" and getfenv(nested)==env)
+local changed=setmetatable({},{__index=env})
+local function replace_env() setfenv(replace_env,changed) end
+Size.filtered(replace_env,.4,2,0,0)
+assert(getfenv(replace_env)==changed,"a foreign replacement must survive our cleanup")
+
+-- Test the real contact/landing dispatchers. No temporary staff, ordinary
+-- attack, manual area hit or landing visual may escape an incompatible hook.
+local saved_spawn=SpawnPrefab
+local function unsupported() error("unsafe callback ran") end
+local bolt=native_test_entity("brilliance_projectile_fx")
+bolt.components.projectile={Hit=unsupported,onhit=unsupported,SetSpeed=noop}
+bolt.DoTaskInTime=unsupported
+local s={native=bolt,owner=native_test_owner,hits_left=1,p=spell("hostile","staff_lunarplant")}
+SpawnPrefab=unsupported
+assert(Impact.hit(s,enemy,0,0) and not s.native and bolt.removed)
+assert(bolt.components.projectile.onhit==unsupported and not bolt.components.projectile._nw_targeting_wrapped)
+local temporary
+SpawnPrefab=function(name)
+    assert(name=="dumbbell_bluegem")
+    temporary=native_test_entity(name)
+    temporary.PushEvent=noop
+    temporary.components.complexprojectile={onhitfn=unsupported}
+    return temporary
+end
+reset()
+s.p=spell("hostile","dumbbell_bluegem")
+assert(Impact.finish(s,.5,0)==false and temporary.removed and enemy.hits==0)
+s.p={engraving="dumbbell_bluegem",size_mult=.4}
+assert(Impact.finish(s,.5,0)==false and temporary.removed)
+s.p={engraving="dumbbell_bluegem"}
+local ok,err=pcall(Impact.finish,s,.5,0)
+assert(not ok and tostring(err):find("unsafe callback ran",1,true) and temporary.removed)
+SpawnPrefab=function(name)
+    assert(name=="trident")
+    temporary=native_test_entity(name)
+    temporary.DoWaterExplosionEffect=unsupported
+    temporary.components.spellcaster={CastSpell=unsupported,SetSpellFn=noop,spell=unsupported}
+    temporary.components.inventoryitem={}
+    return temporary
+end
+s.p=spell("hostile","trident")
+assert(Impact.finish(s,.5,0)==false and temporary.removed and temporary.components.inventoryitem.owner==nil)
+
+-- A callback exception after a successful handoff must release both entities.
+local old_orientation=ANIM_ORIENTATION
+ANIM_ORIENTATION={BillBoard=1}
+SpawnPrefab=function(name)
+    assert(name=="staff_lunarplant")
+    temporary=native_test_entity(name)
+    temporary.components.inventoryitem={}
+    temporary.RemoveFromScene=noop
+    return temporary
+end
+bolt=native_test_entity("brilliance_projectile_fx")
+bolt.components.projectile={Hit=unsupported,SetSpeed=noop}
+bolt._nw_hit_scaled=true
+bolt.Physics={Teleport=noop}
+bolt.entity.SetCanSleep=noop
+bolt.AnimState={SetOrientation=noop}
+function bolt:ListenForEvent(event,fn) assert(event=="onremove");self.release=fn end
+function bolt:Remove() self.removed=true;self.release() end
+s.native=bolt
+s.p={engraving="staff_lunarplant"}
+ok,err=pcall(Impact.hit,s,enemy,0,0)
+assert(not ok and tostring(err):find("unsafe callback ran",1,true))
+assert(not s.native and bolt.removed and temporary.removed and temporary.components.inventoryitem.owner==nil)
+ANIM_ORIENTATION=old_orientation
+SpawnPrefab=saved_spawn
 print("native targeting: scopes, exemptions, component separation, repeated native hits and callback cleanup OK")

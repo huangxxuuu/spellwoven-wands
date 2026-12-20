@@ -1,5 +1,8 @@
 local C=require("nw/constants/training").combo
 local M={}
+local columns,numbers={},{}
+for i=1,C.digit_columns do columns[i]="column"..i end
+for i=0,9 do numbers[i]="number"..i.."_black" end
 function M.accumulate(state,amount,now)
     if type(amount)~="number" or amount>=0 or amount~=amount or amount==-math.huge then return false end
     if not state.last_hit or now-state.last_hit>=C.reset_interval then state.total=0 end
@@ -9,11 +12,23 @@ function M.accumulate(state,amount,now)
 end
 function M.digits(inst,total,quiet)
     local number=math.min(C.max_column_number,math.floor(total))
+    local previous=inst._nw_column_number
+    if quiet then previous=nil end
+    inst._nw_column_number=number
     for i=C.digit_columns,1,-1 do
-        inst.AnimState:OverrideSymbol("column"..i,"punchingbag","number"..(number%10).."_black")
+        if previous==number then break end
+        local digit=number%10
+        if not previous or previous%10~=digit then
+            inst.AnimState:OverrideSymbol(columns[i],"punchingbag",numbers[digit])
+        end
+        if previous then previous=math.floor(previous/10) end
         number=math.floor(number/10)
     end
-    inst._nw_combo_text:set(total>C.max_column_number and string.format("%.0f",math.floor(total)) or "")
+    local text=total>C.max_column_number and string.format("%.0f",math.floor(total)) or ""
+    if inst._nw_combo_value~=text then
+        inst._nw_combo_text:set(text)
+        inst._nw_combo_value=text
+    end
     if inst._nw_combo_refresh then inst._nw_combo_refresh() end
     if not quiet and not (inst.components.burnable and inst.components.burnable:IsBurning()) then
         inst.SoundEmitter:PlaySound("farming/common/farm/veggie_scale/place")
@@ -72,23 +87,43 @@ function M.visual(inst)
     label.entity:SetParent(inst.entity)
     label.Label:SetFont(NUMBERFONT);label.Label:SetColour(unpack(C.label_colour))
     label.Label:SetWorldOffset(0,C.label_height,0)
+    local trials,locale=require("nw/dummy_trials"),require("nw/locale")
+    local raw,language,trial
+    local hidden,trial_mode,last_size,last_text,enabled
     local function refresh()
-        local trial=require("nw/dummy_trials").display(inst._nw_trial_text:value())
-        local text=trial~="" and trial or inst._nw_combo_text:value()
-        local overflow=text~=""
-        for i=1,C.digit_columns do
-            if overflow then inst.AnimState:HideSymbol("column"..i) else inst.AnimState:ShowSymbol("column"..i) end
+        local value=inst._nw_trial_text:value()
+        if raw~=value or language~=locale.language then
+            raw,language=value,locale.language
+            trial=trials.display(raw)
         end
-        label.Label:SetWorldOffset(0,trial~="" and C.trial_label_height or C.label_height,0)
-        label.Label:SetFont(trial~="" and UIFONT or NUMBERFONT)
-        if trial~="" then label.Label:SetColour(unpack(NORMAL_TEXT_COLOUR))
-        else label.Label:SetColour(unpack(C.label_colour)) end
-        label.Label:SetFontSize(trial~="" and C.trial_font_size or math.max(C.min_font_size,math.min(C.max_font_size,C.font_width/math.max(1,#text))))
-        label.Label:SetText(text);label.Label:Enable(overflow and not inst:HasTag("burnt"))
+        local in_trial=trial~=""
+        local text=in_trial and trial or inst._nw_combo_text:value()
+        local overflow=text~=""
+        if overflow~=hidden then
+            for i=1,C.digit_columns do
+                if overflow then inst.AnimState:HideSymbol(columns[i]) else inst.AnimState:ShowSymbol(columns[i]) end
+            end
+            hidden=overflow
+        end
+        if trial_mode~=in_trial then
+            label.Label:SetWorldOffset(0,in_trial and C.trial_label_height or C.label_height,0)
+            label.Label:SetFont(in_trial and UIFONT or NUMBERFONT)
+            if in_trial then label.Label:SetColour(unpack(NORMAL_TEXT_COLOUR))
+            else label.Label:SetColour(unpack(C.label_colour)) end
+            trial_mode,last_size,last_text=in_trial,nil,nil
+        end
+        if last_text~=text then
+            local size=in_trial and C.trial_font_size or math.max(C.min_font_size,math.min(C.max_font_size,C.font_width/math.max(1,#text)))
+            if size~=last_size then label.Label:SetFontSize(size);last_size=size end
+            label.Label:SetText(text)
+            last_text=text
+        end
+        local show=overflow and not inst:HasTag("burnt")
+        if enabled~=show then label.Label:Enable(show);enabled=show end
     end
     inst._nw_combo_refresh=refresh
     inst:ListenForEvent("nw_combo_dirty",refresh);inst:ListenForEvent("nw_trial_dirty",refresh);refresh()
-    inst:ListenForEvent("burnt",function() badge:Hide();label.Label:Enable(false) end)
+    inst:ListenForEvent("burnt",function() badge:Hide();label.Label:Enable(false);enabled=false end)
     inst:ListenForEvent("onremove",function() badge:Remove();label:Remove() end)
 end
 return M

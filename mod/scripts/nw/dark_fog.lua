@@ -7,36 +7,24 @@ function M.install(env)
         require("nw/dark_fog_boss").install(env.AddComponentPostInit,env.AddStategraphPostInit,env.AddPrefabPostInit)
     end
 end
-local CELL=C.cell
+local Index=require("nw/dark_fog_index")
+local Budget=require("nw/entity_limits")
 local Size=require("nw/projectile_size")
 local EXCLUDE={"INLIMBO","FX","DECOR","player","playerghost"}
 local INCLUDE={"_combat","locomotor","smallcreature","largecreature","shadowcreature"}
 local function now() return GetTime() end
 local function valid(e) return e and e:IsValid() end
-local function key(x,z) return math.floor(x/CELL)..":"..math.floor(z/CELL) end
 local function radius(p) return M.radius*Size.factor(p) end
-local function mergekey(owner,x,z,r)
-    local width=math.min(C.merge_max_width,r/C.merge_radius_divisor)
-    return owner..":"..tostring(r)..":"..math.floor(x/width+.5)..":"..math.floor(z/width+.5)
+local Control
+local function control()
+    Control=Control or require("nw/dark_fog_control")
+    return Control
 end
-local function control() return require("nw/dark_fog_control") end
 local function unregister(world,source)
     local pool=world and world._nw_dark_fog
     local rec=pool and pool.sources[source]
     if not rec then return end
-    pool.sources[source]=nil;pool.count=pool.count-1
-    pool.large[source]=nil
-    pool.owners[rec.owner]=(pool.owners[rec.owner] or 1)-1
-    local cell=pool.cells[rec.cell]
-    if cell then
-        cell.sources[source]=nil
-        if next(cell.sources)==nil then pool.cells[rec.cell]=nil
-        elseif rec.radius==cell.radius then
-            cell.radius=0
-            for other in pairs(cell.sources) do cell.radius=math.max(cell.radius,pool.sources[other].radius) end
-        end
-    end
-    if pool.merge[rec.merge]==source then pool.merge[rec.merge]=nil end
+    Index.remove(pool,source,rec)
     if source._nw_dark_expiry then source._nw_dark_expiry:Cancel();source._nw_dark_expiry=nil end
     if source._nw_dark_release then source._nw_dark_release();source._nw_dark_release=nil end
     pool.dirty=true
@@ -46,21 +34,19 @@ function M.contains(world,inst)
     local pool=world and world._nw_dark_fog
     if not pool or not valid(inst) or inst:HasTag("player") or inst:HasTag("playerghost") then return false end
     local x,_,z=inst.Transform:GetWorldPosition()
-    local cx,cz=math.floor(x/CELL),math.floor(z/CELL)
-    for ix=cx-1,cx+1 do for iz=cz-1,cz+1 do
-        local cell=pool.cells[ix..":"..iz]
-        for source in pairs(cell and cell.sources or {}) do
-            local rec=pool.sources[source]
-            if rec and rec.radius<=CELL and valid(source) and not source._nw_dark_inactive
-                and (rec.x-x)^2+(rec.z-z)^2<=rec.radius^2 then return true end
+    return Index.contains(pool,x,z)
+end
+local function scan_members(pool,members)
+    local classify=control().classify
+    for _,cell in pairs(pool.cells) do
+        local list=TheSim:FindEntities(cell.x,0,cell.z,cell.query_radius,nil,EXCLUDE,INCLUDE)
+        for _,inst in ipairs(list) do
+            if not members[inst] and valid(inst) and not inst:IsInLimbo() and not inst:IsAsleep() then
+                local x,_,z=inst.Transform:GetWorldPosition()
+                if Index.covers(pool,cell,x,z,false) and classify(inst) then members[inst]=true end
+            end
         end
-    end end
-    for source in pairs(pool.large) do
-        local rec=pool.sources[source]
-        if rec and valid(source) and not source._nw_dark_inactive
-            and (rec.x-x)^2+(rec.z-z)^2<=rec.radius^2 then return true end
     end
-    return false
 end
 function M.refresh(world)
     local pool=world and world._nw_dark_fog
@@ -68,20 +54,7 @@ function M.refresh(world)
     if pool.refreshing then pool.dirty=true;return end
     pool.refreshing=true;pool.dirty=false
     local members={}
-    if not M.effects_disabled then
-    for _,cell in pairs(pool.cells) do
-        for _,inst in ipairs(TheSim:FindEntities(cell.x,0,cell.z,cell.radius+CELL/math.sqrt(2),nil,EXCLUDE,INCLUDE)) do
-            if not members[inst] and valid(inst) and not inst:IsInLimbo()
-                and not inst:IsAsleep() and control().classify(inst) then
-                local x,_,z=inst.Transform:GetWorldPosition()
-                for source in pairs(cell.sources) do
-                    local rec=pool.sources[source]
-                    if rec and (rec.x-x)^2+(rec.z-z)^2<=rec.radius^2 then members[inst]=true;break end
-                end
-            end
-        end
-    end
-    end
+    if not M.effects_disabled then scan_members(pool,members) end
     local time=now()
     for inst in pairs(members) do control().update(inst,time,true) end
     for inst in pairs(pool.members) do if not members[inst] then control().leave(inst) end end
@@ -146,7 +119,7 @@ function M.disperse_sector(world,x,z,radius,rotation,arc)
             local inside=math.abs(math.atan2(fx*dz-fz*dx,fx*dx+fz*dz))<=half
             local distance=inside and math.max(0,d-radius)^2 or math.min(
                 segment_distance_sq(dx,dz,0,0,ax,az),segment_distance_sq(dx,dz,0,0,bx,bz))
-            if distance<=rec.radius^2 then hits[#hits+1]=source end
+            if distance<=rec.radius_squared then hits[#hits+1]=source end
         end
     end
     return retire(world,pool,hits)
@@ -173,7 +146,7 @@ function M.disperse_arc(world,x,z,radius,rotation,arc)
             local nearest=math.max(-halfchord,math.min(halfchord,v))
             dsq=(u-cutoff)^2+(v-nearest)^2
         end
-        if dsq<=rec.radius^2 then hits[#hits+1]=source end
+        if dsq<=rec.radius_squared then hits[#hits+1]=source end
     end
     return retire(world,pool,hits)
 end
@@ -185,7 +158,7 @@ function M.disperse_box(world,x,z,halfwidth,halfheight)
     for source,rec in pairs(pool.sources) do
         local dx=math.max(0,math.abs(rec.x-x)-halfwidth)
         local dz=math.max(0,math.abs(rec.z-z)-halfheight)
-        if dx*dx+dz*dz<=rec.radius^2 then hits[#hits+1]=source end
+        if dx*dx+dz*dz<=rec.radius_squared then hits[#hits+1]=source end
     end
     return retire(world,pool,hits)
 end
@@ -206,7 +179,7 @@ function M.register(source,owner,lifetime,p)
     if not valid(source) or not world or not world.ismastersim then return end
     local pool=world._nw_dark_fog
     if not pool then
-        pool={sources={},members={},cells={},large={},owners={},merge={},count=0,serial=0}
+        pool=Index.new()
         world._nw_dark_fog=pool
         if not M.effects_disabled then
             pool.task=world:DoPeriodicTask(M.interval,function() M.refresh(world) end)
@@ -223,29 +196,17 @@ function M.register(source,owner,lifetime,p)
     end
     if pool.sources[source] then return source end
     local x,_,z=source.Transform:GetWorldPosition()
-    local ownerkey=require("nw/entity_limits").key(owner)
+    local ownerkey=Budget.key(owner)
     local r=radius(p)
-    local cellkey=key(x,z)
-    local merge=mergekey(ownerkey,x,z,r)
     lifetime=math.max(M.min_duration,math.min(M.max_duration,lifetime or M.min_duration+math.random()*(M.max_duration-M.min_duration)))
-    pool.serial=pool.serial+1
-    pool.sources[source]={owner=ownerkey,x=x,z=z,radius=r,cell=cellkey,merge=merge,order=pool.serial,expires=now()+lifetime}
-    if r>CELL then pool.large[source]=true end
-    pool.merge[merge]=source;pool.count=pool.count+1;pool.owners[ownerkey]=(pool.owners[ownerkey] or 0)+1
-    local cell=pool.cells[cellkey]
-    if not cell then cell={x=(math.floor(x/CELL)+.5)*CELL,z=(math.floor(z/CELL)+.5)*CELL,radius=0,sources={}};pool.cells[cellkey]=cell end
-    cell.radius=math.max(cell.radius,r)
-    cell.sources[source]=true;source._nw_dark_world=world
+    Index.add(pool,source,ownerkey,x,z,r,now()+lifetime)
+    source._nw_dark_world=world
     if source._nw_dark_radius then source._nw_dark_radius:set(r) end
     source:ListenForEvent("onremove",function() unregister(world,source);M.refresh(world) end)
     source._nw_dark_expiry=source:DoTaskInTime(lifetime,function() M.dissipate(source) end)
-    local oldest
     local own_over=pool.owners[ownerkey]>M.per_owner
     if own_over or pool.count>M.world_limit then
-        for e,rec in pairs(pool.sources) do
-            if e~=source and (not own_over or rec.owner==ownerkey)
-                and (not oldest or rec.order<pool.sources[oldest].order) then oldest=e end
-        end
+        local oldest=Index.oldest(pool,ownerkey,source,own_over)
         if oldest then
             local was_refreshing=pool.refreshing;pool.refreshing=true
             M.dissipate(oldest)
@@ -254,18 +215,22 @@ function M.register(source,owner,lifetime,p)
     end
     return source
 end
+local function spawn_window(pool,time)
+    local window=math.floor(time/M.interval)
+    if pool.spawn_window~=window then
+        pool.spawn_window=window;pool.spawn_count=0;pool.spawn_owners={}
+    end
+end
 function M.leave(owner,x,z,p)
     if not TheWorld or not TheWorld.ismastersim then return end
-    local Budget=require("nw/entity_limits")
     local pool=TheWorld._nw_dark_fog
     local ownerkey=Budget.key(owner)
     local time=now()
     if pool then
-        local old=pool.merge[mergekey(ownerkey,x,z,radius(p))]
+        local old=Index.lookup(pool,ownerkey,x,z,radius(p))
         local rec=old and pool.sources[old]
         if rec and rec.expires>time+C.merge_min_remaining then return old end
-        local window=math.floor(time/M.interval)
-        if pool.spawn_window~=window then pool.spawn_window=window;pool.spawn_count=0;pool.spawn_owners={} end
+        spawn_window(pool,time)
         if pool.spawn_count>=C.world_spawns_per_window or (pool.spawn_owners[ownerkey] or 0)>=C.owner_spawns_per_window then return end
     end
     local release=Budget.acquire(owner,"fields")
@@ -277,8 +242,7 @@ function M.leave(owner,x,z,p)
     M.register(fog,owner,nil,p)
     pool=TheWorld._nw_dark_fog
     if pool then
-        local window=math.floor(time/M.interval)
-        if pool.spawn_window~=window then pool.spawn_window=window;pool.spawn_count=0;pool.spawn_owners={} end
+        spawn_window(pool,time)
         pool.spawn_count=pool.spawn_count+1;pool.spawn_owners[ownerkey]=(pool.spawn_owners[ownerkey] or 0)+1
     end
     return fog

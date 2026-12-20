@@ -1,120 +1,38 @@
 local Bounds=require("nw/constants/limits")
 local Modifier=require("nw/constants/modifiers")
-local Projectile=require("nw/constants/projectiles")
-local Audio=require("nw/constants/audio").timing
-local U = require("nw/util")
-local RNG = require("nw/rng")
-local D = require("nw/definitions")
-local Limits = require("nw/spell_limits")
-local M = {}
--- Passive cards keep their physical slots and UIDs, but never enter a
--- draw pile. This also keeps shuffle RNG and wrap/reload timing unchanged.
-function M.is_passive(card,definitions)
-    local d=(definitions or D.spells)[card.spell_id]
-    return d and d.kind=="passive"
-end
-function M.initial(cards, stats, seed)
-    local deck = {}
-    for _, card in ipairs(cards) do
-        if card and not M.is_passive(card) then deck[#deck+1] = card.card_uid end
-    end
-    local rng = RNG.new(seed or 1)
-    if stats.shuffle then rng:shuffle(deck) end
-    return { mana = stats.mana_max, deck = deck, discard = {}, reload_delta = 0,
-        rng_state = rng.state, remaining_cast = 0, remaining_recharge = 0 }
-end
-function M.compile(wand, definitions, limits)
-    definitions = definitions or D.spells
-    limits = limits or {}
-    local max_steps, max_nodes = limits.steps or math.max(Bounds.compile_min_steps,#wand.cards*Bounds.compile_card_factor), limits.nodes or math.max(Bounds.compile_min_nodes,#wand.cards*Bounds.compile_card_factor)
+local U=require("nw/util")
+local D=require("nw/definitions")
+local Deck=require("nw/compile_deck")
+local Block=require("nw/compile_block")
+local Templates=require("nw/cast_templates")
+local Components=require("nw/spell_components")
+local M={is_passive=Deck.is_passive,initial=Deck.initial}
+local default_limits={}
+
+local function compile_once(wand, definitions, limits)
+    local builtin=definitions==D.spells
+    local card_limit=#wand.cards*Bounds.compile_card_factor
+    local max_steps=limits.steps or math.max(Bounds.compile_min_steps,card_limit)
+    local max_nodes=limits.nodes or math.max(Bounds.compile_min_nodes,card_limit)
     local max_depth, max_projectiles = limits.depth or 0, limits.projectiles or 0
     if max_depth==0 then max_depth=math.huge end
     if max_projectiles==0 then max_projectiles=math.huge end
-    local stats, state = wand.stats, U.copy(wand.runtime)
-    local cards, slots = {}, {}
-    for i, c in ipairs(wand.cards) do
-        if c then
-            if slots[c.card_uid] then return nil, "DUPLICATE_CARD" end
-            slots[c.card_uid]=i
-            if not M.is_passive(c,definitions) then cards[c.card_uid]=c end
-        end
-    end
-    local seen = {}
-    for _, list in ipairs({state.deck, state.discard}) do
-        for _, id in ipairs(list) do
-            if not cards[id] or seen[id] then return nil, "INVALID_DECK" end
-            seen[id] = true
-        end
-    end
-    for id in pairs(cards) do if not seen[id] then return nil, "INVALID_DECK" end end
-    local rng = RNG.new(state.rng_state)
-    local hand, trace, blocks = {}, {}, {}
+    local deck,invalid=Deck.open(wand,definitions)
+    if not deck then return nil,invalid end
+    local stats,state,cards=wand.stats,deck.state,deck.cards
+    local trace,blocks={},{}
     local mana_required, next_afford = 0, math.huge
-    local wrapped, steps, nodes, error_code = false, 0, 0, nil
-    local function reorder(list)
-        table.sort(list, function(a,b) return slots[a] < slots[b] end)
-        if stats.shuffle then rng:shuffle(list) end
-    end
-    local function block(depth)
-        local b = { id = #blocks + 1, depth = depth, projectiles = {}, delay = 0,
-            modifiers = { damage_add = 0, speed_mult = 1, speed_add = 0, lifetime_mult = 1, spread_add = 0, flags = {}, paths={} } }
-        blocks[#blocks + 1] = b
-        return b
-    end
-    local function modify(b, d)
-        local m = b.modifiers
-        if d.select_target then
-            m.flags.targets=m.flags.targets or {}
-            m.flags.targets[d.select_target]=true
-        end
-        if d.copies then
-            b.copies = math.min(max_projectiles+1, (b.copies or 1) * d.copies)
-            if d.copy_damage then b.copy_damage=(b.copy_damage or 1)*d.copy_damage end
-        end
-        if D.trajectory[d.id] then m.paths[d.id]=true end
-        if d.damage_mult then m.damage_mult=(m.damage_mult or 1)*d.damage_mult end
-        if d.imprint then b.imprint=b.imprint or d.imprint end
-        m.damage_add = m.damage_add + (d.damage_add or 0)
-        m.spread_add = m.spread_add + (d.spread_add or 0)
-        if (d.speed_mult or 1)>1 or d.flag=="accelerate" then m.field_drive=true end
-        if d.speed_mult then m.field_adjusted=true end
-        m.speed_mult = m.speed_mult * (d.speed_mult or 1)
-        m.speed_add = m.speed_add + (d.speed_add or 0)
-        m.lifetime_mult = m.lifetime_mult * (d.lifetime_mult or 1)
-        if d.pitch_shift then m.pitch=(m.pitch or 0)+d.pitch_shift end
-        if d.id=="speed_up" then m.tempo=(m.tempo or 0)+1 end
-        if d.id=="speed_down" then m.tempo=(m.tempo or 0)-1 end
-        if d.flag then
-            local old = m.flags[d.flag]
-            local value = U.copy(d)
-            if d.flag=="giant" then value.mult=(old and old.mult or 0)+Modifier.rules.giant_step end
-            if d.flag=="shrink" then value.mult=(old and old.mult or 1)*Modifier.rules.shrink_multiplier end
-            if d.flag=="wet_weak" then value.mult=(old and old.mult or 1)*Modifier.rules.wet_multiplier end
-            if d.flag=="chill_touch" then value.cold=(old and old.cold or 0)+Modifier.rules.chill_increment end
-            if old and d.amplitude then value.amplitude = math.min(Modifier.rules.amplitude_stack_limit*d.amplitude, old.amplitude + d.amplitude) end
-            if old and d.turn_rate then value.turn_rate = math.max(old.turn_rate, d.turn_rate) end
-            if old and d.acceleration then
-                value.acceleration=(old.acceleration or 0)+d.acceleration
-                value.damping=(old.damping or 0)+(d.damping or 0)
-            end
-            m.flags[d.flag] = value
-        end
-    end
-    local draw
-    draw = function(b, allow_wrap)
-        if error_code then return end
+    local steps,nodes,error_code=0,0,nil
+    -- Built-in fans are small integer offsets. Carry them down the current
+    -- block once. External definitions may use fractional angles and retain
+    -- the original inside-out addition order to avoid rounding differences.
+    local function draw(b,allow_wrap,formation)
         while not error_code do
-            if #state.deck == 0 then
-                if allow_wrap and not wrapped and #state.discard > 0 then
-                    state.deck, state.discard = state.discard, {}
-                    reorder(state.deck)
-                    wrapped = true
-                    trace[#trace+1] = { event = "wrap", block = b.id }
-                else return end
-            end
+            local id,wrapped_now=deck:take(allow_wrap)
+            if id==nil then return end
+            if wrapped_now then trace[#trace+1]={event="wrap",block=b.id} end
             steps = steps + 1
             if steps > max_steps then error_code = "COMPILE_LIMIT"; return end
-            local id = table.remove(state.deck, 1)
             local d = definitions[cards[id].spell_id]
             if not d or state.mana < d.mana then
                 if d then next_afford=math.min(next_afford, wand.runtime.mana-state.mana+d.mana) end
@@ -126,125 +44,109 @@ function M.compile(wand, definitions, limits)
                 state.mana = state.mana - d.mana
                 mana_required = math.max(mana_required, wand.runtime.mana - state.mana)
                 state.reload_delta = state.reload_delta + (d.recharge or 0)
-                hand[#hand+1] = id
+                deck:hold(id)
                 b.delay = b.delay + d.delay
                 trace[#trace+1] = { event = "execute", card = id, block = b.id, mana = state.mana }
-                if d.kind == "modifier" then
-                    modify(b, d); draw(b, true)
-                elseif d.kind == "multicast" then
-                    if d.spread_add then b.modifiers.spread_add=b.modifiers.spread_add+d.spread_add end
-                    for lane=1,d.draws do
-                        local first=#b.projectiles+1
-                        draw(b,true)
+                local c=d.components
+                if c.modify then
+                    Block.modify(b,d,max_projectiles)
+                    if not c.draw then allow_wrap=true end
+                end
+                if c.draw then
+                    for lane=1,c.draw do
+                        local first,offset=nil,formation
                         if d.fan then
+                            if builtin then offset=(formation or 0)+d.fan[lane]
+                            else first=#b.projectiles+1 end
+                        end
+                        if not draw(b,true,offset) then break end
+                        if first then
                             for i=first,#b.projectiles do
                                 local p=b.projectiles[i]
                                 p.formation=(p.formation or 0)+d.fan[lane]
                             end
                         end
                     end
-                elseif d.kind == "projectile" or d.kind=="melee" or d.kind=="instant" or d.kind=="field" or d.kind=="note" then
-                    local p = U.copy(d)
+                    return true
+                elseif c.prepare then
+                    -- Nested recipe data is immutable. The compiler only writes
+                    -- this descriptor's own fields and its fresh block flags.
+                    local p = U.shallow(d)
                     p.journal_id=cards[id].spell_id
+                    if formation then p.formation=(p.formation or 0)+formation end
                     b.projectiles[#b.projectiles+1] = p
-                    if d.kind=="projectile" or d.id=="chain" and b.imprint=="hit" then
+                    if c.accept_imprint==true or c.accept_imprint and c.accept_imprint==b.imprint then
                         p.event=p.event or b.imprint
                         if p.event=="timer" then p.time=p.time or Modifier.trigger.time end
                         b.imprint=nil
                     end
                     if p.event then
                         if b.depth >= max_depth then error_code = "COMPILE_LIMIT"; return end
-                        local child = block(b.depth + 1)
+                        local child = Block.new(blocks,b.depth + 1)
                         p.payload = child.id
                         draw(child, true)
                     end
-                else error_code = "INVALID_SPELL" end
-                return
+                    return true
+                elseif not c.modify then error_code = "INVALID_SPELL" end
             end
         end
     end
-    local root = block(0)
+    local root = Block.new(blocks,0)
     if wand.always_cast then
         local d = definitions[wand.always_cast]
         if not d or d.kind ~= "modifier" then return nil, "INVALID_ALWAYS_CAST" end
-        modify(root, d)
+        Block.modify(root,d,max_projectiles)
         root.delay = root.delay + d.delay
         state.reload_delta = state.reload_delta + (d.recharge or 0)
     end
-    for _ = 1, stats.draw_count do draw(root, false) end
-    if error_code then return nil, error_code end
-    local total, cooldown_floor = 0, 0
-    for _, b in ipairs(blocks) do
-        local m = b.modifiers
-        local paths=0
-        for _ in pairs(m.paths) do paths=paths+1 end
-        for _, p in ipairs(b.projectiles) do
-            cooldown_floor=math.max(cooldown_floor,p.cooldown or 0)
-            if p.damage and not p.no_impact_damage then p.damage = math.max(0, math.min(Bounds.max_damage, (p.damage + m.damage_add/(p.id=="star_vortex" and Projectile.cards.star_vortex.count or 1))*(m.damage_mult or 1))) end
-            if p.growth_damage then p.growth_damage=p.growth_damage*(m.damage_mult or 1) end
-            if p.jump_damage then p.jump_damage = math.max(0, math.min(Bounds.max_damage, p.jump_damage + m.damage_add)) end
-            local travels = p.kind=="projectile"
-            if p.engraving=="voidcloth_boomerang" then p.growth_mult=m.damage_mult or 1 end
-            if travels then
-                p.speed = math.max(Bounds.min_speed, math.min(Limits.max_speed, p.speed * m.speed_mult + m.speed_add))
-                local lifetime = p.lifetime * (1+Modifier.rules.path_lifetime_bonus*math.min(Modifier.rules.path_bonus_limit,paths))
-                if m.flags.orbit then lifetime=math.max(Modifier.rules.orbit_min_lifetime,lifetime*Modifier.rules.orbit_lifetime_multiplier) end
-                p.lifetime = math.max(Bounds.min_lifetime, lifetime * m.lifetime_mult)
-                p.flight_lifetime_mult = m.lifetime_mult
-            end
-            if p.kind=="field" or p.id=="flashback" then
-                p.field_lifetime_mult=m.lifetime_mult
-            end
-            if p.kind=="field" then
-                p.child_modifiers={speed_mult=m.speed_mult,speed_add=m.speed_add,lifetime_mult=m.lifetime_mult}
-                p.speed=math.min(Limits.max_speed,(p.speed or 0)*m.speed_mult+m.speed_add)
-                p.field_drive=p.speed>0
-                if p.id=="gunpowder" then
-                    p.fuse_mult=m.lifetime_mult
-                    p.native_damage_add=m.damage_add
-                    p.native_damage_mult=m.damage_mult or 1
-                end
-            end
-            p.spread = travels and math.max(0, (p.halfangle or Projectile.defaults.halfangle)*stats.spread/Projectile.defaults.halfangle + m.spread_add) or 0
-            p.flags = U.copy(m.flags)
-            if m.flags.giant or m.flags.shrink then
-                p.size_mult=math.max(Bounds.min_size,(m.flags.giant and m.flags.giant.mult or 1)
-                    *(m.flags.shrink and m.flags.shrink.mult or 1))
-                for _,key in ipairs({"radius","reach","width","work_radius"}) do
-                    if p[key] then p[key]=p[key]*p.size_mult end
-                end
-            end
-            p.pitch=m.pitch and math.max(-Bounds.max_pitch,math.min(Bounds.max_pitch,m.pitch))
-            if require("nw/arsenal").notes[p.id] then
-                p.beats=(m.tempo or 0)>0 and Audio.half_beat or (m.tempo or 0)<0 and Audio.double_beat or Audio.normal_beat
-            end
-            for key,v in pairs(p.innate or {}) do p.flags[key]=p.flags[key] or U.copy(v) end
-            if (travels or p.kind=="field") and p.flags.harmless then p.damage,p.burn_damage,p.freeze,p.planar=0,nil,nil,nil end
-            total = total + (p.count or 1)
-        end
+    for _ = 1, stats.draw_count do
+        if not draw(root,false) then break end
     end
-    local sizes,err=require("nw/cast_templates").sizes(blocks)
+    if error_code then return nil, error_code end
+    local cooldown_floor=Block.finalize(blocks,stats)
+    local sizes,err=Templates.sizes(blocks)
     if not sizes then return nil,err end
     for _,count in ipairs(sizes) do
         if count>max_projectiles then return nil,"PROJECTILE_LIMIT" end
     end
-    total=sizes[1]
-    for _, id in ipairs(hand) do state.discard[#state.discard+1] = id end
-    local recharge = wrapped or #state.deck == 0
+    local recharge=deck:finish()
     state.remaining_cast = math.max(0, cooldown_floor, stats.cast_delay + root.delay)
     state.remaining_recharge = recharge and math.max(0, stats.recharge + state.reload_delta) or 0
-    if recharge then
-        for _, id in ipairs(state.deck) do state.discard[#state.discard+1] = id end
-        state.deck, state.discard = state.discard, {}
-        reorder(state.deck)
-        state.reload_delta = 0
-    end
-    state.rng_state = rng.state
+    if recharge then state.reload_delta=0 end
     local mana_spent = wand.runtime.mana - state.mana
     state.mana = math.min(stats.mana_max, state.mana)
     return { next_state = state, root_block = root.id, blocks = blocks, trace = trace,
-        wrapped = wrapped, recharged = recharge, projectile_count = total,
+        wrapped = deck.wrapped, recharged = recharge, projectile_count = sizes[1],
         mana_spent = mana_spent, mana_required = mana_required, next_afford = next_afford,
         cooldown = math.max(state.remaining_cast, state.remaining_recharge) }
+end
+
+-- A dry preview normally waits for mana. At full mana a partly spent deck
+-- can instead be stuck forever behind modifiers that consume the entire
+-- allowance. Try one normal reload, discarding every speculative change.
+function M.compile(wand, definitions, limits)
+    definitions=definitions or D.spells
+    if definitions~=D.spells then definitions=Components.catalog(definitions) end
+    limits=limits or default_limits
+    local plan,err=compile_once(wand,definitions,limits)
+    if not plan then return nil,err end
+    local r,stats=wand.runtime,wand.stats
+    if plan.projectile_count>0 or not plan.recharged or plan.next_afford==math.huge
+        or #r.discard==0 then return plan end
+    if r.mana<stats.mana_max then
+        plan.next_afford=math.min(plan.next_afford,stats.mana_max)
+        return plan
+    end
+
+    local fresh=U.shallow(wand)
+    fresh.runtime=Deck.initial(wand.cards,stats,r.rng_state,definitions)
+    local retry,why=compile_once(fresh,definitions,limits)
+    if not retry then return nil,why end
+    if retry.projectile_count==0 then return plan end
+    local state=retry.next_state
+    state.remaining_recharge=math.max(state.remaining_recharge,stats.recharge+r.reload_delta)
+    retry.cooldown=math.max(state.remaining_cast,state.remaining_recharge)
+    retry.ready_min_mana=stats.mana_max
+    return retry
 end
 return M

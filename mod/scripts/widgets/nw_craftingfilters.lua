@@ -1,17 +1,13 @@
 local C=require("nw/constants/ui").nw_craftingfilters
 local Widget=require("widgets/widget")
-local Image=require("widgets/image")
 local Spinner=require("widgets/spinner")
 local ImageButton=require("widgets/imagebutton")
-local TextButton=require("widgets/textbutton")
+local Skin=require("nw/ui_skin")
 local T=require("nw/locale").t
 
 local WIDTH=C.width
 local TAG_ROWS=C.tag_rows
 local ROW_GAP=C.row_gap
-local GOLD=C.gold
-local MUTED=C.muted
-local FOCUS=C.focus
 
 local Filters=Class(Widget,function(self,options,onclass,ontag)
     Widget._ctor(self,"nw_craftingfilters")
@@ -19,39 +15,24 @@ local Filters=Class(Widget,function(self,options,onclass,ontag)
     self.tagbuttons={}
     self.tag_by_id={}
 
-    self.title_backing=self:AddChild(Image("images/ui.xml","option_highlight.tex"))
-    self.title_backing:SetPosition(unpack(C.title_position))
-    self.title_backing:ScaleToSize(unpack(C.title_size))
-    self.title_backing:SetTint(unpack(C.title_colour))
-    self.title_backing:SetClickable(false)
-
+    for _,side in ipairs({-1,1}) do
+        Skin.icon(self,"diamond",11,13,side*C.diamond_x,C.spinner_position[2])
+    end
     self.spinner=self:AddChild(Spinner(options,C.spinner_size[1],C.spinner_size[2],
         {font=HEADERFONT or UIFONT,size=C.spinner_font_size},false,"images/ui.xml",nil,true,unpack(C.spinner_text_size)))
     self.spinner:SetPosition(unpack(C.spinner_position))
-    self.spinner:SetTextColour(GOLD)
+    self.spinner:SetTextColour(Skin.gold)
     self.spinner:SetWrapEnabled(true)
     self.spinner:SetOnChangedFn(onclass)
-    self.spinner.leftimage.scale_on_focus=false
-    self.spinner.rightimage.scale_on_focus=false
-    self.spinner.leftimage.move_on_click=false
-    self.spinner.rightimage.move_on_click=false
+    Skin.spinner(self.spinner)
     self.focus_forward=self.spinner
-
-    self.rule=self:AddChild(Image("images/ui.xml","line_horizontal_white.tex"))
-    self.rule:SetPosition(unpack(C.rule_position))
-    self.rule:ScaleToSize(unpack(C.rule_size))
-    self.rule:SetTint(unpack(C.rule_colour))
-    self.rule:SetClickable(false)
 
     self.tags=self:AddChild(Widget("tags"))
     self.tags:SetPosition(unpack(C.tags_position))
     local function arrow(direction,x)
-        local button=self:AddChild(ImageButton("images/ui.xml","arrow2_"..direction..".tex"))
-        button.scale_on_focus=false
+        local button=self:AddChild(ImageButton(Skin.atlas,direction..".tex"))
+        Skin.button(button,direction,unpack(C.arrow_size))
         button.move_on_click=false
-        button:ForceImageSize(unpack(C.arrow_size))
-        button:SetImageNormalColour(unpack(MUTED))
-        button:SetImageFocusColour(unpack(FOCUS))
         button:SetPosition(x,C.arrow_y)
         button:SetOnClick(function() self:SetPage(self.page+(direction=="left" and -1 or 1)) end)
         button:Hide()
@@ -59,6 +40,7 @@ local Filters=Class(Widget,function(self,options,onclass,ontag)
     end
     self.prevpage=arrow("left",-C.arrow_x)
     self.nextpage=arrow("right",C.arrow_x)
+    self.pagebuttons={self.prevpage,self.nextpage}
 end)
 
 function Filters:SetChoices(options)
@@ -72,32 +54,31 @@ function Filters:SetChoice(choice)
 end
 
 local function paint(button)
-    button:SetTextColour(button.nw_selected and GOLD or MUTED)
-    button:SetTextFocusColour(FOCUS)
-    button.text:SetColour(button.focus and FOCUS or button.nw_selected and GOLD or MUTED)
-    button.backing:SetTint(C.tag_colour[1],C.tag_colour[2],C.tag_colour[3],button.focus and C.focus_alpha or button.nw_selected and C.selected_alpha or 0)
-    if button.nw_selected then button.underline:Show() else button.underline:Hide() end
+    local style=button.nw_selected and "gold" or "badge"
+    Skin.button(button,style,button.nw_width-C.tag_gap,C.tag_height)
     button:SetHelpTextMessage(T(button.nw_selected and "取消标签" or "选中标签"))
 end
 
 function Filters:MakeTag(id,description)
-    local button=self.tags:AddChild(TextButton("nw_tag_"..id))
+    local button=self.tags:AddChild(ImageButton(Skin.atlas,"badge.tex"))
+    button.nw_tag_id=id
     button:SetFont(UIFONT)
     button:SetTextSize(unpack(C.tag_text_size))
-    button.scale_on_focus=false
     button.move_on_click=false
-    button.backing=button:AddChild(Image("images/ui.xml","option_highlight.tex"))
-    button.backing:MoveToBack()
-    button.backing:SetClickable(false)
-    button.underline=button:AddChild(Image("images/ui.xml","line_horizontal_white.tex"))
-    button.underline:SetPosition(unpack(C.underline_position))
-    button.underline:SetTint(unpack(GOLD))
-    button.underline:SetClickable(false)
-    local gain,lose=button.OnGainFocus,button.OnLoseFocus
-    button.OnGainFocus=function(b) gain(b);paint(b) end
-    button.OnLoseFocus=function(b) lose(b);paint(b) end
     button:SetOnClick(function() self.ontag(id) end)
     return button
+end
+
+-- Selecting a tag doesn't change the candidate list. Paint only changed
+-- buttons, including hidden pages, and leave text metrics and focus intact.
+function Filters:SetSelection(selected)
+    for _,button in ipairs(self.allbuttons) do
+        local enabled=selected[button.nw_tag_id]==true
+        if enabled~=button.nw_selected then
+            button.nw_selected=enabled
+            paint(button)
+        end
+    end
 end
 
 local function pack_rows(buttons,limit)
@@ -115,9 +96,9 @@ local function pack_rows(buttons,limit)
 end
 
 function Filters:SetTags(list,selected)
-    local buttons={}
-    local used={}
-    for _,tag in ipairs(list) do
+    local buttons,used,ids={},{},{}
+    for i,tag in ipairs(list) do
+        ids[i]=tag.id
         local button=self.tag_by_id[tag.id]
         if not button then
             button=self:MakeTag(tag.id,tag.description)
@@ -128,9 +109,6 @@ function Filters:SetTags(list,selected)
         button:SetText(tag.text)
         local textwidth=button.text:GetRegionSize()
         button.nw_width=textwidth+C.tag_padding
-        button.image:SetSize(button.nw_width,C.tag_height)
-        button.backing:ScaleToSize(button.nw_width+C.backing_padding,C.tag_height)
-        button.underline:ScaleToSize(math.max(C.underline_min_width,textwidth),C.underline_height)
         button.nw_selected=selected[tag.id]==true
         paint(button)
         buttons[#buttons+1]=button
@@ -141,8 +119,6 @@ function Filters:SetTags(list,selected)
             button:Hide()
         end
     end
-    local ids={}
-    for _,tag in ipairs(list) do ids[#ids+1]=tag.id end
     local key=table.concat(ids,",")
     if key~=self.listkey then self.page=1;self.listkey=key end
     self.allbuttons=buttons
@@ -184,7 +160,7 @@ function Filters:SetPage(page)
         end
     end
     local paged=#self.pages>1
-    for _,button in ipairs({self.prevpage,self.nextpage}) do
+    for _,button in ipairs(self.pagebuttons) do
         if paged then button:Show() else
             if button.focus then button:ClearFocus();self.spinner:SetFocus() end
             button:Hide()
@@ -213,18 +189,20 @@ function Filters:SetNavigation(up,down)
     self:UpdateNavigation()
 end
 
+local function nearest(row,x,fallback)
+    if not row then return fallback end
+    local best,distance=fallback,math.huge
+    for _,button in ipairs(row) do
+        local delta=math.abs(button.nw_x-x)
+        if delta<distance then best,distance=button,delta end
+    end
+    return best
+end
+
 function Filters:UpdateNavigation()
     if not self.up or not self.down then return end
     self.spinner:SetFocusChangeDir(MOVE_UP,self.up)
     self.spinner:SetFocusChangeDir(MOVE_DOWN,self.tagbuttons[1] or self.down)
-    local function nearest(row,x,fallback)
-        local best,distance=fallback,math.huge
-        for _,button in ipairs(row or {}) do
-            local delta=math.abs(button.nw_x-x)
-            if delta<distance then best,distance=button,delta end
-        end
-        return best
-    end
     local rows=self.tagrows or {}
     local paged=self.pages and #self.pages>1
     for r,row in ipairs(rows) do
@@ -236,7 +214,7 @@ function Filters:UpdateNavigation()
         end
     end
     if paged then
-        for _,button in ipairs({self.prevpage,self.nextpage}) do
+        for _,button in ipairs(self.pagebuttons) do
             local x=button==self.prevpage and -WIDTH or WIDTH
             button:SetFocusChangeDir(MOVE_UP,nearest(rows[1],x,self.spinner))
             button:SetFocusChangeDir(MOVE_DOWN,nearest(rows[2],x,self.down))

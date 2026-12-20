@@ -9,20 +9,28 @@ function M.poll(pc)
     if pc.inst==ThePlayer and pressed and key and not Key.down(key) then pressed,owned=false,false end
 end
 
-function M.world_input(pc)
+local function world_input(pc,require_wand)
     local p=pc.inst
-    return focused and pc.handler and p==ThePlayer and p.HUD and TheFrontEnd:GetActiveScreen()==p.HUD
+    return focused and pc.handler and p==ThePlayer and p.HUD
+        and (not require_wand or Cast.hand(p)~=nil)
+        and TheFrontEnd:GetActiveScreen()==p.HUD
         and pc:UsingMouse() and pc:IsEnabled() and not IsPaused() and p:IsActionsVisible()
         and not p._nw_editing and not p._nw_hud_dragging and not p._nw_binding_capture and not p:HasTag("playerghost")
         and not pc.placer_recipe and not pc.deployplacer and not pc:IsAOETargeting()
         and not p.replica.inventory:GetActiveItem() and not TheInput:GetHUDEntityUnderMouse()
 end
+function M.world_input(pc)
+    return world_input(pc,false)
+end
 local function controller()
     return ThePlayer and ThePlayer.components and ThePlayer.components.playercontroller
 end
 local function intercept(pc)
-    return pc and Binding.ready() and M.world_input(pc) and Cast.hand(pc.inst)~=nil
+    -- Used by every native control poll. With empty hands we don't need a
+    -- screen, world targeting, active item or UI hit test.
+    return pc and Binding.ready() and world_input(pc,true)
 end
+M.wand_input=intercept
 function M.install(env,G)
     if G.TheNet:IsDedicated() then return end
     local input=G.TheInput

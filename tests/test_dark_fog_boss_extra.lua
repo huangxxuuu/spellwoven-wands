@@ -128,9 +128,52 @@ local boxes=0
 package.loaded["nw/dark_fog"].disperse_box=function(_,x,z,w,h)
     assert(x==5 and z==6 and w==2 and h==2);boxes=boxes+1
 end
+local Adapter=require("nw/native_adapter")
+local anim=Adapter.upvalue(fixture,"OnAnimOver",8)
+local original_update=Adapter.upvalue(anim,"OnUpdate",8)
+prefabs.alterguardian_lunar_fissures({OnLoad=fixture})
+assert(Adapter.upvalue(anim,"OnUpdate",8)==original_update,"missing tracking must leave the shared animation untouched")
 fog=false;prefabs.alterguardian_lunar_fissures(fissure);Extra.install_fissure=saved
 assert(fissure:StartTrackingBoss(owner)=="native-tracking" and fissure.tracked==owner)
 assert(fissure:OnLoad()=="native-update" and boxes==0 and pending.pending_coverage)
 fog=true;assert(fissure:OnLoad()=="native-update" and boxes==1 and not pending.pending_coverage)
 fog=false;fissure:OnLoad();assert(boxes==2 and fissure.updates==3,
     "late coverage arms the original fissure batch and later native ticks survive self-clear")
+
+-- A failed second group cannot strand a shared slam callback on the graph.
+local slam,dash=assert(loadstring([[
+    local function DoSlamAOE() return "slam",nil,5,nil end
+    local function DoDashAOE() return "dash" end
+    return function(...) return DoSlamAOE(...) end,function(...) return DoDashAOE(...) end
+]],"@scripts/stategraphs/SGalterguardian_phase4_lunarrift.lua"))()
+local function enter() end
+local states={slam={timeline={}},dash_pre={},dash_loop={timeline={}},dash_pst={}}
+for _,state in pairs(states) do state.onenter=enter end
+for i=1,4 do states.slam.timeline[i]={fn=slam} end
+local sg={states=states}
+local install=hooks.alterguardian_phase4_lunarrift
+local original_slam=Adapter.upvalue(slam,"DoSlamAOE",4)
+local original_dash=Adapter.upvalue(dash,"DoDashAOE",4)
+local function unchanged()
+    assert(Adapter.upvalue(slam,"DoSlamAOE",4)==original_slam)
+    assert(Adapter.upvalue(dash,"DoDashAOE",4)==original_dash)
+    for _,state in pairs(states) do assert(state.onenter==enter and state.onexit==nil) end
+end
+install(sg)
+unchanged()
+for i=1,2 do states.dash_loop.timeline[i]={fn=dash} end
+local setup=debug.setupvalue
+local writes=0
+debug.setupvalue=function(fn,...)
+    writes=writes+1
+    if fn==dash then error("write denied") end
+    return setup(fn,...)
+end
+install(sg)
+debug.setupvalue=setup
+assert(writes==3,"one shared slam write, a denied dash, then one rollback")
+unchanged()
+install(sg)
+assert(Adapter.upvalue(slam,"DoSlamAOE",4)~=original_slam and states.slam.onenter~=enter)
+local results=Adapter.pack(slam({},1,2))
+assert(results.n==4 and results[1]=="slam" and results[3]==5 and results[4]==nil)

@@ -1,4 +1,4 @@
-"""Prepare, commit and publish a reviewed code release to Steam, GitHub and Pages.
+"""Publish a reviewed code release to Steam, GitHub, Pages and Bilibili Toy.
 
 Public notes require explicit human confirmation. Workshop previews, titles,
 descriptions and visibility are never changed by this coordinator.
@@ -21,6 +21,7 @@ import uuid
 import zipfile
 
 from release_console import set_stage
+import release_toy
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r'^version\s*=\s*"(\d+\.\d+\.\d+)"', re.M)
@@ -187,6 +188,8 @@ def prepare(root, config, version, audience, visibility, notes, commit_notes, no
     require(commit_notes.startswith(f'Release v{version}\n\n') and commit_notes.split('\n\n', 1)[1].strip(),
             'Full commit record must begin with Release vVERSION, a blank line and the complete changes.')
     require(visibility == 'preserve', 'Code releases preserve Workshop visibility.')
+    if release_toy.enabled(config, audience):
+        release_toy.target(config)
     checkout = (root / config['export_directory']).resolve()
     require(checkout.is_relative_to((root / 'dist').resolve()), 'Export must be inside dist/.')
     directory = root / 'dist/releases' / version
@@ -229,6 +232,12 @@ def prepare(root, config, version, audience, visibility, notes, commit_notes, no
         for path in sorted((checkout / 'site/public').rglob('*')):
             if path.is_file():
                 archive.write(path, path.relative_to(checkout / 'site/public').as_posix())
+    if release_toy.enabled(config, audience):
+        set_stage('prepare/toy')
+        # Use the exported templates and this release's built site, never site/dist or an older Toy.
+        run([sys.executable, 'tools/build_toy.py', '--guide', site_zip,
+             '--output', directory / release_toy.package_name(version), '--version', version], checkout)
+        set_stage('prepare/freeze')
     (directory / 'notes.txt').write_text(notes, encoding='utf-8')
     (directory / 'commit.txt').write_text(commit_notes, encoding='utf-8')
     (directory / 'workshop.vdf').write_text(make_vdf(config, directory, notes), encoding='utf-8')
@@ -333,6 +342,12 @@ def validate_release(directory, state):
     validate_checkout(checkout, config)
     verify_hashes(checkout, state['source_hashes'])
     verify_hashes(directory, state['artifact_hashes'])
+    if state['audience'] == 'public' and 'tools/release_config.json' in state['source_hashes']:
+        exported = read_json(checkout / 'tools/release_config.json')
+        require(config.get('bilibili_toy') == exported.get('bilibili_toy'),
+                'Toy target differs from the frozen release configuration.')
+    if release_toy.enabled(config, state['audience']):
+        release_toy.validate_snapshot(directory, state)
     content_files = {p.relative_to(directory).as_posix() for p in (directory / 'content').rglob('*') if p.is_file()}
     require(content_files == {p for p in state['artifact_hashes'] if p.startswith('content/')},
             'Unexpected files in the frozen Steam content directory.')
@@ -385,13 +400,17 @@ def publish(directory, state, args):
         # Public Pages must already be deliberately enabled by the owner.
         pages = gh_json('api', f'repos/{repo}/pages')
         require(pages.get('build_type') == 'workflow', 'Configure GitHub Pages to use GitHub Actions first.')
+    toy = release_toy.enabled(config, state['audience'])
+    if toy and getattr(args, 'resume', None) and 'toy' not in state['steps'] and not state.get('pending', {}).get('toy'):
+        set_stage('publish/toy-preflight')
+        release_toy.preflight(config)
 
     def step(name, action):
         set_stage('publish/' + name)
         if name not in state['steps']:
             state['steps'][name] = action() or True
-            if name == 'pages':
-                state.get('pending', {}).pop('pages', None)
+            if name in ('pages', 'toy'):
+                state.get('pending', {}).pop(name, None)
             save(state_path, state)
 
     require(git(checkout, 'rev-parse', 'HEAD') == state['steps']['commit'], 'Checkout no longer matches the release commit.')
@@ -426,12 +445,16 @@ def publish(directory, state, args):
         step('steam', lambda: steam_upload(executable, args.steam_user, directory, config, state['steam_visibility']))
     if state['audience'] == 'public':
         step('pages', lambda: pages_deploy(config, state['steps']['commit'], journal=state, state_path=state_path))
+        if toy:
+            step('toy', lambda: release_toy.deploy(directory, state, lambda: save(state_path, state)))
     else:
         step('pages', lambda: 'Private mode: website ZIP attached to private GitHub release; no Pages deployment.')
     step('github_release', lambda: run(['gh', 'release', 'edit', tag, '--repo', repo, '--draft=false',
                                       '--prerelease=' + str(state['audience'] == 'private').lower()]).returncode == 0)
     print(f'Complete: https://github.com/{repo}/releases/tag/{tag}\n'
           f'Steam: https://steamcommunity.com/sharedfiles/filedetails/?id={config["publishedfileid"]}', flush=True)
+    if toy:
+        print('Bilibili Toy: ' + config['bilibili_toy']['url'], flush=True)
 
 
 def native_upload(directory, dll=None):
@@ -548,7 +571,11 @@ def execute(args):
         state = read_json(directory / 'state.json')
         require(state['version'] == args.resume, 'Frozen state version differs from the requested resume version.')
         if args.mode == 'plan':
-            print(json.dumps({k: state[k] for k in ('version', 'audience', 'steps')}, ensure_ascii=False, indent=2))
+            plan = {k: state[k] for k in ('version', 'audience', 'steps')}
+            if release_toy.enabled(state.get('config', {}), state['audience']):
+                plan['toy_url'] = state['config']['bilibili_toy']['url']
+                plan['pending_toy'] = state.get('pending', {}).get('toy')
+            print(json.dumps(plan, ensure_ascii=False, indent=2))
             return
         require(args.audience == state['audience'], 'Resume requires the same audience as preparation.')
         if args.mode == 'commit':
@@ -562,11 +589,17 @@ def execute(args):
         return
     require(args.mode in ('plan', 'all', 'prepare'), 'Commit/publish requires --resume VERSION after preparation.')
     version = next_version(current_version(ROOT), args.version, args.bump)
+    # A Toy login failure can precede version mutation. Do not suggest resuming
+    # the previous, already published snapshot when the user chose --bump.
+    args.version = version
     if args.mode == 'plan':
+        toy_plan = ('Update existing read-only Toy: ' + release_toy.target(config)['url']
+                    if release_toy.enabled(config, args.audience) else 'No Bilibili Toy upload.')
         print(f'PLAN {current_version(ROOT)} -> {version}; {args.audience}\n'
               'Review complete changes -> user approves public notes -> prepare version/files/tests -> commit full record -> publish\n'
-              'After approval, --mode all runs these stages and verifies the final GitHub/Pages result.\n'
-              'Publish: Git push/tag + GitHub Release + Steam content/changenote/version tag + Pages (public only).\n'
+              'Publish: Git push/tag -> GitHub draft -> Steam content/changenote/version tag -> Pages (public only).\n'
+              f'{toy_plan}\n'
+              'Then publish the GitHub Release and verify the applicable remote results.\n'
               'Workshop preview, title, description and visibility are preserved. No files or services changed.')
         return
     require(args.notes_approved and args.notes_file and args.commit_file,
@@ -578,6 +611,9 @@ def execute(args):
     set_stage('authentication/GitHub')
     with github_auth():
         check_audience(args.audience, 'preserve', gh_json('repo', 'view', config['repository'], '--json', 'visibility'))
+        if args.mode == 'all' and release_toy.enabled(config, args.audience):
+            set_stage('authentication/Toy')
+            release_toy.preflight(config)
         directory, state = prepare(ROOT, config, version, args.audience, 'preserve', notes, commit_notes, notes_approved=True)
         if args.mode == 'all':
             return finish_all(directory, state, args)

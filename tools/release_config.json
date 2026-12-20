@@ -12,5 +12,10 @@
     "english": {"title": "Spellwoven Wands", "description": "docs/Steam创意工坊介绍.en.txt"}
   },
   "description_omit_headings": ["遇到 Bug 时，请这样取日志"],
-  "site_url": "https://huangxxuuu.github.io/spellwoven-wands/"
+  "site_url": "https://huangxxuuu.github.io/spellwoven-wands/",
+  "bilibili_toy": {
+    "id": "65905694356480",
+    "author_mid": "69921432",
+    "url": "https://www.bilibili.com/toy/spellwoven-wands/index.html"
+  }
 }

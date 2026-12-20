@@ -2,54 +2,24 @@
 -- One clock covers all detached game pieces, including late ground ripples.
 local Budget = require("nw/trail_budget")
 local Glow = require("nw/projectile_glow")
+local Sprite = require("nw/local_sprite")
 local M = {}
 
 local function create(bank, o)
-    local fx = CreateEntity()
-    fx.entity:AddTransform()
-    fx.entity:AddAnimState()
-    fx.entity:SetCanSleep(false)
-    fx:AddTag("FX")
-    fx:AddTag("NOCLICK")
-    fx.persists = false
+    local fx = Sprite.create(bank, bank, o.ground, o.sort_offset or (o.ground and -2 or -1))
     local a = fx.AnimState
-    a:SetBank(bank)
-    a:SetBuild(bank)
-    a:SetOrientation(o.ground and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.BillBoard)
-    a:SetFinalOffset(o.sort_offset or (o.ground and -2 or -1))
-    if o.ground then a:SetLayer(LAYER_BACKGROUND) end
     a:PlayAnimation(o.anim, true)
     a:Pause()
     return fx
 end
 
 local function place(part, x, y, z, width, alpha, o, age, now, ambient)
-    local fx = part.fx
-    local a = fx.AnimState
-    fx.Transform:SetPosition(x, y, z)
+    local angle
+    if o.angle or o.spin then angle = (o.angle or 0) + (o.spin or 0) * age end
+    Sprite.place(part, x, y, z, width, width * (o.depth or 1), o.ground, angle)
     local light = Glow.strength_at(part, x, y, z, now, ambient)
-    -- Charcoal smoke takes the scene's own light, without an emissive boost.
-    a:SetLightOverride(o.unlit and 0 or light * (o.light or 1))
-    local tint = o.tint
-    if tint then
-        a:SetMultColour(tint[1], tint[2], tint[3], alpha * light)
-    else
-        a:SetMultColour(1, 1, 1, alpha * light)
-    end
-    a:SetScale(width, width * (o.depth or 1))
-    if o.angle or o.spin then
-        local angle = (o.angle or 0) + (o.spin or 0) * age
-        if o.ground then
-            fx.Transform:SetRotation(angle)
-        else
-            -- Billboards ignore world yaw. The pre-rotated drawing has 32 poses.
-            local index = math.floor(-angle * 32 / 360 + .5) % 32
-            if index ~= part.pose then
-                a:SetTime((index+.1) / 30)
-                part.pose = index
-            end
-        end
-    end
+    -- Charcoal smoke receives scene light without an emissive boost.
+    Sprite.colour(part, o.unlit and 0 or light * (o.light or 1), alpha * light, o.tint)
 end
 
 local function drop(part)
@@ -79,17 +49,12 @@ function M.ground(s, o)
     place(part, s.x, 0, s.z, s.scale * o.scale, o.alpha or 1, o, 0, s.time, s.ambient)
 end
 
+local Pool=require("nw/visual_pool")
 local function discard(part)
     drop(part)
     if part.counter then part.counter.count = part.counter.count-1 end
     local pool = part.pool
-    local last = pool.items[#pool.items]
-    pool.items[part.index], last.index = last, part.index
-    pool.items[#pool.items] = nil
-    if #pool.items == 0 and pool.task then
-        pool.task:Cancel()
-        pool.world._nw_flight_ornaments = nil
-    end
+    Pool.remove(pool,pool.items,part)
 end
 
 local function draw(part, now, ambient)
@@ -128,14 +93,13 @@ function M.emit(s, o, x, y, z, age)
     if born + o.life <= s.time then return end
     local pool = TheWorld._nw_flight_ornaments
     if not pool then
-        pool = {world=TheWorld, items={}, task=TheWorld:DoPeriodicTask(FRAMES, update)}
-        TheWorld._nw_flight_ornaments = pool
+        pool = Pool.start(TheWorld,"_nw_flight_ornaments",{items={}},FRAMES,update)
     end
     local part = {bank=s.config.bank, born=born, options=o, width=o.scale*s.scale,
-        x=x+(o.x or 0), y=y+(o.y or 0), z=z+(o.z or 0), pool=pool, index=#pool.items+1,
+        x=x+(o.x or 0), y=y+(o.y or 0), z=z+(o.z or 0),
         counter=s.decorations}
     if part.counter then part.counter.count = part.counter.count+1 end
-    pool.items[part.index] = part
+    Pool.add(pool,pool.items,part)
     Budget.track(part, born, discard)
     draw(part, s.time, s.ambient)
 end

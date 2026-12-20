@@ -168,8 +168,9 @@ end
 
 function M.start(inst,id,p,loading)
     if not profiles[id] then return end
+    local c=require("nw/spell_components").of(p)
     inst._nw_field_stages={id=id,size=Size.factor(p),radius=p.radius or 1,
-        count=id=="guard_ring" and 2 or id=="vital_ring" and 20 or 0,
+        count=c.guard and c.guard.capacity or id=="vital_ring" and 20 or 0,
         started=GetTime(),seq=0,seed=(inst.GUID or 0)%65535+1}
     local s=inst._nw_field_stages
     if layered[id] then s.duration=require("nw/field_effects").time(p,layered[id]) end

@@ -12,5 +12,5 @@ return {
         cloud_lifetime=2.55,ring_lifetime=2,ring_contact_interval=.5,ring_half_width_ratio=.05},
     vortex={min_distance=.25,max_step=1,lifetime=.4,scan_interval=.1},moon_fall={delay=.8},
     ground={sample_distance=.2,refine_steps=10,shore_padding=.001},
-    shot={min_range=30},attached={height=.6,interval=.15},
+    attached={height=.6,interval=.15},
 }

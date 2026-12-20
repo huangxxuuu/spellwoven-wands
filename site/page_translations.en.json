@@ -448,5 +448,22 @@
   "调整了暗雾的法力消耗和持续时间，增加了再次生效前的冷却时间。": "Adjusted Dark Mist’s mana cost and duration and added a cooldown before it can affect the same target again.",
   "提高了弹速上限，让加速效果更明显。": "Raised the projectile speed cap to make Speed Up more noticeable.",
   "1.0.19 · 新法术与平衡调整": "1.0.19 · New spells and balance changes",
-  "下载 1.0.19 与离线资料站": "Download 1.0.19 and the offline field guide"
+  "下载 1.0.19 与离线资料站": "Download 1.0.19 and the offline field guide",
+  "1.0.20 · 界面更新与施法优化": "1.0.20 · Interface and spellcasting improvements",
+  "法杖面板、物品提示、配方筛选和容器等界面换上了深色木框与金色装饰。": "The wand panel, item tooltips, recipe filters and containers now share a dark wood and gold design.",
+  "入门向导改用建筑图文，与个人设置、全局性能设置共用同一个窗口，切换时外框保持不动。": "The illustrated guide and both settings tabs now share one window that stays in place as you switch tabs.",
+  "略微加高法杖面板，缩小法术格间距，放大向导按钮文字并将按钮移至左侧。": "Made the wand panel slightly taller, tightened spell slot spacing and moved the Guide button to the left with a larger label.",
+  "法力条长度随法力上限变化，优先居中，格子较少时面板会自动加宽以容纳顶部控件。": "The mana bar scales with maximum mana and stays centered when space allows, with narrower panels expanding to fit the controls.",
+  "游戏内的中文资料站入口现已指向 B 站手册。": "The in-game field guide link now opens Bilibili when playing in Chinese.",
+  "双弹电弧可在同批投射物之间或同批场地之间持续连线。": "Twin Arc now maintains links between projectiles or between fields from the same batch.",
+  "修复满法力时无法重新装填和读档后抽不到主动卡的问题。": "Fixed cases where wands could not reload at full mana or draw active cards after loading a save.",
+  "优化施法预览、抽牌、载荷触发和冷却计算，改进护卫环拦截与移动场地的命中判定。": "Optimized cast previews, card draws, payload triggers and cooldown calculations, and improved Guard Ring interception and hit detection for moving fields.",
+  "单次施法与后续载荷合计最多触发 1024 次瞬发效果，旋流四星的碎片和闪回锚点分别计入弹体和限时场地上限。": "Each cast and its payloads share a limit of 1,024 instant effects, with Rock Shards fragments counting toward the projectile limit and Return anchors toward the timed field limit.",
+  "减少弹体、场地、暗雾、光束、电弧和粒子特效的运行开销，并降低空闲法杖、配方筛选与图鉴统计的性能消耗。": "Reduced the cost of projectiles, fields, Dark Mist, beams, arcs and particles, as well as idle wands, recipe filtering and spell archive tracking.",
+  "修复部分法术启动失败后残留弹体、场地或继续占用名额的问题。": "Fixed failed spells leaving projectiles or fields behind or continuing to count toward limits.",
+  "修复法杖换卡、退卡及背包已满时的移卡异常，避免分解时物品发生变化或产物生成失败造成损失。": "Fixed card swaps and returns, including moves with a full inventory, and prevented item loss when ingredients change or recycling fails.",
+  "修复卡牌编号缺失、重复和冷却时间存档异常，读档时保留无法识别的法杖与卡牌数据。": "Fixed missing or duplicate card IDs and saved cooldowns, and preserved data for unrecognized wands and cards when loading saves.",
+  "修复首领奖励掉落和保底领取异常，重选角色时保留施法按键、法术图鉴和保底记录。": "Fixed boss drops and guaranteed rewards, and preserved cast key bindings, spell archive progress and guaranteed reward records when changing characters.",
+  "改进跨世界设置同步，固定法术卡的网络编号，请将主世界、洞穴和客户端更新至同一版本。": "Improved settings sync across shards and stabilized card network IDs. Update the surface, caves and all clients to the same version.",
+  "下载 1.0.20 与离线资料站": "Download 1.0.20 and the offline field guide"
 }

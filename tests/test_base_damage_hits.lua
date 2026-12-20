@@ -9,7 +9,6 @@ package.loaded["nw/spell_effects"]={direct=function(_,_,p) hits[#hits+1]=p.damag
     native_hit=function() end,fx=function() return {SetSpan=function() end} end}
 package.loaded["nw/balance_damage"]={attack=function(_,_,_,n,_,_,sp) hits[#hits+1]=n;hits.planar=sp.planar end}
 package.loaded["nw/executor"]={execute=function(plan) shots[#shots+1]=plan.blocks[1].projectiles[1] end}
-package.loaded["nw/geometry"]={hit=function() return true end}
 GetTime=function() return 0 end
 local H=require("nw/expanded_hits")
 local function close(a,b) assert(math.abs(a-b)<1e-7,tostring(a).." ~= "..tostring(b)) end

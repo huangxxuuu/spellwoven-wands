@@ -11,7 +11,7 @@ CONVERTER = Path("E:/SteamLibrary/steamapps/common/Don't Starve Mod Tools/mod_to
 
 def build():
     source = ROOT / "docs/previews/spark-six/tail-3x48.png"
-    output = ROOT / "mod/fx/nw_spark_vfx_tail.tex"
+    output = ROOT / "outputs/legacy_fx/nw_spark_vfx_tail.tex"
     output.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(source) as strip, TemporaryDirectory() as temp:
         # Keep the source pixels centered in a power-of-two texture.

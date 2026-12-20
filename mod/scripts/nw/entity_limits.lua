@@ -1,13 +1,33 @@
 local C=require("nw/constants/performance")
 local Ledger=require("nw/budget")
+local Components=require("nw/spell_components")
 local M={projectiles=0,fields=0,permanent_fields=0}
 local ledgers={projectiles=Ledger.new(math.huge,math.huge),fields=Ledger.new(math.huge,math.huge),
     permanent_fields=Ledger.new(math.huge,math.huge)}
 local records,permanent_queue={},{}
 function M.category(p)
+    -- An instant recall leaves a timed anchor. This also recognizes stored
+    -- payloads compiled before anchors participated in live accounting.
+    if p.kind=="instant" then
+        if Components.of(p).instant=="recall" then return "fields" end
+        return nil
+    end
     if p.kind~="field" and p.kind~="note" then return "projectiles" end
-    if p.id=="crystal_mine" or p.id=="sleep_crystal" or p.id=="payload_egg" then return "permanent_fields" end
-    return "fields"
+    return Components.of(p).permanent and "permanent_fields" or "fields"
+end
+function M.spawn(owner,kind,name,owner_key)
+    local release=M.acquire(owner,kind,nil,owner_key)
+    if not release then return end
+    -- A prefab constructor can throw as well as return nil. Report both to
+    -- the executor so it can roll back the rest of the prepared batch.
+    local ok,entity=pcall(SpawnPrefab,name)
+    if not ok or not entity then
+        release()
+        if not ok then print("[NW] Failed to spawn "..name..": "..tostring(entity)) end
+        return nil,nil,"SPAWN_FAILED"
+    end
+    M.bind(entity,release)
+    return entity,release
 end
 local function unlink(record)
     local queue=record.queue
@@ -30,11 +50,11 @@ function M.key(owner)
     return owner and type(owner.userid)=="string" and owner.userid~="" and owner.userid
         or tostring(owner and owner.GUID or "neutral")
 end
-function M.acquire(owner,kind,loading)
+function M.acquire(owner,kind,loading,owner_key)
     local ledger=ledgers[kind]
-    local player_cap,shard_cap=ledger.per_player,ledger.per_shard
-    local key=M.key(owner)
+    local key=owner_key or M.key(owner)
     if kind=="permanent_fields" and not loading then
+        local shard_cap=ledger.per_shard
         while ledger.used>=shard_cap do
             local oldest=permanent_queue.head
             if not oldest then return end
@@ -44,16 +64,18 @@ function M.acquire(owner,kind,loading)
             require("nw/limit_feedback").limited(owner)
         end
     end
-    if loading then ledger.per_player,ledger.per_shard=math.huge,math.huge end
-    local token=ledger:reserve(key,1)
-    ledger.per_player,ledger.per_shard=player_cap,shard_cap
-    if not token then require("nw/limit_feedback").limited(owner);return end
-    ledger:activate(token,1)
-    local done=false
-    local record={owner=key,kind=kind}
+    local refund=ledger:acquire(key,loading)
+    if not refund then require("nw/limit_feedback").limited(owner);return end
+    if kind~="permanent_fields" then return refund end
+    -- Only permanent entities need an ordering record and removal from a
+    -- queue. Projectiles and timed fields retain just the refund callback.
+    local record={}
     local function release()
-        if done then return end
-        done=true;unlink(record);records[record.release]=nil;ledger:release(token,1,false)
+        if not record then return end
+        unlink(record)
+        records[record.release]=nil
+        record=nil
+        refund()
     end
     record.release=release;records[release]=record
     return release
@@ -61,7 +83,7 @@ end
 function M.bind(inst,release,order)
     inst._nw_live_budget=release
     local record=records[release]
-    if record and record.kind=="permanent_fields" and not record.queue then
+    if record and not record.queue then
         local world=TheWorld
         if type(order)~="number" or order~=order or order==math.huge or order<0 then order=nil end
         world._nw_placement_order=math.max(world._nw_placement_order or 0,order or 0)
@@ -69,7 +91,11 @@ function M.bind(inst,release,order)
         record.inst,record.order=inst,order;inst._nw_permanent_order=order
         local queue=permanent_queue
         local previous=queue.tail
-        while previous and previous.order>order do previous=previous.prev end
+        if queue.head and order<queue.head.order then
+            previous=nil
+        else
+            while previous and previous.order>order do previous=previous.prev end
+        end
         local following
         if previous then following=previous.next else following=queue.head end
         record.queue,record.prev,record.next=queue,previous,following

@@ -126,8 +126,40 @@ e=cast("scatter_timer","chain")
 local queued={}
 for _,o in ipairs(objects) do o.x=18;P.step(o,1.2,{},queued) end
 assert(#blasts==0 and E.stats()==0)
-for group,t in pairs(queued) do group.timer_queued=nil;t.fire(t.x,t.z,t.dx,t.dz) end
+T.flush(queued)
 assert(#blasts==3 and E.stats()==0)
+for _,o in ipairs(objects) do assert(not o._shot.group.timer_queued) end
+-- A better lane updates the first slot. Equal and worse lanes neither move
+-- nor duplicate it, even when another group has already joined the queue.
+do
+    local order={}
+    local a,b={child=2},{child=2}
+    local function queue(g,rank,x)
+        local s={group=g,timer_rank=rank,dx=x,dz=-x,fire=function(px,pz,dx,dz)
+            assert(not g.timer_queued and px==x and pz==1 and dx==x and dz==-x)
+            order[#order+1]=x
+        end}
+        T.timer(s,x,1,queued)
+    end
+    queue(a,3,10);queue(b,1,20);queue(a,0,30);queue(a,0,40);queue(a,2,50)
+    T.flush(queued)
+    assert(#order==2 and order[1]==30 and order[2]==20 and next(queued)==nil)
+end
+-- The actual world tick steps in reverse registration order. Independent
+-- scatter payloads must keep that order even after their carriers expire.
+do
+    local old_time,old_tick,old_frames=GetTime,TheWorld.DoPeriodicTask,FRAMES
+    local tick
+    FRAMES=1/30
+    TheWorld.DoPeriodicTask=function(_,_,fn) tick=fn;return {Cancel=function() end} end
+    GetTime=function() return 1.2 end
+    cast("scatter_timer","chain")
+    for i,o in ipairs(objects) do o.x=i*12;P.add(o) end
+    tick(TheWorld)
+    assert(#blasts==3 and blasts[1].x>blasts[2].x and blasts[2].x>blasts[3].x)
+    assert(E.stats()==0 and #TheWorld._nw_projectiles.items==0)
+    GetTime,TheWorld.DoPeriodicTask,FRAMES=old_time,old_tick,old_frames
+end
 -- Optional range exhaustion is a normal end; administrative Remove stays silent.
 local oldrange=Limits.range;Limits.range=5
 e=cast("arrow_hit","chain");e.x=10;P.step(e,.2,{})

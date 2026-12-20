@@ -5,36 +5,51 @@ local RNG=require("nw/rng")
 local Visual=require("nw/visual")
 local Balance=require("nw/balance")
 local M={sanity_conversion=C.sanity_conversion}
-local distributions={}
+local distributions={[false]={},[true]={}}
 
 function M.sanity_conversion_for(stats)
     local base=stats and stats.sanity_conversion or M.sanity_conversion
     return base*(Balance.is_balanced() and C.balance.sanity_conversion_mult or 1)
 end
 
-local function sample(rng,tier,kind,key)
-    local cachekey=tier..":"..kind..":"..key..":"..tostring(Balance.is_balanced())
-    local dist=distributions[cachekey]
-    if not dist then
-        local lo,hi,centre,sigma,step=R.distribution(tier,kind,key)
-        dist={total=0}
-        for i=math.ceil(lo/step-C.distribution.epsilon),math.floor(hi/step+C.distribution.epsilon) do
-            local value=math.floor(i*step*C.distribution.precision+.5)/C.distribution.precision
-            dist.total=dist.total+math.exp(-.5*((value-centre)/sigma)^2)
-            dist[#dist+1]={value,dist.total}
-        end
-        assert(#dist>0 and dist.total>0,"empty wand distribution")
-        distributions[cachekey]=dist
+local function build_distribution(tier,kind,key)
+    local lo,hi,centre,sigma,step=R.distribution(tier,kind,key)
+    local values,thresholds,total={},{},0
+    -- Round each candidate before adding its weight, in the original order.
+    for i=math.ceil(lo/step-C.distribution.epsilon),math.floor(hi/step+C.distribution.epsilon) do
+        local value=math.floor(i*step*C.distribution.precision+.5)/C.distribution.precision
+        total=total+math.exp(-.5*((value-centre)/sigma)^2)
+        local index=#values+1
+        values[index],thresholds[index]=value,total
     end
+    assert(#values>0 and total>0,"empty wand distribution")
+    return {values=values,thresholds=thresholds,total=total}
+end
+
+local function sample(rng,tier,kind,key)
+    local mode=distributions[Balance.is_balanced()]
+    local profiles=mode[tier]
+    if not profiles then profiles={};mode[tier]=profiles end
+    local stats=profiles[kind]
+    if not stats then stats={};profiles[kind]=stats end
+    local dist=stats[key]
+    if not dist then dist=build_distribution(tier,kind,key);stats[key]=dist end
     local pick=rng:next()*dist.total
-    for _,row in ipairs(dist) do if pick<row[2] then return row[1] end end
-    return dist[#dist][1]
+    -- Strict upper bound skips zero-weight and equal thresholds. The last
+    -- candidate is also the original fallback when no threshold is greater.
+    local thresholds=dist.thresholds
+    local low,high=1,#thresholds
+    while low<high do
+        local mid=math.floor((low+high)/2)
+        if pick<thresholds[mid] then high=mid else low=mid+1 end
+    end
+    return dist.values[low]
 end
 local function draw_count(rng,profile,capacity)
-    local total=0
-    for i=1,math.min(capacity,C.distribution.max_draw) do total=total+profile.draw[i] end
+    local total,last=0,math.min(capacity,C.distribution.max_draw)
+    for i=1,last do total=total+profile.draw[i] end
     local pick=rng:next()*total
-    for i=1,math.min(capacity,C.distribution.max_draw) do
+    for i=1,last do
         pick=pick-profile.draw[i]
         if pick<0 then return i end
     end

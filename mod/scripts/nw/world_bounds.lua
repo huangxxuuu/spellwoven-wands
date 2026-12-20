@@ -1,9 +1,26 @@
 local C=require("nw/constants/world_bounds")
 local Limits=require("nw/spell_limits")
+local Registry=require("nw/cleanup_registry")
 local M={}
 local MARGIN=C.margin
 local wall_tiles
 local function playable(map,x,z) return map:IsAboveGroundAtPoint(x,0,z,true) end
+
+-- Only the order of geometry probes is shared. Coastlines, docks and walls
+-- can change, so tile contents and the result of each probe stay live.
+local offsets,offset_reach
+local function nearest_first(reach)
+    if reach==offset_reach then return offsets end
+    local list={}
+    for dx=-reach,reach do
+        for dz=-reach,reach do
+            list[#list+1]={dx=dx,dz=dz,distance=dx*dx+dz*dz}
+        end
+    end
+    table.sort(list,function(a,b) return a.distance<b.distance end)
+    offsets,offset_reach=list,reach
+    return list
+end
 
 function M.outside(x,z)
     if not Limits.boundary_cleanup then return false end
@@ -23,8 +40,9 @@ function M.outside(x,z)
     local tx,tz=map:GetTileCoordsAtPoint(x,0,z)
     local reach=math.ceil(MARGIN/scale)+1
     local w,h=map:GetSize()
-    for ix=math.max(0,tx-reach),math.min(w-1,tx+reach) do
-        for iz=math.max(0,tz-reach),math.min(h-1,tz+reach) do
+    for _,offset in ipairs(nearest_first(reach)) do
+        local ix,iz=tx+offset.dx,tz+offset.dz
+        if ix>=0 and ix<w and iz>=0 and iz<h then
             local cx,_,cz=map:GetTileCenterPoint(ix,iz)
             local dx,dz=math.max(0,math.abs(cx-x)-scale/2),math.max(0,math.abs(cz-z)-scale/2)
             if dx*dx+dz*dz<MARGIN*MARGIN and playable(map,cx,cz) then return false end
@@ -37,6 +55,7 @@ function M.clip(x,z,nx,nz)
     if not Limits.boundary_cleanup then return end
     if M.outside(x,z) then return 0 end
     local dx,dz=nx-x,nz-z
+    if dx==0 and dz==0 then return end
     local steps=math.max(1,math.ceil(math.sqrt(dx*dx+dz*dz)*C.clip_steps_per_unit))
     for i=1,steps do
         local hi=i/steps
@@ -57,7 +76,9 @@ local function tick(world)
         if inst:IsValid() then
             local x,_,z=inst.Transform:GetWorldPosition()
             if x~=previous.x or z~=previous.z then
-                if M.clip(previous.x,previous.z,x,z) then inst:Remove()
+                -- Disabled watches still sample the preceding frame. Otherwise
+                -- resuming could sweep across the entire disabled interval.
+                if Limits.boundary_cleanup and M.clip(previous.x,previous.z,x,z) then inst:Remove()
                 else previous.x,previous.z=x,z end
             end
         end
@@ -66,6 +87,7 @@ end
 
 function M.watch(inst)
     inst._nw_boundary_candidate=true
+    Registry.add(TheWorld,"boundary_cleanup",inst)
     if not Limits.boundary_cleanup
         or not TheWorld.Map or not TheWorld.Map.IsAboveGroundAtPoint then return true end
     local x,_,z=inst.Transform:GetWorldPosition()
@@ -81,5 +103,8 @@ function M.watch(inst)
     end)
     if not pool.task then pool.task=TheWorld:DoPeriodicTask(FRAMES,tick) end
     return true
+end
+function M.refresh(world,enabled)
+    Registry.refresh(world,"boundary_cleanup",enabled and M.watch or nil)
 end
 return M

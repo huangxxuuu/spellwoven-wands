@@ -1,13 +1,23 @@
 local M={}
 function M.start(x,z)
-    local found
-    for offset=30,70 do
-        if TheWorld.Map:IsPassableAtPoint(x+offset,0,z) and TheWorld.Map:IsPassableAtPoint(x+offset+3,0,z)
-            and #TheSim:FindEntities(x+offset+1.5,0,z,4,nil,{"INLIMBO","FX"},{"_combat","wall","structure"})==0 then
-            x=x+offset;found=true;break
+    -- Keep the offline egg out of the live spell lab's eastbound firing
+    -- lane. A curved timed arrow can otherwise open it during the 121s wait.
+    local function placement()
+        for distance=42,90,3 do
+            for _,side in ipairs({1,-1}) do
+                local pz=z+distance*side
+                for shift=0,60,3 do
+                    local px=x+shift
+                    if TheWorld.Map:IsPassableAtPoint(px,0,pz) and TheWorld.Map:IsPassableAtPoint(px+3,0,pz)
+                        and #TheSim:FindEntities(px+1.5,0,pz,4,nil,{"INLIMBO","FX"},{"_combat","wall","structure"})==0 then
+                        return px,pz
+                    end
+                end
+            end
         end
     end
-    assert(found,"NW_PERSIST: no fixture ground")
+    x,z=placement()
+    assert(x,"NW_PERSIST: no fixture ground")
     local Executor=require("nw/executor")
     local Compiler=require("nw/compiler")
     local owner=SpawnPrefab("wilson")
@@ -50,7 +60,7 @@ function M.start(x,z)
             local target=SpawnPrefab("nw_target_dummy");target.Transform:SetPosition(x+2,0,z)
             local can_target=owner.components.combat.CanTarget
             owner.components.combat.CanTarget=function(combat,e) return e==target and can_target(combat,e) end
-            assert(egg and egg._nw_stored.payload.blocks[1].projectiles[1].damage==32)
+            assert(egg and egg._nw_stored.payload.blocks[1].projectiles[1].damage==34)
             local outsider=SpawnPrefab("wilson");outsider.Transform:SetPosition(x+.4,0,z)
             outsider.components.combat.CanTarget=function(_,e) return e==target or e==egg end
             outsider.components.combat:DoAttack(egg)
@@ -61,7 +71,7 @@ function M.start(x,z)
             end
             assert(attributed,"NW_PERSIST: payload did not belong to outsider")
             TheWorld:DoTaskInTime(1.5,function()
-                assert(math.abs(target.components.health.currenthealth-968)<.03,"NW_PERSIST: restored payload hp="..target.components.health.currenthealth)
+                assert(math.abs(target.components.health.currenthealth-966)<.03,"NW_PERSIST: restored payload hp="..target.components.health.currenthealth)
                 assert(Executor.stats()==0,"NW_PERSIST: reservation leak")
                 target:Remove();owner:Remove();outsider:Remove()
                 print("NW_PERSISTENT_FIELDS_PASS: 121s + offline retention, native save/restore, reconnect ownership and modified payload")

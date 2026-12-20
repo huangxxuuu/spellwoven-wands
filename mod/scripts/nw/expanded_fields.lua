@@ -1,32 +1,30 @@
 local C=require("nw/constants/field_runtime")
+local Components=require("nw/spell_components")
 local Effects=require("nw/spell_effects")
 local Target=require("nw/targeting")
-local Hits=require("nw/expanded_hits")
 local Stored=require("nw/persistent_fields")
+local Field=require("nw/field_effects")
+local Area=require("nw/field_area")
+local Stages=require("nw/field_stages")
+local Size=require("nw/projectile_size")
 local M={}
 
 function M.can_break(inst,actor)
     if not inst._nw_break then return false end
-    if inst._nw_stored and (inst._nw_stored.p.id=="payload_egg" or inst._nw_stored.p.id=="sleep_crystal"
-        or inst._nw_stored.p.id=="crystal_mine") then return true end
-    local owner=inst._nw_stored and Stored.owner(inst) or inst._nw_owner
-    return actor==owner and actor~=nil
+    if inst._nw_stored then return true end
+    return actor~=nil and actor==inst._nw_owner
 end
 
-local function targets(owner,x,z,r,flags,options)
-    local list=Target.query(owner,x,z,r,flags,options)
-    table.sort(list,function(a,b)
-        local da,db=a:GetDistanceSqToPoint(x,0,z),b:GetDistanceSqToPoint(x,0,z)
-        return da<db or da==db and a.GUID<b.GUID
-    end)
-    return list
+local function health(inst,amount,invincible)
+    inst:AddComponent("health")
+    inst.components.health:SetMaxHealth(amount)
+    if invincible then inst.components.health:SetInvincible(true) end
+    inst:AddComponent("combat")
 end
 
 function M.attackable(inst)
     inst:AddComponent("inspectable")
-    inst:AddComponent("health");inst.components.health:SetMaxHealth(C.attackable_health)
-    inst.components.health:SetInvincible(true)
-    inst:AddComponent("combat")
+    health(inst,C.attackable_health,true)
     local function struck(_,data)
         if M.can_break(inst,data and data.attacker) then inst._nw_break(data and data.attacker,true) end
     end
@@ -39,8 +37,22 @@ function M.attackable(inst)
     end)
 end
 
-function M.sound(owner,x,z,id,shift,beats)
-    local sound,params,duration=require("nw/arsenal").tone(id,shift,beats)
+function M.install(inst,c)
+    inst.persists=c.permanent or false
+    if c.permanent then Stored.install(inst) end
+    if c.breakable then M.attackable(inst) end
+    if c.follower_health then
+        inst:AddComponent("inspectable")
+        health(inst,c.follower_health)
+        inst.components.health.nofadeout=true
+        inst:AddComponent("follower")
+        inst:ListenForEvent("death",inst.Remove)
+    end
+    inst.Launch=M.launch
+end
+
+function M.sound(owner,x,z,note,shift,beats)
+    local sound,params,duration=require("nw/arsenal").tone(note,shift,beats)
     if not sound then return false end
     local fx=Effects.fx("nw_note_sound",x,z)
     if fx then
@@ -51,256 +63,193 @@ function M.sound(owner,x,z,id,shift,beats)
     return false
 end
 
-local Field=require("nw/field_effects")
-local Stages=require("nw/field_stages")
-local limits=require("nw/spell_limits")
-local function finish(inst) Stages.finish(inst);inst:Remove() end
-local function stop(inst,time) inst:DoTaskInTime(time,finish) end
+local function finish(s)
+    local inst=s.inst
+    if not inst:IsValid() or s.closing then return end
+    s.closing=true
+    Stages.finish(inst)
+    if inst.FinishField then inst:FinishField() else inst:Remove() end
+end
 
-local function crystal(inst,owner,p,x,z)
-    inst._nw_break=function(triggerer,attacked)
-        if inst._nw_spent then return end
-        local owner=Stored.owner(inst)
-        local x,_,z=inst.Transform:GetWorldPosition()
-        if not owner and (triggerer or attacked) then
+local function dispatch(s,op,triggerer)
+    local x,y,z=s.inst.Transform:GetWorldPosition()
+    return Area.apply(s,op,x,y,z,triggerer)
+end
+
+-- Claim before executing an effect. A blast can hit this field recursively.
+-- Only a reusable trigger can retry. A timed field still expires on failure.
+local function consume(s,op,triggerer,attacked)
+    local inst=s.inst
+    if inst._nw_spent then return end
+    if inst._nw_stored and not s.c.store_payload then
+        s.owner=Stored.owner(inst)
+        if not s.owner and (triggerer or attacked) then
             local caster=require("nw/payload_caster")
-            owner=caster.resolve(triggerer) or caster.neutral(x,z)
-        end
-        if not owner then return end
-        inst._nw_spent=true
-        Effects.blast(owner,x,z,p);finish(inst)
-    end
-    if p.id=="crystal_mine" then
-        inst._nw_proximity={radius=p.radius,trigger=function() inst._nw_break() end}
-        local delay=C.crystal.arm_delay
-        inst._nw_armed_at=GetTime()+delay
-        inst:DoPeriodicTask(C.crystal.scan_interval,function()
-            local owner=Stored.owner(inst)
-            if not owner or inst:IsAsleep() then return end
             local x,_,z=inst.Transform:GetWorldPosition()
-            if #Target.query(owner,x,z,p.radius,p.flags,{exclude=inst})>0 then inst._nw_break() end
-        end,delay)
+            s.owner=caster.resolve(triggerer) or caster.neutral(x,z)
+        end
+        if not s.owner then return end
     end
+    inst._nw_spent=true
+    if dispatch(s,op,triggerer)==false and op.retry then inst._nw_spent=false;return end
+    finish(s)
 end
 
-local function detonate(inst,owner,p,x,z)
-    Stages.pulse(inst)
-    local list=TheSim:FindEntities(x,0,z,p.radius,nil,{"INLIMBO"})
-    for i=#list,1,-1 do
-        local v=list[i]
-        local stored=v._nw_stored
-        if v:IsValid() and v._nw_break and stored
-            and (stored.p.id=="crystal_mine" or stored.p.id=="sleep_crystal")
-            and v:GetDistanceSqToPoint(x,0,z)<=p.radius^2 then v._nw_break(owner) end
-    end
-    stop(inst,C.detonate.lifetime)
-end
-
-local function payload(inst,owner,p,x,z,dx,dz,fire)
-    local function release(triggerer)
-        if inst._nw_spent then return end
+local function proximity(s,params)
+    local inst,p=s.inst,s.p
+    local op=params.effect or s.c.on_break
+    local function trigger() consume(s,op) end
+    inst._nw_proximity={radius=p.radius,trigger=trigger}
+    local options={exclude=inst}
+    local delay=inst._nw_stored and inst._nw_stored.arm_left or params.delay
+    inst._nw_armed_at=GetTime()+delay
+    inst:DoPeriodicTask(params.interval,function()
+        -- Keep the original poll tick when waking. A sleeping mine needs
+        -- neither a roster lookup nor an owner/target eligibility check.
+        if inst:IsAsleep() then return end
+        local owner=s.owner
+        if inst._nw_stored then owner=Stored.owner(inst) end
+        if not owner then return end
         local x,_,z=inst.Transform:GetWorldPosition()
-        if inst._nw_motion then dx,dz=inst._nw_motion.dx,inst._nw_motion.dz end
-        inst._nw_spent=true
-        if fire and fire(x,z,dx,dz,triggerer)==false then inst._nw_spent=false;return end
-        finish(inst)
-    end
-    if p.id=="delay_seal" then inst:DoTaskInTime(Field.time(p,C.payload.delay),release)
-    else inst._nw_break=release end
+        if Target.any(owner,x,z,p.radius,p.flags,options) then trigger() end
+    end,delay)
 end
 
-local function swarm(inst,owner,p,x,z)
-    local escort=p.id=="fireflies"
-    local remaining=escort and C.swarm.escort_count or C.swarm.count
-    local interval=Field.time(p,C.swarm.interval)
-    local first_delay=Field.time(p,C.swarm.first_delay)
-    local duration=Field.time(p,escort and C.swarm.escort_duration or C.swarm.bee_duration)
-    local members
-    if escort then
-        members=require("nw/firefly_escort").start(inst,owner,duration)
-        if not members then return end
+local function pulse_schedule(s,params)
+    local inst,p=s.inst,s.p
+    local completed=0
+    if params.numbered then
+        inst._nw_radius:set(p.radius)
+        inst:SetDuration(s.duration)
     end
-    if inst._nw_insect_count then inst._nw_insect_count:set(remaining) end
-    local next_ready=GetTime()+first_delay
-    local deadline=GetTime()+duration
-    local scan_task
-    local function try_attack()
-        if remaining<=0 or not inst:IsValid() then return end
-        local now=GetTime()
-        if now<next_ready-1e-6 or escort and now>=deadline then return end
-        local center=escort and not inst._nw_motion and owner or inst
-        local sx,sy,sz=center.Transform:GetWorldPosition()
-        local target=targets(owner,sx,sz,p.radius,p.flags)[1]
-        if not target then return end
-        local tx,_,tz=target.Transform:GetWorldPosition()
-        -- Keep the spell's search radius centred on its caster or moving field.
-        -- The closest surviving lamp supplies the actual launch point.
-        local index,best
-        if members then
-            for i,member in ipairs(members) do
-                if not member.inst:IsValid() then finish(inst);return end
-                local x,y,z=member.inst.Transform:GetWorldPosition()
-                local distance=(tx-x)^2+(tz-z)^2
-                if not best or distance<best then
-                    index,best=i,distance
-                    sx,sy,sz=x,y,z
-                end
-            end
-        end
-        local dx,dz=tx-sx,tz-sz
-        local length=math.sqrt(dx*dx+dz*dz)
-        if length<C.distance_epsilon then dx,dz=1,0 else dx,dz=dx/length,dz/length end
-        next_ready=now+interval
-        if escort then
-            local budget=require("nw/entity_limits")
-            if budget.projectiles>0 and budget.stats()>=budget.projectiles then
-                require("nw/limit_feedback").limited(owner)
-                return
-            end
-        end
-        local shot=Field.shot(p,p.id,C.swarm.speed,C.swarm.lifetime)
-        local fired=require("nw/executor").execute({next_state={rng_state=1},root_block=1,projectile_count=1,
-            blocks={{projectiles={shot}}}},owner,sx,sz,dx,dz,escort and sy or C.swarm.muzzle_height,nil,p._nw_root,inst._nw_cast_emissions)
-        if not inst:IsValid() then return end
-        if members then
-            if not fired then return end
-            require("nw/firefly_escort").dispatch(table.remove(members,index),owner)
-        end
-        remaining=remaining-1
-        if inst._nw_insect_count then inst._nw_insect_count:set(remaining) end
-        if remaining<=0 then
-            if scan_task then scan_task:Cancel();scan_task=nil end
-            finish(inst)
+    local function through(index)
+        while completed<index and inst:IsValid() and Effects.live(s.owner) do
+            completed=completed+1
+            if params.numbered then inst._nw_pulse:set(completed) else Stages.pulse(inst) end
+            dispatch(s,params.effect)
         end
     end
-    scan_task=inst:DoPeriodicTask(escort and C.swarm.escort_scan or FRAMES or 1/30,try_attack,first_delay)
-    stop(inst,duration)
-end
-
-local function rain(inst,owner,p,x,z)
-    inst:AddComponent("wateryprotection")
-    local water=inst.components.wateryprotection
-    water.addwetness=C.rain.wetness
-    for _,t in ipairs(C.rain.pulses) do inst:DoTaskInTime(Field.time(p,t),function()
-        Stages.pulse(inst)
-        local x,_,z=inst.Transform:GetWorldPosition()
-        Field.water(water,owner,p,x,z)
-        for _,e in ipairs(Target.query(owner,x,z,p.radius,p.flags,{default=true,components={"health"}})) do
-            if not e.components.moisture and not e.components.inventoryitem
-                and not e:HasAnyTag("moistureimmunity","rainimmunity") and Target.object(e)~="building"
-                and e:GetDistanceSqToPoint(x,0,z)<=p.radius^2 and (e._nw_dry_task or not e:HasTag("wet")) then
-                if e._nw_dry_task then e._nw_dry_task:Cancel() else e:AddTag("wet") end
-                e._nw_dry_task=e:DoTaskInTime(C.rain.wet_duration,function()
-                    e:RemoveTag("wet");e._nw_dry_task=nil
-                end)
-            end
-        end
-    end) end
-    stop(inst,Field.time(p,C.rain.lifetime))
-end
-
-local function guard(inst,owner,p,x,z)
-    inst.entity:SetParent(owner.entity);inst.Transform:SetPosition(0,0,0)
-    require("nw/field_effects").attach(inst,owner,p)
-    require("nw/guard_ring").start(inst,owner,p)
-    stop(inst,require("nw/field_effects").time(p,C.guard.lifetime))
-end
-
-local function decoy(inst,owner,p,x,z)
-    inst:AddComponent("health");inst.components.health:SetMaxHealth(C.decoy.health);inst.components.health:SetInvincible(true)
-    inst:AddComponent("combat")
-    inst:DoPeriodicTask(C.decoy.scan_interval,function()
-        local x,_,z=inst.Transform:GetWorldPosition()
-        for _,e in ipairs(targets(owner,x,z,p.radius,p.flags,{components={"health","combat"}})) do
-            if not p.secondary and not e:HasTag("epic") then e.components.combat:SetTarget(inst) end
-        end
-    end,0)
-    inst:DoTaskInTime(Field.time(p,C.decoy.lifetime),function()
-        local x,_,z=inst.Transform:GetWorldPosition()
-        for _,e in ipairs(Effects.scan(x,z,p.radius,p.flags)) do
-            local player=e:HasTag("player") and not e:HasTag("playerghost")
-            if not e._nw_break and Target.object(e)~="building"
-                and (player and not p.flags.targets or Target.selected(owner,e,p.flags))
-                and e:GetDistanceSqToPoint(x,0,z)<=p.radius*p.radius then
-                local ex,_,ez=e.Transform:GetWorldPosition()
-                local dx,dz=ex-x,ez-z
-                local distance=math.max(C.distance_epsilon,math.sqrt(dx*dx+dz*dz))
-                local hitp=p
-                if player and not p.flags.targets then
-                    hitp=require("nw/util").copy(p)
-                    hitp.flags.targets={self=true,players_other=true}
-                end
-                -- Retaliation and pack alerts must point to the disappearing deer.
-                local attacker=not player and not p.secondary and not e:HasTag("epic") and inst or nil
-                Hits.impact({owner=owner,combat_attacker=attacker,p=hitp,age=0,dx=dx/distance,dz=dz/distance},e,ex,ez)
-            end
-        end
-        finish(inst)
-    end)
-end
-
-local function electricity(inst,owner,p,x,z)
-    local cloud=p.id=="storm_cloud"
-    if cloud then
-        limits.track(inst,owner,"_nw_storms")
-    end
-    for i=1,cloud and C.electricity.cloud_count or C.electricity.ring_count do
-        local when=Field.time(p,cloud and i*C.electricity.cloud_interval or i-C.electricity.ring_advance)
-        if cloud then
-            local warning=Stages.duration("storm_cloud","warning")*Stages.storm_time_scale(p)
+    local count=params.centered and p.pulses or #params.times
+    for i=1,count do
+        local when=params.centered and s.duration*(i-.5)/count or Field.time(p,params.times[i])
+        if params.warning then
+            local warning=Stages.duration(p.id,"warning")*Stages.storm_time_scale(p)
             inst:DoTaskInTime(math.max(0,when-warning),function() Stages.warning(inst) end)
         end
-        inst:DoTaskInTime(when,function()
-            Stages.pulse(inst)
-            local x,y,z=inst.Transform:GetWorldPosition()
-            for _,e in ipairs(Target.query(owner,x,z,p.radius,p.flags,{breakables=true})) do
-                local now=GetTime()
-                if now>=(e._nw_storm_next or 0) then
-                    e._nw_storm_next=now+C.electricity.hit_interval
-                    Hits.electric(owner,e,x,z,p.damage*Effects.wet_mult(e,p.flags),p,false,
-                        cloud and y or nil,cloud and Stages.storm_lift(p) or nil)
-                    if cloud then break end
-                end
-            end
+        inst:DoTaskInTime(when,function() through(i) end)
+    end
+    -- Several scaled pulses and expiry can be quantized to the same tick.
+    if params.numbered then s.flush=function() through(count) end end
+end
+
+local function scan(s,params)
+    if params.suppress_secondary and s.p.secondary then return end
+    local x,y,z
+    if params.stationary then x,y,z=s.inst.Transform:GetWorldPosition() end
+    local function tick()
+        if params.stationary then Area.apply(s,params.effect,x,y,z)
+        else dispatch(s,params.effect) end
+    end
+    if params.immediate then
+        s.inst._nw_field_fired=true
+        tick()
+    end
+    s.inst:DoPeriodicTask(params.interval,tick,params.immediate and params.interval or 0)
+end
+
+local start={proximity=proximity,pulses=pulse_schedule,scan=scan}
+function start.pass_creatures(s)
+    local motion=s.inst._nw_motion
+    if motion then motion.pass_creatures=true end
+end
+function start.track(s,key) require("nw/spell_limits").track(s.inst,s.owner,key) end
+function start.follower_health(s)
+    local follower=s.inst.components.follower
+    follower:SetLeader(s.owner)
+    follower:StopLeashing()
+end
+function start.decoy_health(s,amount) health(s.inst,amount,true) end
+function start.water(s,wetness)
+    s.inst:AddComponent("wateryprotection")
+    s.inst.components.wateryprotection.addwetness=wetness
+end
+function start.footprint(s) s.inst:SetFootprint(s.p.radius,s.p.width,s.duration) end
+function start.fall(s)
+    s.inst:DoTaskInTime(math.max(0,s.duration-Stages.fall_time),function() Stages.fall(s.inst) end)
+end
+function start.on_break(s,op)
+    s.inst._nw_break=function(actor,attacked) consume(s,op,actor,attacked) end
+end
+function start.on_spawn(s,op)
+    -- From here a synchronous effect may already have changed the world,
+    -- even if a callback then interrupts this launch.
+    s.inst._nw_field_fired=true
+    Area.apply(s,op,s.x,0,s.z)
+    -- A synchronous detonation may remove its caster and the field.
+    return s.inst:IsValid()
+end
+function start.guard(s,params) require("nw/guard_ring").start(s.inst,s.owner,s.p,params) end
+function start.seek(s) require("nw/field_shots").start(s) end
+function start.melee(s)
+    require("nw/melee").launch(s.inst,s.owner,s.p,s.x,s.z,s.dx,s.dz,function() end)
+end
+
+-- Fresh placements and restored ones use the same event wiring. Only the
+-- persistent owner lookup and payload executor differ between these paths.
+local function activate(c,inst,owner,p,x,z,dx,dz,fire)
+    local s={inst=inst,owner=owner,p=p,c=c,x=x,z=z,dx=dx,dz=dz,fire=fire}
+    s.finish=function() finish(s) end
+    local duration=c.duration_key and p[c.duration_key] or c.field_duration
+    s.duration=c.fixed_duration or duration and Field.time(p,duration)
+    for _,key in ipairs(c.startup) do
+        if start[key](s,c[key])==false then return end
+    end
+    if s.duration and inst:IsValid() then
+        inst:DoTaskInTime(s.duration,function()
+            if s.flush then s.flush() end
+            if c.on_expire then consume(s,c.on_expire) else finish(s) end
         end)
     end
-    local duration=Field.time(p,cloud and C.electricity.cloud_lifetime or C.electricity.ring_lifetime)
-    stop(inst,duration)
-    if not cloud then require("nw/shock_ring").start(inst,owner,p,duration) end
+    if c.rim then require("nw/shock_ring").start(inst,owner,p,s.duration,c.rim) end
 end
 
-local function vortex(inst,owner,p,x,z)
-    Stages.pulse(inst)
-    local pulled={}
-    local function pull()
-        if not owner or not owner:IsValid() then return end
-        for _,e in ipairs(targets(owner,x,z,p.radius,p.flags,{components={"locomotor"}})) do
-            if not pulled[e] and e.Physics then
-                local ex,_,ez=e.Transform:GetWorldPosition()
-                local dx,dz=x-ex,z-ez
-                local l=math.sqrt(dx*dx+dz*dz)
-                local distance=math.min(C.vortex.max_step,l-C.vortex.min_distance)
-                if distance>0 and Hits.safe_move(e,dx/l,dz/l,distance) then
-                    pulled[e]=true
-                end
-            end
-        end
+function M.start(inst,owner,p,dx,dz,fire,loading)
+    Stages.start(inst,p.id,p,loading)
+    local x,_,z=inst.Transform:GetWorldPosition()
+    activate(Components.of(p),inst,owner,p,x,z,dx,dz,fire)
+end
+
+-- Direct callers supply the placement point and manage their own visuals.
+M.actions={}
+for id,d in pairs(require("nw/definitions").spells) do
+    local c=d.components
+    if c.field then M.actions[id]=function(...) return activate(c,...) end end
+end
+
+function M.launch(inst,owner,p,x,z,dx,dz,cleanup,height,fire,payload)
+    local c=Components.of(p)
+    if c.permanent then cleanup() else inst:ListenForEvent("onremove",cleanup) end
+    inst.Transform:SetPosition(x,0,z)
+    if c.ground and require("nw/ground_fields").sink(inst) then return end
+    if not Effects.live(owner) or not c.allow_water and not TheWorld.Map:IsPassableAtPoint(x,0,z,true) then
+        inst:Remove();return
     end
-    pull()
-    stop(inst,Field.time(p,C.vortex.lifetime))
-    inst:DoPeriodicTask(C.vortex.scan_interval,pull,C.vortex.scan_interval)
+    if c.permanent then Stored.launch(inst,owner,p,dx,dz,height,payload);return end
+    Size.field(inst,p)
+    if c.insects then
+        inst._nw_insect_size:set(Size.factor(p))
+        inst._nw_trail_userid:set(owner.userid or "")
+    end
+    inst._nw_owner=owner
+    local function expire() if inst:IsValid() then inst:Remove() end end
+    inst:ListenForEvent("death",expire,owner)
+    inst:ListenForEvent("onremove",expire,owner)
+    inst:ListenForEvent("ms_becameghost",expire,owner)
+    if c.attach_owner then
+        inst.entity:SetParent(owner.entity)
+        inst.Transform:SetPosition(0,0,0)
+        Field.attach(inst,owner,p)
+    elseif require("nw/field_motion").start(inst,owner,p,dx,dz)==false then return end
+    M.start(inst,owner,p,dx,dz,fire)
 end
-
-M.actions={crystal_mine=crystal,sleep_crystal=crystal,detonate=detonate,
-    delay_seal=payload,payload_egg=payload,bee_swarm=swarm,fireflies=swarm,
-    rain_cloud=rain,guard_ring=guard,deer_decoy=decoy,shock_ring=electricity,storm_cloud=electricity,vortex=vortex,
-    moon_fall=function(inst,owner,p,x,z)
-        local deadline=Field.time(p,C.moon_fall.delay)
-        inst:DoTaskInTime(math.max(0,deadline-Stages.fall_time),function() Stages.fall(inst) end)
-        inst:DoTaskInTime(deadline,function() local x,_,z=inst.Transform:GetWorldPosition();Effects.blast(owner,x,z,p);finish(inst) end)
-    end,
-    bog_whip=function(inst,owner,p,x,z,dx,dz)
-        require("nw/melee").launch(inst,owner,p,x,z,dx,dz,function() end)
-    end,
-}
 return M

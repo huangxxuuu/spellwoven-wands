@@ -58,4 +58,10 @@ assert(used==1 and e.components.named.name=="入门法杖","translated default i
 e.components.named.name_author_netid="KU_author"
 assert(M.begin(act) and w.text=="入门法杖","authored names must not be translated")
 w:EndWriting()
+assert(M.begin(act))
+e.components.nw_wand={invalid_save=true}
+w.written(e,"不能改名",player)
+w:EndWriting()
+assert(used==1 and e.components.named.name=="入门法杖" and not M.begin(act))
+assert(M.describe(e)==require("nw/cast_status").tip("INVALID_SAVE"))
 print("wand naming: name-only inspection, native dialog guard, confirm/cancel, one pencil, no free rename after transfer")

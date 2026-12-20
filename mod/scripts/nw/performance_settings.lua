@@ -1,4 +1,5 @@
 local C=require("nw/constants/performance")
+local Codec=require("nw/performance_codec")
 local M={enabled=false,values={},allowed=false,synced=false,client_values={},serial=0,listeners={}}
 local Limits=require("nw/spell_limits")
 local Trail=require("nw/trail_budget")
@@ -27,10 +28,7 @@ M.specs={
 
 }
 M.bykey={};for _,s in ipairs(M.specs) do M.bykey[s.key]=s end
-function M.index(spec,value)
-    for i,v in ipairs(spec.options) do if v==value then return i end end
-    return 1
-end
+M.index=Codec.index
 function M.option_text(value)
     if type(value)=="boolean" then return value and L("开启","On") or L("关闭","Off") end
     return value==0 and L("不限","Unlimited") or tostring(value)
@@ -41,67 +39,52 @@ function M.authorized(player)
     local client=TheNet:GetClientTableForUser(player.userid)
     return client~=nil and client.admin==true
 end
-local function apply(key,value)
-    if M.values[key]==value then return end
-    M.values[key]=value
+local function set_runtime(key,value)
     if key=="limit_projectiles" then require("nw/executor").set_projectile_limit(value)
     elseif key=="limit_fields" then require("nw/entity_limits").configure("fields",value)
     elseif key=="limit_permanent_fields" then require("nw/entity_limits").configure("permanent_fields",value)
     else Limits[key:gsub("^limit_","")]=value end
+end
+local function apply(key,value)
+    if M.values[key]==value then return end
+    M.values[key]=value
+    set_runtime(key,value)
     if not TheWorld or not TheWorld.ismastersim then return true end
-    if key=="boundary_cleanup" and value then
-        local candidates={}
-        for _,inst in pairs(Ents or {}) do
-            if inst._nw_boundary_candidate and inst:IsValid() then candidates[#candidates+1]=inst end
-        end
-        for _,inst in ipairs(candidates) do require("nw/world_bounds").watch(inst) end
+    if key=="boundary_cleanup" then
+        require("nw/world_bounds").refresh(TheWorld,value)
     elseif key=="permanent_motion_cleanup" then
-        local Cleanup=require("nw/permanent_motion_cleanup")
-        local candidates={}
-        for _,inst in pairs(Ents or {}) do
-            if inst:IsValid() and (inst._nw_cleanup_state or inst._nw_stored and inst._nw_motion) then
-                candidates[#candidates+1]=inst
-            end
-        end
-        for _,inst in ipairs(candidates) do
-            if value then Cleanup.watch(inst)
-            elseif inst._nw_cleanup_state then
-                if inst._nw_stored then inst._nw_stored.cleanup_absent=0 end
-                Cleanup.unwatch(inst)
-            end
-        end
+        require("nw/permanent_motion_cleanup").refresh(TheWorld,value)
     end
     return true
 end
+local previous,encoded={}
 function M.snapshot()
-    local result={}
-    for i,s in ipairs(M.specs) do result[i]=tostring(M.index(s,M.values[s.key])) end
-    return table.concat(result,",")
+    for _,spec in ipairs(M.specs) do
+        local key=spec.key
+        if previous[key]~=M.values[key] then
+            previous[key],encoded=M.values[key],nil
+        end
+    end
+    encoded=encoded or Codec.encode(M.specs,M.values)
+    return encoded
 end
 function M.send(player,id,key,index,code)
     SendModRPCToClient(CLIENT_MOD_RPC.nw_weave.performance_result,player.userid,
         M.authorized(player),M.snapshot(),id,key,index,code)
 end
-function M.broadcast()
-    for _,p in ipairs(AllPlayers or {}) do if p.userid and p:IsValid() then M.send(p,0,"",0,"STATE") end end
+function M.broadcast(exclude_userid)
+    for _,p in ipairs(AllPlayers or {}) do
+        if p.userid and p.userid~=exclude_userid and p:IsValid() then M.send(p,0,"",0,"STATE") end
+    end
 end
 function M.commit(key,value,from_sync)
-    if not M.bykey[key] or M.bykey[key].options[M.index(M.bykey[key],value)]~=value then return false end
-    if apply(key,value) then
-        if M.cluster and not from_sync then M.cluster.changed(key) end
-    end
-    return true
+    if not M.bykey[key] or M.bykey[key].options[M.index(M.bykey[key],value)]~=value then return false,false end
+    local changed=apply(key,value)==true
+    if changed and M.cluster and not from_sync then M.cluster.changed(key) end
+    return true,changed
 end
 function M.decode(encoded)
-    if type(encoded)~="string" or #encoded>C.request.max_snapshot_length then return end
-    local values,count={},0
-    for token in encoded:gmatch("[^,]+") do
-        count=count+1
-        local spec=M.specs[count];local n=tonumber(token)
-        if not spec or not integer(n) or spec.options[n]==nil then return end
-        values[spec.key]=spec.options[n]
-    end
-    if count==#M.specs then return values end
+    return Codec.decode(M.specs,encoded)
 end
 function M.handle(player,id,key,index)
     if not player or not player.userid or not integer(id) or type(key)~="string" or #key>C.request.max_key_length or not integer(index) then return end
@@ -112,10 +95,11 @@ function M.handle(player,id,key,index)
     if not spec or spec.options[index]==nil then M.send(player,id,key,index,"INVALID");return false end
     if (player._nw_performance_next or 0)>GetTime() then M.send(player,id,key,index,"BUSY");return false end
     player._nw_performance_next=GetTime()+C.request.interval
+    if M.values[key]==spec.options[index] then M.send(player,id,key,index,"OK");return true end
     if M.cluster and M.cluster.route(player,id,key,index) then return true end
-    M.commit(key,spec.options[index])
+    local _,changed=M.commit(key,spec.options[index])
     M.send(player,id,key,index,"OK")
-    for _,p in ipairs(AllPlayers or {}) do if p~=player and p.userid then M.send(p,0,"",0,"STATE") end end
+    if changed then M.broadcast(player.userid) end
     return true
 end
 local function notify()
@@ -158,17 +142,38 @@ function M.subscribe(callback)
     M.query()
     return function() M.listeners[callback]=nil end
 end
-function M.install(env,G)
+local function read_config(env)
+    local values={}
+    for _,spec in ipairs(M.specs) do values[spec.key]=env.GetModConfigData(spec.key) end
+    if values.limit_range==C.legacy_range then values.limit_range=C.migrated_range end
+    return values
+end
+
+function M.install(env,G,config)
+    config=config or read_config(env)
     M.enabled=env.GetModConfigData("developer_options")==true
     M.values.sync_performance=env.GetModConfigData("sync_performance")~=false
     for _,s in ipairs(M.specs) do
-        local value=env.GetModConfigData(s.key)
+        local value=config[s.key]
         if s.key=="limit_projectiles" and type(value)=="boolean" then value=value and C.legacy_live_limit or 0 end
-        if s.key=="limit_range" and value==C.legacy_range then value=C.migrated_range end
         M.values[s.key]=s.options[M.index(s,value)]
     end
     env.AddModRPCHandler("nw_weave","performance",M.handle)
     env.AddClientModRPCHandler("nw_weave","performance_result",M.receive)
     require("nw/performance_cluster").install(env,G,M)
+end
+
+function M.start(env,G)
+    local config=read_config(env)
+    -- Apply the raw host settings before loading the executor. Its legacy
+    -- booleans and the option indices used by the panel have separate rules.
+    Limits.range=config.limit_range or 0
+    Limits.depth=config.limit_depth or 0
+    Limits.boundary_cleanup=config.boundary_cleanup==true
+    Limits.permanent_motion_cleanup=config.permanent_motion_cleanup==true
+    set_runtime("limit_projectiles",config.limit_projectiles)
+    set_runtime("limit_fields",config.limit_fields)
+    set_runtime("limit_permanent_fields",config.limit_permanent_fields)
+    M.install(env,G,config)
 end
 return M

@@ -127,4 +127,16 @@ sanity.current=3
 setup({"heavy"},0);assert(not cmp:Cast(player,{x=4,z=0}) and sanity.current==3)
 setup({"spark"},120)
 package.loaded['nw/executor'].execute=function() return false,"LIMIT" end
-assert(not cmp:Cast(player,{x=4,z=0}) and sanity.current==3)
+wand._nw_cancast,wand._nw_castreason=net(),net()
+cmp.cool_total=240
+before=U.copy(cmp.data.runtime)
+ok,why=cmp:Cast(player,{x=4,z=0})
+assert(not ok and why=="LIMIT" and sanity.current==3)
+local wait=require("nw/constants/wands").cast.failure_cooldown
+before.remaining_cast=wait
+assert(same(before,cmp.data.runtime) and cmp.cool_total==wait)
+assert(not wand._nw_cancast:value() and wand._nw_castreason:value()=="COOLDOWN")
+assert(cmp:OnSave().cool_total==wait)
+clock=clock+wait+.01
+cmp:UpdateTime()
+assert(cmp.cool_total==0 and wand._nw_cancast:value())

@@ -36,8 +36,9 @@ function M.install(env)
         ALWAYS_ON=T("切换为常亮模式"), SMART=switch_lamp_mode.str,
     }
     env.AddComponentAction("SCENE","container",function(inst,doer,actions,right)
+        if not right or inst.prefab~="nw_emberlamp" then return end
         local controller=doer.components.playercontroller
-        if right and inst.prefab=="nw_emberlamp" and controller and controller.isclientcontrollerattached
+        if controller and controller.isclientcontrollerattached
             and inst.replica.container:IsOpenedBy(doer) and not inst.replica.container:IsReadOnlyContainer() then
             actions[#actions+1]=switch_lamp_mode
         end
@@ -48,17 +49,16 @@ function M.install(env)
 
     local always_on_text,smart_text=T("模式：常亮"),T("模式：智能")
     local containers=require("containers")
+    local frame=require("nw/container_skin").frame
     containers.params.nw_dustbox={
-        widget={slotpos={Vector3(0,0,0)},animbank="ui_chest_1x1",animbuild="ui_chest_1x1",
-            animbank_upgraded="ui_chest_1x1",animbuild_upgraded="ui_chest_1x1",
-            pos=Vector3(0,C.y,0),side_align_tip=C.tip},
+        widget=frame({slotpos={Vector3(0,0,0)},pos=Vector3(0,C.y,0),side_align_tip=C.tip},
+            C.box_size,C.box_size),
         type="chest",acceptsstacks=true,
         itemtestfn=function(_,item) return item.prefab=="nw_dust" end,
     }
     containers.params.nw_dustbox.priorityfn=containers.params.nw_dustbox.itemtestfn
     containers.params.nw_emberlamp={
-        widget={slotpos={Vector3(0,0,0)},animbank="ui_chest_1x1",animbuild="ui_chest_1x1",
-            animbank_upgraded="ui_chest_1x1",animbuild_upgraded="ui_chest_1x1",
+        widget=frame({slotpos={Vector3(0,0,0)},
             pos=Vector3(0,C.y,0),side_align_tip=C.tip,
             buttoninfo={
                 text=always_on_text,
@@ -71,26 +71,31 @@ function M.install(env)
                     end
                 end,
             },
-        },
+        },C.lamp_width,C.lamp_height,C.lamp_offset),
         type="chest",acceptsstacks=true,
         itemtestfn=containers.params.nw_dustbox.itemtestfn,
         priorityfn=containers.params.nw_dustbox.itemtestfn,
     }
     containers.MAXITEMSLOTS=math.max(containers.MAXITEMSLOTS,1)
     if not TheNet:IsDedicated() then
-        env.AddClassPostConstruct("widgets/containerwidget",function(widget)
-            local open=widget.Open
-            widget.Open=function(self,inst,doer)
+        local adapt_open=require("nw/method_adapter")(function(open)
+            return function(self,inst,doer)
                 open(self,inst,doer)
                 if inst.prefab~="nw_emberlamp" or not self.button then return end
                 local button=self.button
+                button:SetFont(UIFONT);button:SetDisabledFont(UIFONT)
                 button:SetTextSize(C.lamp_button_text_size)
+                button.text:SetPosition(0,0)
+                require("nw/ui_skin").button(button,"wood",C.lamp_width-38,C.lamp_button_height)
                 local function RefreshMode()
                     button:SetText(inst:IsSmartMode() and smart_text or always_on_text)
                 end
                 button.inst:ListenForEvent("nw_emberlamp_mode_dirty",RefreshMode,inst)
                 RefreshMode()
             end
+        end)
+        env.AddClassPostConstruct("widgets/containerwidget",function(widget)
+            widget.Open=adapt_open(widget.Open)
         end)
     end
 end

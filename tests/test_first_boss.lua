@@ -34,6 +34,23 @@ assert(Bonus.pay(boss,boss,function() return nil end,{})==0 and not fresh.compon
 local ordinary={prefab="spider",HasTag=function() return false end}
 assert(Bonus.pay(ordinary,ordinary,drop,{})==0)
 assert(Bonus.pay(ordinary,ordinary,drop,{group="A"})==1,"registered final encounter qualifies")
+local failed,paid=player(1),player(1)
+AllPlayers={failed,paid}
+local attempts,removed=0,0
+local function unreliable()
+    attempts=attempts+1
+    if attempts==1 then
+        return {SetSpell=function() error("spell assignment failed") end,Remove=function() removed=removed+1 end}
+    end
+    return drop("nw_spellcard")
+end
+assert(Bonus.pay(boss,boss,unreliable,{})==1)
+assert(attempts==2 and removed==1 and paid.components.nw_firstboss.claimed and not failed.components.nw_firstboss.claimed)
+local function nested()
+    assert(Bonus.pay(boss,boss,drop,{})==0,"reentrant drop paid a second time")
+    return drop("nw_spellcard")
+end
+assert(Bonus.pay(boss,boss,nested,{})==1 and failed.components.nw_firstboss.claimed)
 -- Character reroll preserves the receipt alongside native data.
 TheWorld={ismastersim=true};local init
 Bonus.install({AddPlayerPostInit=function(fn) init=fn end})

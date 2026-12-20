@@ -45,7 +45,7 @@ CreateEntity=function()
     return e
 end
 package.loaded["nw/weapon_visual"]=function() end
-package.loaded["nw/definitions"]={order={}}
+package.loaded["nw/definitions"]={order={},spells=require("nw/definitions").spells}
 require("prefabs/nw_spell_fx")
 SpawnPrefab=function(name)
     spawns[#spawns+1]=name

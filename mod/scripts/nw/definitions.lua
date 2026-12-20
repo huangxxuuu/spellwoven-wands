@@ -2,8 +2,10 @@ local Parameters=require("nw/card_parameters")
 local Modifier=require("nw/constants/modifiers")
 local Fields=require("nw/constants/fields")
 local Copy=require("nw/util").copy
-local M = { spells = {}, order = {} }
+local Components=require("nw/spell_components")
+local M = { spells = {}, order = {}, playable = {} }
 local function add(id, kind, mana, delay, params)
+    assert(not M.spells[id],"Duplicate spell definition: "..id)
     local d = params or {}
     d.id, d.kind, d.mana, d.delay = id, kind, mana, delay
     d.recharge = d.recharge or 0
@@ -82,9 +84,14 @@ card("fire_trail","modifier")
 card("water_trail","modifier")
 card("lightning_trail","modifier")
 for _,c in ipairs(require("nw/additional_spells")) do add(c.id,c.kind,c.mana,c.delay,Copy(c)) end
-M.spells.thrust.source_weapon="spear";M.spells.slash.source_weapon="glasscutter"
-M.spells.whirl.source_weapon="axe";M.spells.whirl.work={"CHOP"};M.spells.whirl.work_radius=M.spells.whirl.reach
-M.trajectory={sine=true,spiral=true,precision=true,homing=true,bounce=true,orbit=true}
+local tones=require("nw/arsenal").notes
+M.trajectory={}
+for _,id in ipairs(M.order) do
+    local d=M.spells[id]
+    Components.compose(d,tones[id])
+    M.playable[id]=true
+    if d.trajectory then M.trajectory[id]=true end
+end
 M.always = { "speed_up", "precision" }
 M.archetypes = { "sprout", "rapid", "reservoir", "renewal", "weaver", "chaos" }
 return M

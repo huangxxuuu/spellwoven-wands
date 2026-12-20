@@ -1,9 +1,8 @@
 local C=require("nw/constants/journal")
 local Cards=require("nw/cards")
 local U=require("nw/util")
-local METRICS=U.copy(C.metrics)
-local WINDOWS=U.copy(C.windows)
-local RATE=C.bucket_rate
+local Stats=require("nw/journal_stats")
+local METRICS,WINDOWS=Stats.metrics,Stats.windows
 local LIMIT=C.max_value
 local function number(n) return U.finite(n) and math.max(0,math.min(LIMIT,n)) or 0 end
 local function add(a,b) return math.min(LIMIT,a+b) end
@@ -80,7 +79,7 @@ local Journal=Class(function(self,inst)
     self.casts=0;self.damage=0;self.hits=0;self.max_hit=0
     self.best_damage={};self.wands={};self.leaders={}
     self.times={};self.best_damage_records={};self.max_hit_record=nil
-    self._buckets={};self._sums={}
+    Stats.reset(self)
     self._observed=setmetatable({},{__mode="k"})
 end)
 Journal.metrics=METRICS
@@ -109,26 +108,31 @@ function Journal:RecordPassive(id)
         self.times.used=row.used_at
     end
 end
+local function used(self,id,at)
+    local row=self:Card(id)
+    if row and increment(row,"casts",1,at)==0 then
+        row.used_at=at
+        self.times.used=at
+    end
+end
 function Journal:RecordCast(data,plan)
     local at=timestamp()
     increment(self,"casts",1,at,self.times)
-    local function used(row)
-        if not row then return end
-        if increment(row,"casts",1,at)==0 then row.used_at=at;self.times.used=at end
-    end
-    local byuid,seen={},{}
+    local byuid={}
     for _,card in pairs(data.cards or {}) do
         if type(card)=="table" then byuid[card.card_uid]=card.spell_id end
     end
+    -- Consume a UID once even when a wrapped draw executes it again.
     for _,event in ipairs(plan.trace or {}) do
-        if event.event=="execute" and not seen[event.card] then
-            seen[event.card]=true
-            local row=self:Card(byuid[event.card])
-            used(row)
+        if event.event=="execute" then
+            local id=byuid[event.card]
+            if id then
+                byuid[event.card]=nil
+                used(self,id,at)
+            end
         end
     end
-    local row=self:Card(data.always_cast)
-    used(row)
+    used(self,data.always_cast,at)
 end
 function Journal:HeldWandSnapshot()
     local inv=self.inst.components and self.inst.components.inventory
@@ -146,52 +150,26 @@ function Journal:RecordDamage(id,amount,now)
     amount=math.min(LIMIT,amount)
     local at=timestamp()
     local captured,held=false,nil
-    local function achievement()
-        if not captured then held=self:HeldWandSnapshot();captured=true end
-        return {at=at,wand=held}
-    end
     local row=self:Card(id)
     if increment(row,"damage",amount,at)==0 then row.damage_first_at=at end
     increment(self,"damage",amount,at,self.times);increment(self,"hits",1,at,self.times)
-    if amount>self.max_hit then self.max_hit=amount;self.max_hit_record=achievement() end
-    local tick=math.floor((now or GetTime())*RATE+C.tick_epsilon)
-    if not self._tick or tick<self._tick or tick-self._tick>=C.max_window*RATE then
-        self._buckets={};self._sums={}
-    else
-        for t=self._tick+1,tick do
-            for _,seconds in ipairs(WINDOWS) do
-                self._sums[seconds]=math.max(0,(self._sums[seconds] or 0)-(self._buckets[t-seconds*RATE] or 0))
-            end
-            self._buckets[t-C.max_window*RATE]=nil
-        end
+    if amount>self.max_hit then
+        self.max_hit=amount
+        held=self:HeldWandSnapshot()
+        captured=true
+        self.max_hit_record={at=at,wand=held}
     end
-    self._tick=tick
-    self._buckets[tick]=(self._buckets[tick] or 0)+amount
+    local sums=Stats.damage(self,now or GetTime(),amount)
     for _,seconds in ipairs(WINDOWS) do
-        self._sums[seconds]=(self._sums[seconds] or 0)+amount
-        if self._sums[seconds]>(self.best_damage[seconds] or 0) then
-            self.best_damage[seconds]=self._sums[seconds]
-            self.best_damage_records[seconds]=achievement()
+        if sums[seconds]>(self.best_damage[seconds] or 0) then
+            self.best_damage[seconds]=sums[seconds]
+            if not captured then held=self:HeldWandSnapshot();captured=true end
+            self.best_damage_records[seconds]={at=at,wand=held}
         end
     end
 end
 function Journal:RankWand(row)
-    local id=row.wand_uid
-    self.wands[id]=row
-    local keep={}
-    for metric,direction in pairs(METRICS) do
-        local candidates={}
-        for uid in pairs(self.wands) do candidates[#candidates+1]=uid end
-        table.sort(candidates,function(a,b)
-            local av,bv=self.wands[a].stats[metric],self.wands[b].stats[metric]
-            if av~=bv then return av*direction>bv*direction end
-            return a<b
-        end)
-        local leaders={}
-        for i=1,math.min(C.leaders_per_metric,#candidates) do leaders[i]=candidates[i];keep[candidates[i]]=true end
-        self.leaders[metric]=leaders
-    end
-    for uid in pairs(self.wands) do if not keep[uid] then self.wands[uid]=nil end end
+    Stats.rank(self,row)
 end
 function Journal:ObserveWand(inst)
     local wand=inst.components and inst.components.nw_wand
@@ -290,7 +268,7 @@ function Journal:OnLoad(data)
             if clean then self:RankWand(clean) end
         end
     end
-    self._tick=nil;self._buckets={};self._sums={}
+    Stats.reset(self)
     self._observed=setmetatable({},{__mode="k"})
 end
 return Journal

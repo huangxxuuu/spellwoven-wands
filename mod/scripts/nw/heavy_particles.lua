@@ -15,7 +15,11 @@ end
 
 local function scatter(kind, state, frame, u, life, level)
     local cfg, size = C[kind], frame.size
-    local e = {u=u}
+    -- Only the live renderer consumes the sample synchronously. Callers
+    -- which keep samples get distinct tables by default.
+    local e = frame.reuse_events and state.event or {}
+    if frame.reuse_events then state.event=e end
+    e.u=u
     if kind=="echo" then
         -- The afterimage is a frozen earlier pose, anchored in world space.
         local born = frame.time - (1-u)*frame.dt

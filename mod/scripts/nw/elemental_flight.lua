@@ -310,14 +310,15 @@ local function update(pool,s,now)
         s.speed=continuous and distance/dt or velocity
         s.x,s.z,s.time=x,z,now
     end
-    local remaining=false
+    local remaining,ambient=false,nil
     for index,part in pairs(s.parts) do
         local age=now-part.born
         if age>=part.lifetime-C.expiry_epsilon then
             Budget.remove(part)
         else
             part.fx.Transform:SetPosition(trail_position(part,age))
-            Glow.update(part.fx)
+            ambient=ambient or Glow.ambient_floor()
+            Glow.update(part.fx,nil,now,ambient)
             face_segment(s,part,age,false)
             remaining=true
         end
@@ -325,8 +326,10 @@ local function update(pool,s,now)
     return alive or remaining
 end
 
+local Pool=require("nw/visual_pool")
 local function tick(world)
     local pool=world._nw_elemental_flights
+    if not pool then return end
     local now=GetTime()
     for i=#pool.shots,1,-1 do
         local shot=pool.shots[i]
@@ -336,10 +339,7 @@ local function tick(world)
             pool.shots[#pool.shots]=nil
         end
     end
-    if #pool.shots==0 then
-        pool.task:Cancel()
-        world._nw_elemental_flights=nil
-    end
+    if #pool.shots==0 then Pool.stop(pool) end
 end
 
 function M.attach(inst,id,trail_driven,style)
@@ -356,9 +356,7 @@ function M.attach(inst,id,trail_driven,style)
     visual.AnimState:SetBuild(build)
     local pool=TheWorld._nw_elemental_flights
     if not pool then
-        pool={shots={},count=0,arrow_count=0}
-        TheWorld._nw_elemental_flights=pool
-        pool.task=TheWorld:DoPeriodicTask(FRAME,tick)
+        pool=Pool.start(TheWorld,"_nw_elemental_flights",{shots={},count=0,arrow_count=0},FRAME,tick)
     end
     local x,_,z=inst.Transform:GetWorldPosition()
     local now=GetTime()

@@ -28,7 +28,7 @@ function M.hit(owner,p,x,z)
             local protected=structure(e)
             local mult=bomb.components.damagetypebonus and bomb.components.damagetypebonus:GetBonus(e) or 1
             if not protected and c.workable and c.workable:CanBeWorked() then
-                local work=Modifier.effects.explosion.work*mult
+                local work=(modifier.explosive_work or Modifier.effects.explosion.work)*mult
                 if c.inventoryitem then
                     if workleft>0 then
                         workleft=workleft-1

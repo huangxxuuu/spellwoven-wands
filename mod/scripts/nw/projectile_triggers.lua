@@ -14,11 +14,25 @@ function M.timer(s,x,z,timers)
     if not s.fire or not g or not g.child then return end
     s.timer_done=true
     if not timers then s.fire(x,z,s.dx,s.dz);return end
-    local old=timers[g]
-    if not old or s.timer_rank<old.rank then
-        timers[g]={fire=s.fire,x=x,z=z,dx=s.dx,dz=s.dz,rank=s.timer_rank}
+    -- First arrival fixes the order of RNG and budget draws. A better lane
+    -- can update its own group's launch point without changing that order.
+    local entry=g.timer_queued
+    local rank=s.timer_rank or math.huge
+    if not entry then
+        entry={group=g}
+        g.timer_queued=entry
+        timers[#timers+1]=entry
+    elseif rank>=entry.rank then return end
+    entry.fire,entry.x,entry.z=s.fire,x,z
+    entry.dx,entry.dz,entry.rank=s.dx,s.dz,rank
+end
+function M.flush(timers)
+    for i=1,#timers do
+        local entry=timers[i]
+        timers[i]=nil
+        entry.group.timer_queued=nil
+        entry.fire(entry.x,entry.z,entry.dx,entry.dz)
     end
-    g.timer_queued=true
 end
 function M.finish(s,x,z)
     if s.payload_finished then return end

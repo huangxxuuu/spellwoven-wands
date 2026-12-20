@@ -13,7 +13,9 @@ function M.run()
     for tx=w-1,0,-1 do
         for tz=1,h-2 do
             local px,_,pz=TheWorld.Map:GetTileCenterPoint(tx,tz)
-            if TheWorld.Map:IsPassableAtPoint(px,0,pz,true) then launchx,launchz=px,pz;break end
+            if TheWorld.Map:IsPassableAtPoint(px,0,pz) and not TheWorld.Map:IsOceanAtPoint(px,0,pz) then
+                launchx,launchz=px,pz;break
+            end
         end
         if launchx then break end
     end
@@ -24,7 +26,10 @@ function M.run()
         p.flags={};p.speed=6;p.field_drive=true
         local e=SpawnPrefab("nw_payload_egg")
         e:Launch(owner,p,launchx,launchz,1,0,function() end,1.4)
+        assert(e:IsValid() and e._nw_motion and e._nw_cleanup_state,"NW_CLEANUP: moving land egg must register a probe")
         e.Physics:Teleport(x,0,#items*8)
+        -- The relocation is fixture setup, not a motion step across the coast.
+        e._nw_motion.x,e._nw_motion.z=x,#items*8
         Cleanup.sync(e)
         items[#items+1]=e;probes[#probes+1]=e._nw_cleanup_state.probe
         return e

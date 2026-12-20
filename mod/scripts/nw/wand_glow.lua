@@ -1,7 +1,6 @@
 -- All painted pieces are symbols in the wand's own animation. Only the
 -- complete held wand follows swap_object. No secondary follower or FX clock.
 local C=require("nw/constants/prefabs").spell_fx
-local radius=require("nw/definitions").spells.torch.radius
 local M={}
 
 local opacity={
@@ -23,33 +22,39 @@ function M.decorate(anim,pose,head)
     paint(anim,"wide_halo",wide and .24 or .08)
 end
 
+local function sync(inst)
+    -- The held model supplies the owner's light while the item is in limbo.
+    local item=inst.components.inventoryitem
+    local world=not inst:IsInLimbo() and not (item and item.owner)
+    inst.Light:Enable(inst._nw_glow_active:value() and (inst._nw_glow_held or world))
+end
+
+local function set_glow(inst,active,radius)
+    if active and inst._nw_glow_radius~=radius then
+        inst._nw_glow_radius=radius
+        inst.Light:SetRadius(radius)
+    end
+    if inst._nw_glow_active:value()==active then return false end
+    inst._nw_glow_active:set(active)
+    sync(inst)
+    if inst._nw_glow_refresh then inst._nw_glow_refresh(inst) end
+    return true
+end
+
 function M.bind(inst,held,refresh)
     inst._nw_glow_active=net_bool(inst.GUID,"nw_wand.glow",held and "nw_visualdirty" or "nw_lookdirty")
-    inst.Light:SetRadius(radius)
     inst.Light:SetIntensity(C.light_intensity)
     inst.Light:SetFalloff(C.light_falloff)
     inst.Light:SetColour(unpack(C.light_colour))
     inst.Light:Enable(false)
     if not TheWorld.ismastersim then return end
 
-    local function sync()
-        -- An equipped inventory item is in limbo. Its visible held wand
-        -- owns the light instead, so there is never a second light on the player.
-        local item=inst.components.inventoryitem
-        local world=not inst:IsInLimbo() and not (item and item.owner)
-        inst.Light:Enable(inst._nw_glow_active:value() and (held or world))
-    end
+    inst._nw_glow_held,inst._nw_glow_refresh=held,refresh
     if not held then
         inst:ListenForEvent("enterlimbo",sync)
         -- ReturnToScene enables any Light, including on an empty/broken wand.
         inst:ListenForEvent("exitlimbo",sync)
     end
-    function inst:SetWandGlow(active)
-        if self._nw_glow_active:value()==active then return false end
-        self._nw_glow_active:set(active)
-        sync()
-        if refresh then refresh(self) end
-        return true
-    end
+    inst.SetWandGlow=set_glow
 end
 return M

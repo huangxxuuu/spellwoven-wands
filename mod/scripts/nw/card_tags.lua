@@ -52,9 +52,14 @@ group("lifetime","orbit")
 group("mana","mana_reduce")
 group("recharge","recharge_down wild_charge")
 
-function M.for_card(id)
+-- Only tag membership is cached. Runtime difficulty changes mana, and label
+-- translations are resolved separately when the caller asks for options.
+local by_card={}
+local empty={}
+local function membership(id)
+    if by_card[id] then return by_card[id] end
     local d=Def.spells[id]
-    if not d then return {} end
+    if not d then return empty end
     local tags={}
     if d.kind=="melee" then tags.melee=true;tags.area=true end
     if d.kind=="multicast" then tags.multicast=true end
@@ -77,15 +82,47 @@ function M.for_card(id)
     if d.innate and (d.innate.spiral or d.innate.returning) then tags.trajectory=true end
     if d.innate and d.innate.knockback then tags.control=true end
     if d.engraving and d.engraving:find("^dumbbell") then tags.pierce=true;tags.area=true end
-    for tag in pairs(specials[d.base or id] or {}) do tags[tag]=true end
+    for tag in pairs(specials[d.base or id] or empty) do tags[tag]=true end
     if tags.damage and not (Identities[id] and Identities[id].primary_class=="modifier") then tags.damage=nil end
+    by_card[id]=tags
     return tags
+end
+
+-- A caller may freely modify the returned set. Catalogue construction can
+-- merge into its own station and class sets without exposing the cache.
+function M.collect(id,destination,other)
+    for tag in pairs(membership(id)) do
+        destination[tag]=true
+        if other then other[tag]=true end
+    end
+    return destination
+end
+function M.for_card(id)
+    return M.collect(id,{})
+end
+-- Hover badges need only the translated labels. Keep the order used by
+-- options(), but skip both the public set copy and the option records.
+function M.names(id)
+    local present=membership(id)
+    local names={}
+    for _,tag in ipairs(M.order) do
+        if present[tag] then names[#names+1]=T(labels[tag]) end
+    end
+    return names
+end
+function M.matches(id,selected)
+    local own=membership(id)
+    for tag,enabled in pairs(selected) do
+        if enabled and not own[tag] then return false end
+    end
+    return true
 end
 function M.options(present)
     local options={}
     for _,id in ipairs(M.order) do
         if present[id] then
-            options[#options+1]={id=id,text=T(labels[id]),description=T(labels[id])}
+            local label=T(labels[id])
+            options[#options+1]={id=id,text=label,description=label}
         end
     end
     return options

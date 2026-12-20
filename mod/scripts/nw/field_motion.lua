@@ -1,8 +1,15 @@
 local C=require("nw/constants/motion")
+local Components=require("nw/spell_components")
+local Modifiers=require("nw/modifier_components")
 local Flight=require("nw/flight")
 local Cleanup=require("nw/permanent_motion_cleanup")
 local Policy=require("nw/target_policy")
 local Limits=require("nw/spell_limits")
+local Stored=require("nw/persistent_fields")
+local Players=require("nw/player_lookup")
+local Ground=require("nw/ground_fields")
+local Bounds=require("nw/world_bounds")
+local Projectiles
 local M={drag=math.log(2)/C.field.drag_half_life,stop_speed=C.field.stop_speed}
 local saved_keys={"vx","vz","heading","phase","offx","offz","accel_factor","reversed","motor_speed","motor_angle",
     "orbit_angle","orbit_radius","orbit_started","orbit_vx","orbit_vz","escaped","bounces","hits_left","travelled","stopped","actor_userid"}
@@ -20,6 +27,8 @@ function M.stop(inst,x,z)
     if x then inst.Physics:Teleport(x,0,z);s.x,s.z=x,z end
     s.vx,s.vz,s.motor_speed,s.stopped=0,0,0,true
     s.orbit_vx,s.orbit_vz=nil,nil
+    -- Stopped placements no longer tick. A later push starts fresh motion.
+    s.hit,s.hit_expiry=nil,nil
     inst.Physics:Stop()
     inst.Physics:SetMotorVel(0,0,0)
     RemovePhysicsColliders(inst);inst._nw_ground_mask=true
@@ -27,24 +36,19 @@ function M.stop(inst,x,z)
     inst.entity:SetCanSleep(inst._nw_fuse_deadline==nil)
     Cleanup.unwatch(inst)
 end
-local function owner(inst,s)
-    local Stored=require("nw/persistent_fields")
-    if s.actor_userid then
-        for _,e in ipairs(AllPlayers) do
-            if e.userid==s.actor_userid then return Stored.caster(e) end
-        end
-        return
-    end
-    if s.actor then return Stored.caster(s.actor) end
+local function owner(inst,s,default)
+    if s and s.actor_userid then return Stored.caster(Players.find(s.actor_userid)) end
+    if s and s.actor then return Stored.caster(s.actor) end
     if inst._nw_motion_owner then return inst._nw_motion_owner(inst) end
     if inst._nw_stored then return Stored.owner(inst) end
-    return Stored.caster(s.owner)
+    if s then return Stored.caster(s.owner) end
+    return Stored.caster(default)
 end
 function M.prepare(inst,s,now)
     if s.stopped then return false end
     local x,y,z=inst.Transform:GetWorldPosition()
     Flight.ground(inst,x,y,z)
-    Cleanup.sync(inst)
+    if inst._nw_cleanup_state then Cleanup.sync(inst,x,z) end
     s.owner=owner(inst,s)
     if not s.owner then
         s.time=now;s.target=nil;s.search=nil;s.seek_states=nil
@@ -60,26 +64,27 @@ end
 function M.settle(inst,s)
     local f=s.p.flags
     if s.drag and not (f.homing or f.homing_short or f.orbit or f.sine or f.spiral)
-        and (not f.accelerate or s.age>=C.acceleration.duration) and s.vx*s.vx+s.vz*s.vz<M.stop_speed^2 then
+        and (not f.accelerate or s.age>=Modifiers.params("accelerate",f.accelerate).duration) and s.vx*s.vx+s.vz*s.vz<M.stop_speed^2 then
         M.stop(inst)
     end
 end
 function M.start(inst,caster,p,dx,dz,age,saved)
-    if require("nw/ground_fields").applies(p) and require("nw/ground_fields").sink(inst) then return false end
-    if not require("nw/world_bounds").watch(inst) then return false end
+    if Ground.applies(p) and Ground.sink(inst) then return false end
+    if not Bounds.watch(inst) then return false end
     if not p.flags then p=require("nw/util").copy(p);p.flags={} end
     local f=Policy.flags(p)
-    require("nw/field_effects").attach(inst,caster,p,function() return owner(inst,inst._nw_motion or {owner=caster}) end)
+    require("nw/field_effects").attach(inst,caster,p,function() return owner(inst,inst._nw_motion,caster) end)
     if (p.speed or 0)<=0 and not (f.homing or f.homing_short) and not saved then return end
     local x,_,z=inst.Transform:GetWorldPosition()
+    local infinite=Policy.infinite_pierce(p)
+    local c=Components.of(p)
     local s={placement=true,owner=caster,p=p,speed=p.speed or 0,hit={},dx=dx,dz=dz,
-        ignore_walls=p.id=="edge_yellowstaff" or p.id=="edge_opalstaff",
+        ignore_walls=c.ignore_walls,
         age=age or 0,x=x,z=z,time=GetTime(),remaining=math.huge,travelled=0,
         ignore_self=f.targets and f.targets.self,
-        pass_creatures=Policy.infinite_pierce(p) or p.id=="vital_ring" or p.id=="rain_cloud" or p.id=="shock_ring"
-            or p.id=="storm_cloud" or p.id=="fireflies" or p.id=="delay_seal",
+        pass_creatures=infinite,
         bounces=f.bounce and f.bounce.bounces,
-        hits_left=(Policy.infinite_pierce(p) or f.pierce_all) and math.huge or f.pierce and f.pierce.hits,
+        hits_left=(infinite or f.pierce_all) and math.huge or f.pierce and f.pierce.hits,
         drag=M.drag}
     Flight.reset(s,dx,dz)
     if saved then
@@ -95,10 +100,12 @@ function M.start(inst,caster,p,dx,dz,age,saved)
             s.motor_speed=Limits.max_speed
         end
     end
-    if Policy.infinite_pierce(p) then s.hits_left=math.huge end
+    if infinite then s.hits_left=math.huge end
     inst._nw_motion=s
     RemovePhysicsColliders(inst);inst._nw_ground_mask=true
-    if s.stopped then M.stop(inst);return end
+    -- Restored stopped motion was also eligible for a later settings change.
+    -- Record it without starting a probe or scheduling a movement callback.
+    if s.stopped then Cleanup.track(inst);M.stop(inst);return end
     inst.entity:SetCanSleep(false)
     Cleanup.watch(inst)
     if M.prepare(inst,s,GetTime()) then
@@ -107,13 +114,16 @@ function M.start(inst,caster,p,dx,dz,age,saved)
         Limits.set_motor_velocity(inst,speed,0,0)
     end
     s.task=inst:DoPeriodicTask(FRAMES,function()
-        require("nw/projectiles").step(inst,GetTime(),{})
+        Projectiles=Projectiles or require("nw/projectiles")
+        -- Each moving field has its own callback and only one sweep. Do not
+        -- allocate a grid cache or reuse another callback's candidate list.
+        Projectiles.step(inst,GetTime())
         if inst:IsValid() and not s.stopped then M.settle(inst,s) end
     end,FRAMES)
 end
 function M.push_egg(inst,actor,dx,dz,impulse)
-    if not inst._nw_stored or inst._nw_stored.p.id~="payload_egg"
-        or not require("nw/persistent_fields").caster(actor) then return false end
+    if not inst._nw_stored or not Components.of(inst._nw_stored.p).pushable
+        or not Stored.caster(actor) then return false end
     local old=inst._nw_motion
     local data=old and M.save(inst) or {}
     local motor_speed,motor_angle=data.motor_speed,data.motor_angle
@@ -132,7 +142,7 @@ function M.push_egg(inst,actor,dx,dz,impulse)
         data.motor_speed=math.sqrt(vx*vx+vz*vz)
         data.motor_angle=-math.atan2(vz,vx)/DEGREES
     end
-    data.actor_userid=require("nw/persistent_fields").userid(actor)
+    data.actor_userid=Stored.userid(actor)
     if old and old.task then old.task:Cancel() end
     local stored=inst._nw_stored
     M.start(inst,actor,stored.p,math.cos(data.heading),math.sin(data.heading),old and old.age or 0,data)

@@ -1,3 +1,4 @@
+local Codec=require("nw/performance_codec")
 local Request=require("nw/constants/performance").request
 local Protocol=require("nw/constants/protocol").performance
 local M={}
@@ -10,41 +11,27 @@ function M.install(env,G,S)
     local function rpc(name,id,...)
         SendModRPCToShard(SHARD_MOD_RPC.nw_weave[name],tostring(id),...)
     end
-    local function snapshot(changes)
-        local values={}
-        for i,spec in ipairs(S.specs) do
-            values[i]=tostring(changes[spec.key]~=nil and S.index(spec,changes[spec.key]) or 0)
-        end
-        return table.concat(values,",")
-    end
-    local function decode(encoded)
-        if type(encoded)~="string" or #encoded>Request.max_snapshot_length then return end
-        local values,count={},0
-        for token in encoded:gmatch("[^,]+") do
-            count=count+1
-            local spec=S.specs[count];local index=tonumber(token)
-            if not spec or not index or index~=math.floor(index) or index<0 or index>#spec.options then return end
-            if index>0 then
-                if spec.key=="sync_performance" then return end
-                values[spec.key]=spec.options[index]
-            end
-        end
-        if count==#S.specs then return values end
-    end
     local function apply_shared(values)
-        if not S.values.sync_performance then return end
-        for key,value in pairs(values) do S.commit(key,value,true) end
+        if not S.values.sync_performance then return false end
+        local changed=false
+        for key,value in pairs(values) do
+            local _,applied=S.commit(key,value,true)
+            if applied then changed=true end
+        end
+        return changed
     end
-    local function publish(id,changes,userid,request,key,index,code)
-        rpc("performance_state",id,snapshot(changes),userid or "",request or 0,key or "",index or 0,code or "STATE")
+    local function publish(id,encoded,userid,request,key,index,code)
+        rpc("performance_state",id,encoded,userid or "",request or 0,key or "",index or 0,code or "STATE")
     end
-    local function relay(key,value)
-        local changes={[key]=value}
-        apply_shared(changes)
-        for id in pairs(Shard_GetConnectedShards()) do publish(id,changes) end
+    local function relay(encoded,source)
+        for id in pairs(Shard_GetConnectedShards()) do
+            if tostring(id)~=source then publish(id,encoded) end
+        end
     end
     function C.changed(key)
-        if S.values.sync_performance and key~="sync_performance" and primary() then relay(key,S.values[key]) end
+        if S.values.sync_performance and key~="sync_performance" and primary() then
+            relay(Codec.encode(S.specs,{[key]=S.values[key]},true))
+        end
     end
     function C.route(player,id,key,index)
         if primary() or key=="sync_performance" or not S.values.sync_performance then return false end
@@ -58,20 +45,24 @@ function M.install(env,G,S)
             or type(id)~="number" or id~=math.floor(id) or id<0 or id>2147483647 then return end
         local spec=type(key)=="string" and S.bykey[key]
         if not spec or key=="sync_performance" or type(index)~="number" or spec.options[index]==nil then return end
-        local code
-        if (next_edit[userid] or 0)>GetTime() then code="BUSY"
-        else
-            next_edit[userid]=GetTime()+Request.interval
-            relay(key,spec.options[index]);S.broadcast();code="OK"
+        if (next_edit[userid] or 0)>GetTime() then
+            publish(source,Codec.encode(S.specs,{},true),userid,id,key,index,"BUSY")
+            return
         end
-        publish(source,code=="OK" and {[key]=spec.options[index]} or {},userid,id,key,index,code)
+        next_edit[userid]=GetTime()+Request.interval
+        local changes={[key]=spec.options[index]}
+        local encoded=Codec.encode(S.specs,changes,true)
+        -- The originating shard receives the change inside its acknowledgment.
+        -- A primary that opted out still orders edits for the other shards.
+        if apply_shared(changes) then S.broadcast() end
+        relay(encoded,tostring(source))
+        publish(source,encoded,userid,id,key,index,"OK")
     end)
     env.AddShardModRPCHandler("nw_weave","performance_state",function(source,encoded,userid,id,key,index,code)
         if primary() or tostring(source)~=masterid() or not connected(source) then return end
-        local values=decode(encoded)
+        local values=Codec.decode(S.specs,encoded,true)
         if not values then return end
-        apply_shared(values)
-        S.broadcast()
+        if apply_shared(values) then S.broadcast(userid) end
         if userid~="" then
             for _,p in ipairs(AllPlayers or {}) do
                 if p.userid==userid and p:IsValid() then S.send(p,id,key,index,code);break end

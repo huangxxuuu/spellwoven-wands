@@ -1,4 +1,4 @@
-local Fields=require("nw/cross_fields")
+local Fields=require("nw/expanded_fields")
 local Physics=require("nw/constants/native").physics
 local Layers=require("nw/spell_layers")
 local ice_bank="nw_freeze_field_layers"

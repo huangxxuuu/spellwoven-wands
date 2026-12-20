@@ -3,37 +3,18 @@ local M={key="nw_weave_cast_direction_v1",sync_interval=C.direction_sync_interva
 local mode="target"
 local applied_mode="target"
 local sync_current,schedule_sync
-local loaded,loading,revision=false,false,0
-local waiters={}
-local writing,queued=false,nil
-
 local function valid(value) return value=="target" or value=="mouse" end
 function M.get() return mode end
+local preference=require("nw/client_preference").new(M.key,function(value)
+    if valid(value) then mode=value end
+end,M.get)
 function M.load(callback)
-    if loaded then if callback then callback(mode) end;return end
-    if callback then waiters[#waiters+1]=callback end
-    if loading then return end
-    loading=true
-    local at=revision
-    TheSim:GetPersistentString(M.key,function(ok,value)
-        if at==revision and ok and valid(value) then mode=value end
-        loaded,loading=true,false
-        local callbacks=waiters;waiters={}
-        for _,fn in ipairs(callbacks) do fn(mode) end
-    end,false)
-end
-local function flush()
-    if writing or not queued then return end
-    writing=true
-    local value=queued;queued=nil
-    TheSim:SetPersistentString(M.key,value,false,function()
-        writing=false;flush()
-    end)
+    preference:load(callback)
 end
 function M.set(value)
     if not valid(value) then return false end
-    revision=revision+1;mode=value;loaded=true
-    queued=value;flush()
+    mode=value
+    preference:save(value)
     if schedule_sync then schedule_sync() else applied_mode=mode end
     return true
 end
@@ -81,7 +62,7 @@ function M.install(env,G)
     end
     sync_current=function()
         local player=current
-        if pending or not loaded or not player or player~=G.ThePlayer or not player:IsValid() then return end
+        if pending or not preference.loaded or not player or player~=G.ThePlayer or not player:IsValid() then return end
         local pc=player.components and player.components.playercontroller
         if not pc then return end
         ensure_picker(player)
@@ -98,9 +79,9 @@ function M.install(env,G)
         local player=current
         if not player or player~=G.ThePlayer or not player:IsValid() then return end
         if pending then pending:Cancel() end
-        local at=revision
+        local at=preference.revision
         pending=player:DoTaskInTime(M.change_delay,function()
-            if current~=player or at~=revision then return end
+            if current~=player or at~=preference.revision then return end
             pending=nil
             sync_current()
         end)

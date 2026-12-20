@@ -52,10 +52,10 @@ class NativeWandIconTests(unittest.TestCase):
             assert(#im.layers==2 and im.texture=="body_01_short.tex")
             local head=im.layers[2]
             assert(head.effect=="shaders/ui_cc.ksh")
-            item.code=4373;item.broken=true;item.events.nw_lookdirty()
+            item.code=4373;item.broken=true;item.events.nw_lookdirty(item)
             assert(im.layers[2]==head and head.texture:find("_broken_",1,true))
             assert(im.texture=="body_09_long.tex")
-            item.broken=false;item.events.nw_lookdirty()
+            item.broken=false;item.events.nw_lookdirty(item)
             assert(not head.texture:find("_broken_",1,true))
             local native={replica={inventoryitem={GetAtlas=function() return "native.xml" end,GetImage=function() return "native.tex" end}}}
             SetImageFromItem(im,native)

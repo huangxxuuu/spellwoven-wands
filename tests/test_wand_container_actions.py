@@ -68,6 +68,12 @@ local function entity(guid,prefab)
         for _,fn in ipairs(self.events[event] or {}) do fn(self,data) end
     end
     function inst:HasTag(tag) return self.tags[tag] or false end
+    function inst:HasAllTags(...)
+        for _,tag in ipairs({...}) do
+            if not self:HasTag(tag) then return false end
+        end
+        return true
+    end
     function inst:DoPeriodicTask(_,fn) self.tick=fn end
     function inst:StartUpdatingComponent() end
     function inst:StopUpdatingComponent() end

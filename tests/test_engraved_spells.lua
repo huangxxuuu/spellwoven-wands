@@ -100,6 +100,34 @@ flight.sync_native(inst,{native=native,native_height=1.4})
 assert(native.speed==95/.4,"local scaled motor may exceed 95 while world velocity remains 95")
 assert(defs.edge_lighter.kind=="projectile" and cast("giant_shot","edge_lighter").fire_radius==3)
 assert(cast("edge_lighter").ballistic,"lighter must use the same aimed arc as other thrown weapons")
+do
+    local spawn=SpawnPrefab
+    local lighter=cast("edge_lighter")
+    local body={_height={set=function() end},components={complexprojectile=c},
+        Physics={SetMotorVel=function() end,SetRestitution=function() end,Teleport=function() end}}
+    function body:AddComponent(name) return self.components[name] end
+    function body:StartUpdatingComponent(component) self.started=component end
+    function c:SetOnHit(fn) self.hit=fn end
+    for _,mode in ipairs({"missing","error"}) do
+        local requested
+        SpawnPrefab=function(name)
+            requested=name
+            if mode=="error" then error("flame unavailable") end
+        end
+        body.started=nil
+        flight.launch(body,{p=lighter,height=1.4,x=0,z=0,dx=1,dz=0,speed=lighter.speed})
+        assert(requested=="lighterfire" and not body._nw_flame and body.started==c and c.hit)
+    end
+    -- A native projectile may fail during setup, before it has a parent.
+    local fx={IsValid=function(self) return not self.removed end,Remove=function(self) self.removed=true end}
+    SpawnPrefab=function() return fx end
+    function body:ListenForEvent(event,fn) assert(event=="onremove");self.cleanup=fn end
+    local s={p=boomerang}
+    assert(not pcall(flight.launch,body,s) and s.native==fx)
+    body.cleanup()
+    assert(fx.removed,"native setup failure must not strand the child")
+    SpawnPrefab=spawn
+end
 local burst=0
 local fire=require("nw/engraved_fire")
 local original=fire.burst
@@ -228,7 +256,7 @@ do
     Journal.tag=function() end
     local old_tuning=TUNING;TUNING={STAFF_LUNARPLANT_BOUNCES=3,TORNADO_LIFETIME=20}
     local old_orientation=ANIM_ORIENTATION;ANIM_ORIENTATION={BillBoard=1}
-    local bounce=Native.bounce;Native.bounce=function() end
+    local bounce=Native.bounce;Native.bounce=function() return true end
     SpawnPrefab=function(name)
         assert(name=="staff_lunarplant")
         return {components={inventoryitem={}},Transform={SetPosition=function() end},RemoveFromScene=function() end}

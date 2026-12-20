@@ -91,4 +91,16 @@ assert(not mine.valid and dormant.valid and mine._nw_stored.userid==offline.user
 offline.valid=false
 Fields.actions.detonate(entity(),owner,{radius=2,aim_range=2},48,0)
 assert(not dormant.valid and #bursts==17 and #ends==17)
+-- A lethal blast can remove the detonation field synchronously while the
+-- command is still traversing its scan. It must not schedule a late finish.
+local interrupted=entity()
+local final=crystal(owner,"sleep_crystal",55,0)
+final:ListenForEvent("onremove",function() interrupted:Remove() end)
+Fields.actions.detonate(interrupted,owner,{radius=2,aim_range=2},55,0)
+assert(not final.valid and not interrupted.valid and not interrupted.expiry)
+assert(#bursts==18 and #ends==18)
+-- Also tolerate an expiry callback that was already queued before removal.
+command:Remove()
+command.expiry.fn(command)
+assert(#ends==18)
 print("crystal detonation: domino removal, all-owner radius query, offline placer, stable attribution metadata and exactly-once effects")

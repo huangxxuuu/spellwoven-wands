@@ -3,6 +3,7 @@
 local Glow=require("nw/projectile_glow")
 local Painted=require("nw/painted_layers")
 local M={}
+M.__index=M
 
 -- Positions are absolute world coordinates.
 -- A non-nil rotation selects a ground layer, frame seeks a compiled pose.
@@ -21,7 +22,10 @@ function M:draw(slot,clip,x,y,z,w,h,alpha,rotation,frame,detail)
     else
         p=ink:billboard(slot,clip,math.abs(w),x-self.x,y-self.y,z-self.z,alpha,nil,layer,w<0)
     end
-    if p and frame then p.fx.AnimState:SetTime((frame+.1)*FRAMES) end
+    if p and frame and p.layer_frame~=frame then
+        p.fx.AnimState:SetTime((frame+.1)*FRAMES)
+        p.layer_frame=frame
+    end
 end
 
 function M:stop()
@@ -35,7 +39,7 @@ end
 
 function M.attach(inst,bank,render,fade)
     if TheNet:IsDedicated() then return end
-    local s=setmetatable({inst=inst,ink=Painted.new(bank,inst),styles={},world=TheWorld},{__index=M})
+    local s=setmetatable({inst=inst,ink=Painted.new(bank,inst),styles={},world=TheWorld},M)
     local function tick()
         if s.stopped then return end
         s.now=GetTime()

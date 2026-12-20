@@ -1,72 +1,21 @@
 local Target = require("nw/targeting")
 local Journal = require("nw/journal_damage")
-local Collision = require("nw/constants/projectile_runtime").collision
+local Contacts = require("nw/elemental_contacts")
+local Soil = require("nw/elemental_soil")
 local Fog = require("nw/constants/dark_fog").sources
 local Trail = require("nw/constants/modifiers").effects.elemental_trails
 local M = {}
 
-local WIDTH = .35 -- Ground contact radius, in addition to the target's body radius.
+local WIDTH = Contacts.width
 local CELL = 4
 local MAX_SPAN = 2.4
 local INTERVAL = .1
 local EPSILON = .00001
-local QUERY_RADIUS = CELL / math.sqrt(2) + MAX_SPAN / 2 + WIDTH + Collision.max_target_radius
-local EXCLUDE = { "INLIMBO", "FX", "DECOR", "playerghost" }
+local QUERY_RADIUS = CELL / math.sqrt(2) + MAX_SPAN / 2 + WIDTH + Contacts.max_radius
+
 
 function M.enabled(flags)
     return flags and (flags.fire_trail or flags.water_trail or flags.lightning_trail)
-end
-
-local function touches(segment, x, z, radius)
-    local ox, oz = x - segment.x, z - segment.z
-    local t = math.clamp((ox * segment.dx + oz * segment.dz) / segment.length_sq, 0, 1)
-    return (ox - t * segment.dx)^2 + (oz - t * segment.dz)^2 <= radius^2
-end
-
-local function water_amount()
-    return TUNING.WATERBALLOON_ADD_WETNESS / Trail.water.balloon_divisor
-end
-
-local function crosses_box(segment, cx, cz, half_x, half_z)
-    -- A line segment and a box can separate on either box axis or the segment normal.
-    local dx, dz = segment.dx * .5, segment.dz * .5
-    local x, z = segment.x + dx - cx, segment.z + dz - cz
-    return math.abs(x) <= half_x + math.abs(dx) and math.abs(z) <= half_z + math.abs(dz)
-        and math.abs(x * dz - z * dx) <= half_x * math.abs(dz) + half_z * math.abs(dx)
-end
-
-local function touches_tile(segment, x, z)
-    -- Expand the square by the trail's contact radius, rounding its four corners.
-    local h = TILE_SCALE * .5
-    return crosses_box(segment, x, z, h + WIDTH, h) or crosses_box(segment, x, z, h, h + WIDTH)
-        or touches(segment, x - h, z - h, WIDTH) or touches(segment, x + h, z - h, WIDTH)
-        or touches(segment, x - h, z + h, WIDTH) or touches(segment, x + h, z + h, WIDTH)
-end
-
-local function cover_soil(tiles, path, segment, ex, ez, now)
-    local map = TheWorld.Map
-    local tx0, tz0 = map:GetTileCoordsAtPoint(math.min(segment.x, ex) - WIDTH, 0, math.min(segment.z, ez) - WIDTH)
-    local tx1, tz1 = map:GetTileCoordsAtPoint(math.max(segment.x, ex) + WIDTH, 0, math.max(segment.z, ez) + WIDTH)
-    local w, h = map:GetSize()
-    for tz = math.max(0, tz0), math.min(h - 1, tz1) do
-        for tx = math.max(0, tx0), math.min(w - 1, tx1) do
-            local x, _, z = map:GetTileCenterPoint(tx, tz)
-            if touches_tile(segment, x, z) then
-                local key = tz * w + tx
-                local tile = tiles[key]
-                if not tile then
-                    tile = { x = x, z = z, sources = {} }
-                    tiles[key] = tile
-                end
-                local source = tile.sources[path]
-                if not source or source.expires <= now then
-                    source = { next_water = now }
-                    tile.sources[path] = source
-                end
-                source.expires = segment.expires
-            end
-        end
-    end
 end
 
 -- Coalesce only the client presentation. Each swept piece keeps its own collision and expiry.
@@ -93,44 +42,6 @@ local function add_visual(pool, path, owner, mask, ax, az, bx, bz, now)
         publish(pool, path, line, now)
     end
     pool.lines[path] = { ax = ax, az = az, bx = bx, bz = bz, mask = mask, owner = owner, expires = now + Trail.lifetime }
-end
-
-local function collect(cell, members, now)
-    local segments = cell.segments
-    for i = #segments, 1, -1 do
-        if segments[i].expires <= now then
-            segments[i] = segments[#segments]
-            segments[#segments] = nil
-        end
-    end
-    if #segments == 0 then return false end
-
-    for _, e in ipairs(TheSim:FindEntities(cell.x, 0, cell.z, QUERY_RADIUS, nil, EXCLUDE)) do
-        if Target.valid(e) and not e:IsAsleep() then
-            local fire_target = e.components.health or e.components.burnable
-            local wettable = e.components.moisture
-            local shockable = e.sg and (e.components.health or e.components.locomotor)
-            if fire_target or wettable or shockable then
-                local x, _, z = e.Transform:GetWorldPosition()
-                local radius = WIDTH + math.min(Collision.max_target_radius, e:GetPhysicsRadius(0))
-                local hit = members[e]
-                for _, segment in ipairs(segments) do
-                    local flags = segment.flags
-                    local fire = fire_target and flags.fire_trail and not (hit and hit.fire)
-                    local water = wettable and flags.water_trail and not (hit and hit.water)
-                    local shock = shockable and flags.lightning_trail and not (hit and hit.shock)
-                    if (fire or water or shock) and touches(segment, x, z, radius)
-                        and (not flags.targets or Target.allowed(segment.owner, e, flags)) then
-                        if not hit then hit = {}; members[e] = hit end
-                        if fire then hit.fire = segment end
-                        if water then hit.water = true end
-                        if shock then hit.shock = true end
-                    end
-                end
-            end
-        end
-    end
-    return true
 end
 
 local function apply(e, contact, previous, now)
@@ -165,7 +76,7 @@ local function apply(e, contact, previous, now)
         contact.next_water = previous and previous.next_water or now
         if now + EPSILON >= contact.next_water then
             contact.next_water = now + Trail.water.interval
-            DoDeltaMoistureToEntity(e, water_amount())
+            DoDeltaMoistureToEntity(e, Soil.amount())
         end
     end
     if contact.shock and Target.valid(e) then
@@ -181,25 +92,10 @@ local function refresh(world)
     local pool = world._nw_elemental_trails
     local now = GetTime()
     for path, line in pairs(pool.lines) do publish(pool, path, line, now) end
-    local farm = world.components.farming_manager
-    for key, tile in pairs(pool.wet_tiles) do
-        local pulses = 0
-        for path, source in pairs(tile.sources) do
-            if source.expires <= now then
-                tile.sources[path] = nil
-            elseif now + EPSILON >= source.next_water then
-                source.next_water = now + Trail.water.interval
-                pulses = pulses + 1
-            end
-        end
-        if farm and pulses > 0 then
-            farm:AddSoilMoistureAtPoint(tile.x, 0, tile.z, pulses * water_amount())
-        end
-        if not next(tile.sources) then pool.wet_tiles[key] = nil end
-    end
+    Soil.refresh(pool.wet_tiles, world.components.farming_manager, now, EPSILON)
     local members = {}
     for key, cell in pairs(pool.cells) do
-        if not collect(cell, members, now) then pool.cells[key] = nil end
+        if not Contacts.collect(cell, members, now, QUERY_RADIUS) then pool.cells[key] = nil end
     end
     for e, contact in pairs(members) do
         if Target.valid(e) then apply(e, contact, pool.members[e], now) end
@@ -242,8 +138,8 @@ function M.trail(path, state, ax, az, bx, bz, continuous)
             expires = now + Trail.lifetime, owner = state.owner, flags = flags,
             journal_id = state.p.journal_id or state.p.id,
         }
-        cell.segments[#cell.segments + 1] = segment
-        if waters_soil then cover_soil(pool.wet_tiles, path, segment, ex, ez, now) end
+        Contacts.append(cell, segment)
+        if waters_soil then Soil.cover(pool.wet_tiles, path, segment, ex, ez, now) end
         add_visual(pool, path, state.owner, mask, sx, sz, ex, ez, now)
     end
 end

@@ -1,0 +1,175 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="2160" viewBox="0 0 1280 2160" font-family="Microsoft YaHei,SimSun,sans-serif"><title>织法之杖 · 现有设置的等比例排版示意</title>
+<defs>
+<image id="atlas" width="1024" height="1024" xlink:href="../arcane_ui/nw_arcane_ui.png"/>
+<radialGradient id="dark" r="68%"><stop offset="0" stop-color="#251e19"/><stop offset="1" stop-color="#100d0b"/></radialGradient>
+<g id="outer">
+<svg x="0" y="0" width="64" height="64" viewBox="8 8 60 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="64" y="0" width="868" height="64" viewBox="68 8 888 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="932" y="0" width="64" height="64" viewBox="956 8 60 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="64" width="64" height="472" viewBox="8 68 60 474" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="64" y="64" width="868" height="472" viewBox="68 68 888 474" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="932" y="64" width="64" height="472" viewBox="956 68 60 474" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="536" width="64" height="64" viewBox="8 542 60 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="64" y="536" width="868" height="64" viewBox="68 542 888 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="932" y="536" width="64" height="64" viewBox="956 542 60 60" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+</g>
+<g id="inset">
+<svg x="0" y="0" width="38" height="38" viewBox="440 612 38 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="38" y="0" width="840" height="38" viewBox="478 612 24 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="878" y="0" width="38" height="38" viewBox="502 612 38 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="38" width="38" height="348" viewBox="440 650 38 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="38" y="38" width="840" height="348" viewBox="478 650 24 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="878" y="38" width="38" height="348" viewBox="502 650 38 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="386" width="38" height="38" viewBox="440 674 38 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="38" y="386" width="840" height="38" viewBox="478 674 24 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="878" y="386" width="38" height="38" viewBox="502 674 38 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+</g>
+<g id="dialog"><rect width="1280" height="720" fill="url(#dark)"/>
+<g transform="translate(142,60)">
+<rect x="9" y="12" width="980" height="594" rx="16" fill="#060403" opacity=".55"/>
+<svg x="894.5" y="576.5" width="37" height="47" viewBox="702 612 40 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<use xlink:href="#outer" x="0" y="0" />
+<svg x="22" y="21.5" width="952" height="61" viewBox="8 776 1008 64" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="25" y="8.5" width="54" height="81" viewBox="632 612 58 87" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="196" y="60.93" font-size="25" fill="#f7ebd6" text-anchor="middle" font-family="KaiTi,SimSun">织法之杖</text>
+<svg x="926" y="35" width="34" height="34" viewBox="754 612 48 48" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<use xlink:href="#inset" x="40" y="88" />
+<svg x="651" y="520.5" width="142" height="39" viewBox="228 906 196 50" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg><text x="722" y="547.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >资料站</text>
+<svg x="803" y="520.5" width="142" height="39" viewBox="228 906 196 50" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg><text x="874" y="547.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >关闭</text>
+</g></g>
+<g id="portrait">
+<svg x="0" y="0" width="22" height="22" viewBox="552 612 22 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="22" y="0" width="66" height="22" viewBox="574 612 24 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="88" y="0" width="22" height="22" viewBox="598 612 22 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="22" width="22" height="66" viewBox="552 634 22 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="22" y="22" width="66" height="66" viewBox="574 634 24 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="88" y="22" width="22" height="66" viewBox="598 634 22 24" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="0" y="88" width="22" height="22" viewBox="552 658 22 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="22" y="88" width="66" height="22" viewBox="574 658 24 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="88" y="88" width="22" height="22" viewBox="598 658 22 22" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+</g>
+</defs>
+<g transform="translate(0 0)">
+<use xlink:href="#dialog" x="0" y="0" />
+<g transform="translate(142 60)">
+<svg x="54" y="102" width="888" height="46" viewBox="8 852 986 42" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="322" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="416" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >向导</text>
+<svg x="514" y="33" width="188" height="51" viewBox="436 906 158 58" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="608" y="68.64" font-size="20" fill="#f5d68a" text-anchor="middle" >个人设置</text>
+<svg x="706" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="800" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >全局性能设置</text>
+<text x="498" y="131.43" font-size="18" fill="#f5d68a" text-anchor="middle" >仅影响自己。施法按键随玩家存档，其余设置保存到本机。</text>
+<rect x="54" y="153" width="888" height="60" fill="#1f1814"/>
+<text x="98" y="190.5" font-size="21" fill="#f7ebd6" text-anchor="start" >施法方向</text>
+<svg x="595" y="165" width="296" height="36" viewBox="228 906 196 50" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="165" width="36" height="36" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="855" y="165" width="36" height="36" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="190.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >目标选择</text>
+<rect x="54" y="214" width="888" height="60" fill="#171210"/>
+<text x="98" y="251.5" font-size="21" fill="#f7ebd6" text-anchor="start" >客户端尾焰总上限</text>
+<svg x="595" y="226" width="296" height="36" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="226" width="36" height="36" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="855" y="226" width="36" height="36" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="251.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >1700</text>
+<rect x="54" y="275" width="888" height="60" fill="#1f1814"/>
+<text x="98" y="312.5" font-size="21" fill="#f7ebd6" text-anchor="start" >限制触发时角色说话</text>
+<svg x="595" y="287" width="296" height="36" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="287" width="36" height="36" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="855" y="287" width="36" height="36" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="312.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >开启</text>
+<rect x="54" y="336" width="888" height="60" fill="#171210"/>
+<text x="98" y="373.5" font-size="21" fill="#f7ebd6" text-anchor="start" >施法按键</text>
+<text x="595" y="373.14" font-size="20" fill="#f7ebd6" text-anchor="start" >鼠标右键</text>
+<svg x="777" y="347" width="114" height="38" viewBox="8 906 208 50" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="834" y="373.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >修改</text>
+<rect x="54" y="397" width="888" height="60" fill="#1f1814"/>
+<svg x="595" y="408" width="296" height="38" viewBox="552 716 92 34" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="743" y="434.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >恢复房主默认</text>
+<text x="498" y="484.43" font-size="18" fill="#cfbfab" text-anchor="middle" >施法按键随玩家存档保存。</text>
+</g></g>
+<g transform="translate(0 720)">
+<use xlink:href="#dialog" x="0" y="0" />
+<g transform="translate(142 60)">
+<svg x="54" y="102" width="888" height="46" viewBox="8 852 986 42" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="322" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="416" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >向导</text>
+<svg x="514" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="608" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >个人设置</text>
+<svg x="706" y="33" width="188" height="51" viewBox="436 906 158 58" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="800" y="68.64" font-size="20" fill="#f5d68a" text-anchor="middle" >全局性能设置</text>
+<text x="498" y="120.93" font-size="18" fill="#f5d68a" text-anchor="middle" >当前世界设置，仅管理员可修改（需开启开发者选项）。</text>
+<text x="498" y="141.93" font-size="18" fill="#f5d68a" text-anchor="middle" >仅运行时生效，世界重启后恢复模组配置。</text>
+<rect x="54" y="149" width="888" height="42" fill="#1f1814"/>
+<text x="98" y="177.14" font-size="20" fill="#f7ebd6" text-anchor="start" >世界活动弹体上限</text>
+<svg x="595" y="153" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="153" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="153" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="177.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >600</text>
+<rect x="54" y="192" width="888" height="42" fill="#171210"/>
+<text x="98" y="220.14" font-size="20" fill="#f7ebd6" text-anchor="start" >玩家限时驻留实体上限</text>
+<svg x="595" y="196" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="196" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="196" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="220.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >200</text>
+<rect x="54" y="235" width="888" height="42" fill="#1f1814"/>
+<text x="98" y="263.14" font-size="20" fill="#f7ebd6" text-anchor="start" >世界不限时驻留实体上限</text>
+<svg x="595" y="239" width="296" height="34" viewBox="228 906 196 50" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="239" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="239" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="263.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >100</text>
+<rect x="54" y="278" width="888" height="42" fill="#171210"/>
+<text x="98" y="306.14" font-size="20" fill="#f7ebd6" text-anchor="start" >子弹累计射程限制</text>
+<svg x="595" y="282" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="282" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="282" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="306.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >60</text>
+<rect x="54" y="321" width="888" height="42" fill="#1f1814"/>
+<text x="98" y="349.14" font-size="20" fill="#f7ebd6" text-anchor="start" >载荷嵌套层数限制</text>
+<svg x="595" y="325" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="325" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="325" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="349.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >5</text>
+<rect x="54" y="364" width="888" height="42" fill="#171210"/>
+<text x="98" y="392.14" font-size="20" fill="#f7ebd6" text-anchor="start" >越界法术实体清理</text>
+<svg x="595" y="368" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="368" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="368" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="392.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >开启</text>
+<rect x="54" y="407" width="888" height="42" fill="#1f1814"/>
+<text x="98" y="435.14" font-size="20" fill="#f7ebd6" text-anchor="start" >永久移动实体自动清理</text>
+<svg x="595" y="411" width="296" height="34" viewBox="656 716 112 38" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="595" y="411" width="34" height="34" viewBox="984 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<svg x="857" y="411" width="34" height="34" viewBox="948 612 32 32" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="745" y="435.14" font-size="20" fill="#f7ebd6" text-anchor="middle" >开启</text>
+<text x="498" y="484.43" font-size="18" fill="#cfbfab" text-anchor="middle" >仅开启同步的世界接收跨世界修改。</text>
+</g></g>
+<g transform="translate(0 1440)">
+<use xlink:href="#dialog" x="0" y="0" />
+<g transform="translate(142 60)">
+<svg x="322" y="33" width="188" height="51" viewBox="436 906 158 58" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="416" y="68.64" font-size="20" fill="#f5d68a" text-anchor="middle" >向导</text>
+<svg x="514" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="608" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >个人设置</text>
+<svg x="706" y="38" width="188" height="46" viewBox="606 906 148 51" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#atlas"/></svg>
+<text x="800" y="68.14" font-size="20" fill="#cfbfab" text-anchor="middle" >全局性能设置</text>
+<rect x="54" y="102.5" width="888" height="131" fill="#1f1814"/>
+<use xlink:href="#portrait" x="86" y="113" />
+<image x="94" y="121" width="94" height="94" xlink:href="../../art_v1/runtime/nw_stations/workbench.png"/>
+<text x="232" y="148.57" font-size="24" fill="#f5d68a" text-anchor="start" >奥术台</text>
+<text x="232" y="180.14" font-size="20" fill="#f7ebd6" text-anchor="start" >制作法杖与法术卡，装配法术组合。</text>
+<text x="232" y="204.14" font-size="20" fill="#f7ebd6" text-anchor="start" >在炼金引擎旁制作。</text>
+<rect x="54" y="234.5" width="888" height="131" fill="#171210"/>
+<use xlink:href="#portrait" x="86" y="245" />
+<image x="94" y="253" width="94" height="94" xlink:href="../../art_v1/runtime/nw_stations/engraver.png"/>
+<text x="232" y="280.57" font-size="24" fill="#f5d68a" text-anchor="start" >武器刻印台</text>
+<text x="232" y="312.14" font-size="20" fill="#f7ebd6" text-anchor="start" >将武器和工具刻成对应法术卡。</text>
+<text x="232" y="336.14" font-size="20" fill="#f7ebd6" text-anchor="start" >在炼金引擎旁制作。</text>
+<rect x="54" y="366.5" width="888" height="131" fill="#1f1814"/>
+<use xlink:href="#portrait" x="86" y="377" />
+<image x="94" y="385" width="94" height="94" xlink:href="../../art_v1/runtime/nw_stations/furnace.png"/>
+<text x="232" y="412.57" font-size="24" fill="#f5d68a" text-anchor="start" >奥术分解炉</text>
+<text x="232" y="444.14" font-size="20" fill="#f7ebd6" text-anchor="start" >回收地面上的法术卡与法杖。</text>
+<text x="232" y="468.14" font-size="20" fill="#f7ebd6" text-anchor="start" >在炼金引擎旁制作。</text>
+</g></g>
+</svg>

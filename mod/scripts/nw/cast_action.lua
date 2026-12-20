@@ -38,7 +38,7 @@ local function face(player,pos)
 end
 function M.hand(player)
     local inv=player and player.replica and player.replica.inventory
-    inv=inv or (player and player.components.inventory)
+    inv=inv or (player and player.components and player.components.inventory)
     local item=inv and inv:GetEquippedItem(EQUIPSLOTS.HANDS)
     return item and ((item.components and item.components.nw_wand)
         or (item.HasTag and item:HasTag("nw_wand"))) and item or nil
@@ -53,7 +53,7 @@ local function inrange(player,pos)
     local dsq=(pos.x-x)^2+(pos.z-z)^2
     return dsq>=C.min_distance_squared and dsq<=C.max_distance_squared
 end
-function M.available(wand,player,pos)
+local function check_cast(wand,player,pos,probe)
     if not Mode.ready() or not player or M.hand(player)~=wand or player._nw_editing or player:HasTag("playerghost")
         or not inrange(player,pos) then return false end
     if Mode.enabled() and instant_blocked(player) then return false end
@@ -61,9 +61,12 @@ function M.available(wand,player,pos)
     if combat and combat:InCooldown() then return false end
     if TheWorld.ismastersim then
         if (player._nw_edit_until or 0)>GetTime() then return false end
-        return wand.components.nw_wand:CanCast(player)
+        return wand.components.nw_wand:CanCast(player,nil,probe)
     end
     return wand._nw_ready:value() and (Mode.enabled() or wand._nw_cancast:value())
+end
+function M.available(wand,player,pos)
+    return check_cast(wand,player,pos,true)
 end
 function M.input_allowed(player)
     if player._nw_cast_pick then return player._nw_cast_pick=="cast" end
@@ -149,8 +152,9 @@ function M.prepare(act)
     if TheWorld.ismastersim and not act._nw_checked then
         act._nw_checked=true
         local wand=act.invobject
-        if wand and M.available(wand,act.doer,act:GetActionPoint()) then
-            local ok,_,plan=wand.components.nw_wand:CanCast(act.doer)
+        if wand then
+            -- Accept once, binding the plan to the actual server runtime.
+            local ok,_,plan=check_cast(wand,act.doer,act:GetActionPoint(),false)
             if ok then act._nw_plan=plan end
         end
     end
@@ -196,14 +200,16 @@ function M.perform(act)
     if not Mode.enabled() then return act.invobject.components.nw_wand:Cast(act.doer,pos,act._nw_plan) end
     if not inrange(act.doer,pos) then return false end
     face(act.doer,pos)
-    act.doer._nw_instant_casting=true
-    local ok,reason=act.invobject.components.nw_wand:Cast(act.doer,pos,act._nw_plan)
-    act.doer._nw_instant_casting=nil
+    local doer,wand=act.doer,act.invobject.components.nw_wand
+    doer._nw_instant_casting=true
+    local completed,ok,reason=pcall(wand.Cast,wand,doer,pos,act._nw_plan)
+    doer._nw_instant_casting=nil
+    if not completed then error(ok,0) end
     if ok then
-        act.doer._nw_instant_cast_tick=GetTick()
+        doer._nw_instant_cast_tick=GetTick()
         -- One successful cast, not one projectile: this presentation callback
         -- cannot gate readiness, spend mana or change the casting state.
-        if act.doer._nw_pose_on_cast then act.doer._nw_pose_on_cast(act.doer,act.invobject) end
+        if doer._nw_pose_on_cast then doer._nw_pose_on_cast(doer,act.invobject) end
     end
     return ok,reason
 end

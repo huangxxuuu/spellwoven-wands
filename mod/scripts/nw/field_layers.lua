@@ -68,6 +68,7 @@ local function update(s, now, ambient)
     M.draw(s,x,y,z,now,ambient)
 end
 
+local Pool=require("nw/visual_pool")
 local function detach(s)
     if s.closed then return end
     s.closed = true
@@ -76,14 +77,7 @@ local function detach(s)
     s.inst:RemoveEventCallback("onremove",s.onremove)
     s.inst._nw_field_layers = nil
     local pool = s.pool
-    local last = pool[#pool]
-    pool[s.index], last.index = last, s.index
-    pool[#pool] = nil
-    if #pool == 0 then
-        pool.task:Cancel()
-        pool.world:RemoveEventCallback("onremove",pool.close)
-        pool.world._nw_field_layers = nil
-    end
+    Pool.remove(pool,pool,s)
 end
 
 local function tick(world)
@@ -101,18 +95,18 @@ function M.attach(inst, id)
     if inst._nw_field_layers then return inst._nw_field_layers end
     local pool = TheWorld._nw_field_layers
     if not pool then
-        pool = {world=TheWorld, task=TheWorld:DoPeriodicTask(FRAMES,tick,0)}
+        pool = {}
         pool.close = function() while #pool>0 do detach(pool[#pool]) end end
-        TheWorld._nw_field_layers = pool
-        TheWorld:ListenForEvent("onremove",pool.close)
+        pool.onremove = pool.close
+        Pool.start(TheWorld,"_nw_field_layers",pool,FRAMES,tick,0)
     end
     local s = M.new(id,inst)
     if id=="deer_decoy" then
         -- Suppress one-frame flashes before the initial position arrives.
         mask_deer(s,0)
     end
-    s.pool, s.index = pool, #pool+1
-    pool[s.index], inst._nw_field_layers = s, s
+    Pool.add(pool,pool,s)
+    inst._nw_field_layers = s
     s.onremove = function() detach(s) end
     -- The host can show an impact immediately. Replicas wait for the next
     -- render sample, after all net fields and the position have arrived.

@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <!-- Shared Materials -->
+    <radialGradient id="scrimBg" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#1E1815"/>
+      <stop offset="65%" stop-color="#120E0C"/>
+      <stop offset="100%" stop-color="#090706"/>
+    </radialGradient>
+    <linearGradient id="woodFrameV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6B4C33"/>
+      <stop offset="18%" stop-color="#553A26"/>
+      <stop offset="85%" stop-color="#442E1D"/>
+      <stop offset="100%" stop-color="#312014"/>
+    </linearGradient>
+    <linearGradient id="modalInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#221B16"/>
+      <stop offset="100%" stop-color="#15100D"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0CE7C"/>
+      <stop offset="45%" stop-color="#CE9A3E"/>
+      <stop offset="100%" stop-color="#875E1E"/>
+    </linearGradient>
+    <linearGradient id="crimsonTalentBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9C3240"/>
+      <stop offset="50%" stop-color="#7A232E"/>
+      <stop offset="100%" stop-color="#4F141C"/>
+    </linearGradient>
+    <linearGradient id="woodBtn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#473528"/>
+      <stop offset="100%" stop-color="#2C2018"/>
+    </linearGradient>
+    <linearGradient id="manaFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#68B4FF"/>
+      <stop offset="28%" stop-color="#2679F2"/>
+      <stop offset="85%" stop-color="#1456C4"/>
+      <stop offset="100%" stop-color="#0E3D8F"/>
+    </linearGradient>
+    <!-- Authentic DST warm beige inventory slot fill (referencing frame_runtime_preview.png) -->
+    <radialGradient id="dstSlotBg" cx="50%" cy="50%" r="58%">
+      <stop offset="0%" stop-color="#FFF2D6"/>
+      <stop offset="58%" stop-color="#E7CEAB"/>
+      <stop offset="88%" stop-color="#B9966E"/>
+      <stop offset="100%" stop-color="#8D6D4C"/>
+    </radialGradient>
+
+    <!-- Reusable Co-Origin 4-Point Compass Star Emblem (used identically in BOTH Talent Entry Buttons!) -->
+    <g id="talent-crest">
+      <circle cx="0" cy="0" r="10.5" fill="#4C131B" stroke="#DFB15B" stroke-width="1.4"/>
+      <polygon points="0,-12 2.4,-2.8 11.5,0 2.4,2.8 0,12 -2.4,2.8 -11.5,0 -2.4,-2.8" fill="#F4D37C" stroke="#140C08" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="0" cy="0" r="2.1" fill="#7D232E"/>
+    </g>
+
+    <!-- Faithful Quill Feather Icon (referencing assets_src/hud/nw_hud.png) -->
+    <g id="hud-quill">
+      <path d="M-11,12 C-8,4 -3,-3 10,-12 C8,-3 5,3 -2,7 L-4,5 L-1,9 C-5,10 -7,10 -9,11 L-12,14 Z" fill="#F2DFB8" stroke="#120C09" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M-11,13 C-4,6 2,-2 9,-10" fill="none" stroke="#5A4228" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M2,-5 L6,-3 M-2,-1 L3,1" stroke="#8C6E48" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+
+    <!-- Faithful Golden Star & Progress Ring (referencing assets_src/hud/nw_hud.png) -->
+    <g id="hud-star-ring">
+      <circle cx="0" cy="0" r="14" fill="#1F1812" stroke="#0E0907" stroke-width="2.4"/>
+      <circle cx="0" cy="0" r="11" fill="none" stroke="#3D3124" stroke-width="2.6"/>
+      <!-- Golden partial progress arc -->
+      <path d="M0,-11 A11,11 0 1,1 -9.5,5.5" fill="none" stroke="#F0C75E" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- 4-point golden star -->
+      <polygon points="0,-10 2.2,-2.2 10,0 2.2,2.2 0,10 -2.2,2.2 -10,0 -2.2,-2.2" fill="#E8BE58" stroke="#120C09" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="0,-10 2.2,-2.2 0,0 -2.2,-2.2" fill="#FFF2BF"/>
+    </g>
+
+    <!-- Small Padlock Icon -->
+    <g id="lock-sm">
+      <path d="M-4,-2 L-4,-6.5 C-4,-10.5 4,-10.5 4,-6.5 L4,-2" fill="none" stroke="#120C09" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M-4,-2 L-4,-6.5 C-4,-10.5 4,-10.5 4,-6.5 L4,-2" fill="none" stroke="#B8A389" stroke-width="1.6" stroke-linecap="round"/>
+      <polygon points="-6.5,-2 6.5,-2 7,7 -7,7" fill="#6E5947" stroke="#120C09" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="0" cy="2" r="1.4" fill="#120C09"/>
+    </g>
+
+    <!-- Mini Red Gem for Read-Only Snippet -->
+    <g id="mini-ruby">
+      <polygon points="-1,-17 14,-8 16,5 3,16 -12,11 -16,-3 -9,-14" fill="#B82230" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="-1,-17 14,-8 7,-3 -5,-7 -9,-14" fill="#E34B4E"/>
+      <polygon points="7,-3 14,-8 16,5 8,7" fill="#7D1420"/>
+      <polygon points="-5,-7 7,-3 8,7 -2,9 -9,4" fill="#CC2936" stroke="#180909" stroke-width="1.3"/>
+      <polygon points="-6,-12 3,-9 1,-6 -7,-9" fill="#FFF0E4"/>
+    </g>
+  </defs>
+
+  <!-- ==================== CLEAN DARK SCRIM BACKDROP (1280x720) ==================== -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#scrimBg)"/>
+
+  <!-- ==================== LEFT COMPARISON PANEL: 持杖法杖面板入口 & 离开奥术台只读态 ==================== -->
+  <g transform="translate(34, 34)">
+    <!-- Subtle framed viewport -->
+    <polygon points="14,0 578,0 592,14 592,638 578,652 14,652 0,638 0,14" fill="#15100D" stroke="#0B0807" stroke-width="3.2" stroke-linejoin="round"/>
+    <polygon points="16,4 576,4 588,16 588,636 576,648 16,648 4,636 4,16" fill="none" stroke="#4D3A2A" stroke-width="1.3"/>
+
+    <!-- Quiet Section Header Plaque -->
+    <polygon points="16,4 576,4 588,16 588,48 4,48 4,16" fill="#231A14"/>
+    <line x1="4" y1="48" x2="588" y2="48" stroke="#0E0907" stroke-width="2.2"/>
+    <polygon points="24,20 30,26 24,32 18,26" fill="#E8BE58" stroke="#0E0907" stroke-width="1.4"/>
+    <text x="40" y="32" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="21" font-weight="bold" fill="#F4E5CE">入口一 · 持杖法杖面板</text>
+    <text x="568" y="31" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#B5A086">野外持杖 · 不占用右键施法</text>
+
+    <!-- ===== AUTHENTIC WAND HUD PANEL (x=88, y=94, w=416, h=148) ===== -->
+    <!-- Callout above top-right button -->
+    <g transform="translate(330, 58)">
+      <polygon points="6,0 236,0 242,6 242,22 236,28 6,28 0,22 0,6" fill="#321A1D" stroke="#DFB15B" stroke-width="1.4"/>
+      <text x="121" y="18.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12" font-weight="bold" fill="#F8DE94">顶行右端新增「天赋」· 左键打开</text>
+      <path d="M124,28 L124,42" stroke="#F0CA70" stroke-width="2" stroke-dasharray="3,2"/>
+      <polygon points="119,39 129,39 124,46" fill="#F0CA70"/>
+    </g>
+
+    <!-- Width compatibility whisper on left -->
+    <text x="88" y="84" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#8C7A66">最窄杖面板（328×142）顶行左右仍留出按钮位</text>
+
+    <!-- Wand Panel Outer Beveled Wood Frame (nw_frame.png lineage) -->
+    <g transform="translate(88, 98)">
+      <!-- Drop shadow -->
+      <polygon points="14,8 408,8 422,22 422,144 408,158 14,158 2,144 2,22" fill="#060404" opacity="0.72"/>
+      <!-- Wood bezel -->
+      <polygon points="12,0 404,0 416,12 416,136 404,148 12,148 0,136 0,12" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="3.8" stroke-linejoin="round"/>
+      <path d="M14,5 L402,5 L411,14" fill="none" stroke="#856142" stroke-width="1.6"/>
+      <path d="M78,2 L82,9 M210,2 L206,9 M336,2 L340,9 M2,66 L9,70 M414,76 L407,80" stroke="#180F0A" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Dark interior matching nw_frame.png -->
+      <polygon points="16,11 400,11 405,16 405,132 400,137 16,137 11,132 11,16" fill="#1D1611" stroke="#0E0907" stroke-width="2.4"/>
+
+      <!-- === TOP ROW: Left「向导」 | Center 羽毛 + 蓝色法力条 + 金色星标 | Right「天赋」 === -->
+      <!-- Left Button: 向导 -->
+      <g transform="translate(20, 18)">
+        <polygon points="5,0 67,0 72,5 72,25 67,30 5,30 0,25 0,5" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="6,2 66,2 70,6 70,24 66,28 6,28 2,24 2,6" fill="none" stroke="#7A5E42" stroke-width="1.1"/>
+        <!-- Mini guide book icon -->
+        <path d="M11,10 L18,12 L18,21 L11,19 Z M25,10 L18,12 L18,21 L25,19 Z" fill="#D8C2A2" stroke="#140D08" stroke-width="1.2" stroke-linejoin="round"/>
+        <text x="47" y="20" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" font-weight="bold" fill="#EDE0CA">向导</text>
+      </g>
+
+      <!-- Center HUD Cluster: Quill + Blue Mana Bar + Golden Star Ring -->
+      <g transform="translate(114, 33)">
+        <!-- Quill (nw_hud.png) -->
+        <use href="#hud-quill" xlink:href="#hud-quill" transform="translate(0, 0)"/>
+        <!-- Blue Mana Bar (frame_runtime_preview.png) -->
+        <g transform="translate(22, -9)">
+          <rect x="0" y="0" width="136" height="18" fill="#140F0B" stroke="#0E0907" stroke-width="2.4"/>
+          <rect x="2" y="2" width="132" height="14" fill="#1A1512" stroke="#8C6730" stroke-width="1.3"/>
+          <!-- Filled Blue Mana (~78%) -->
+          <rect x="4" y="4" width="104" height="10" fill="url(#manaFill)"/>
+          <line x1="5" y1="5.5" x2="106" y2="5.5" stroke="#A6D4FF" stroke-width="1.4" opacity="0.8"/>
+        </g>
+        <!-- Golden Star + Progress Ring (nw_hud.png) -->
+        <use href="#hud-star-ring" xlink:href="#hud-star-ring" transform="translate(178, 0)"/>
+      </g>
+
+      <!-- Right Button (NEW CO-ORIGIN ENTRY): 天赋 -->
+      <g transform="translate(316, 17)">
+        <!-- Focus highlight halo outline -->
+        <polygon points="4,-2 78,-2 84,4 84,28 78,34 4,34 -2,28 -2,4" fill="none" stroke="#F4D37C" stroke-width="2"/>
+        <polygon points="5,0 77,0 82,5 82,27 77,32 5,32 0,27 0,5" fill="url(#crimsonTalentBtn)" stroke="#0E0907" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="6.5,2 75.5,2 80,6.5 80,25.5 75.5,30 6.5,30 2,25.5 2,6.5" fill="none" stroke="#E0B056" stroke-width="1.2"/>
+        <!-- Shared Four-Point Compass Crest -->
+        <use href="#talent-crest" xlink:href="#talent-crest" transform="translate(18, 16) scale(0.82)"/>
+        <text x="53" y="21" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#FFF3D6">天赋</text>
+        <!-- Discovery ready badge '1' -->
+        <polygon points="72,-8 82,-8 87,1 82,10 72,10 67,1" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="1.8"/>
+        <text x="77" y="5.2" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="11" font-weight="bold" fill="#1C1208">1</text>
+      </g>
+
+      <!-- === BOTTOM ROW: 4 Horizontal Spell Card Slots (DST warm beige slot frames + real cards) === -->
+      <!-- Slot 1: spark.png -->
+      <g transform="translate(24, 56)">
+        <rect x="0" y="0" width="84" height="74" fill="#120D0A" stroke="#0E0907" stroke-width="2"/>
+        <rect x="3" y="3" width="78" height="68" fill="url(#dstSlotBg)" stroke="#6B5136" stroke-width="1.5"/>
+        <image href="../../spell_cards_composed/v1/inventory_64/spark.png" xlink:href="../../spell_cards_composed/v1/inventory_64/spark.png" x="10" y="5" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+      <!-- Slot 2: arrow.png -->
+      <g transform="translate(118, 56)">
+        <rect x="0" y="0" width="84" height="74" fill="#120D0A" stroke="#0E0907" stroke-width="2"/>
+        <rect x="3" y="3" width="78" height="68" fill="url(#dstSlotBg)" stroke="#6B5136" stroke-width="1.5"/>
+        <image href="../../spell_cards_composed/v1/inventory_64/arrow.png" xlink:href="../../spell_cards_composed/v1/inventory_64/arrow.png" x="10" y="5" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+      <!-- Slot 3: fire.png -->
+      <g transform="translate(212, 56)">
+        <rect x="0" y="0" width="84" height="74" fill="#120D0A" stroke="#0E0907" stroke-width="2"/>
+        <rect x="3" y="3" width="78" height="68" fill="url(#dstSlotBg)" stroke="#6B5136" stroke-width="1.5"/>
+        <image href="../../spell_cards_composed/v1/inventory_64/fire.png" xlink:href="../../spell_cards_composed/v1/inventory_64/fire.png" x="10" y="5" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+      <!-- Slot 4: double.png -->
+      <g transform="translate(306, 56)">
+        <rect x="0" y="0" width="84" height="74" fill="#120D0A" stroke="#0E0907" stroke-width="2"/>
+        <rect x="3" y="3" width="78" height="68" fill="url(#dstSlotBg)" stroke="#6B5136" stroke-width="1.5"/>
+        <image href="../../spell_cards_composed/v1/inventory_64/double.png" xlink:href="../../spell_cards_composed/v1/inventory_64/double.png" x="10" y="5" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+
+    <!-- Connector Arrow from Wand Panel '天赋' to Read-Only State Preview -->
+    <path d="M446,248 C446,278 300,268 300,296" fill="none" stroke="#D9A84C" stroke-width="2" stroke-dasharray="5,4"/>
+    <polygon points="294,293 306,293 300,302" fill="#D9A84C"/>
+    <text x="380" y="276" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12" fill="#D9BE94">远离奥术台点击打开</text>
+
+    <!-- ===== READ-ONLY MODAL PREVIEW SNIPPET (x=28, y=306, w=536, h=322) ===== -->
+    <g transform="translate(28, 306)">
+      <!-- Shared Beveled Wood Window Frame (Read-Only State) -->
+      <polygon points="12,0 524,0 536,12 536,310 524,322 12,322 0,310 0,12" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="3.6" stroke-linejoin="round"/>
+      <polygon points="16,10 520,10 526,16 526,306 520,312 16,312 10,306 10,16" fill="url(#modalInner)" stroke="#120C09" stroke-width="2.4"/>
+
+      <!-- Modal Header Bar -->
+      <polygon points="16,11 520,11 525,16 525,62 11,62 11,16" fill="#2A1F18"/>
+      <line x1="11" y1="62" x2="525" y2="62" stroke="#0E0907" stroke-width="2.2"/>
+      <use href="#talent-crest" xlink:href="#talent-crest" transform="translate(36, 37) scale(1.05)"/>
+      <text x="58" y="44" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="23" font-weight="bold" fill="#F5E8D4">奥术天赋</text>
+
+      <!-- PROMINENT READ-ONLY BADGE: 离开奥术台 · 仅可浏览 -->
+      <g transform="translate(282, 20)">
+        <polygon points="7,0 223,0 230,7 230,27 223,34 7,34 0,27 0,7" fill="#381A1D" stroke="#0E0907" stroke-width="2.2"/>
+        <polygon points="9,2 221,2 228,9 228,25 221,32 9,32 2,25 2,9" fill="none" stroke="#C95959" stroke-width="1.4"/>
+        <use href="#lock-sm" xlink:href="#lock-sm" transform="translate(22, 18) scale(0.95)"/>
+        <text x="128" y="22.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#FFD2CC">离开奥术台 · 仅可浏览</text>
+      </g>
+
+      <!-- PROMINENT READ-ONLY EXPLANATION BANNER -->
+      <g transform="translate(26, 76)">
+        <polygon points="8,0 476,0 484,8 484,64 476,72 8,72 0,64 0,8" fill="#2D1819" stroke="#9C4043" stroke-width="1.8"/>
+        <!-- Hand-drawn warning diamond -->
+        <polygon points="28,20 42,36 28,52 14,36" fill="#8C2B32" stroke="#140A09" stroke-width="2"/>
+        <rect x="26.5" y="27" width="3" height="10" fill="#FFE8D6"/>
+        <circle cx="28" cy="42.5" r="1.8" fill="#FFE8D6"/>
+        <text x="56" y="31" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14" font-weight="bold" fill="#FFDCD6">已离开奥术台：只可浏览收藏与法术记录</text>
+        <text x="56" y="54" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#D9A8A0">当前不可装卸宝石或进行领悟，返回奥术台旁后恢复可编辑</text>
+      </g>
+
+      <!-- Disabled Loadout Controls vs Enabled Browse Controls -->
+      <g transform="translate(26, 162)">
+        <!-- Left Box: Locked Edit Controls -->
+        <polygon points="8,0 296,0 304,8 304,126 296,134 8,134 0,126 0,8" fill="#17120F" stroke="#3D3129" stroke-width="1.6"/>
+        <text x="16" y="25" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#9A8978">装卸操作（需靠近奥术台）</text>
+
+        <!-- Mini Equipped Gem Display -->
+        <circle cx="48" cy="76" r="27" fill="#120E0B" stroke="#5A4535" stroke-width="1.8"/>
+        <use href="#mini-ruby" xlink:href="#mini-ruby" transform="translate(48, 76)"/>
+        <text x="48" y="119" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" fill="#BAA895">红宝石 · 已装</text>
+
+        <!-- Disabled 装入 Button -->
+        <g transform="translate(94, 42)">
+          <polygon points="5,0 88,0 93,5 93,31 88,36 5,36 0,31 0,5" fill="#211C18" stroke="#3A312B" stroke-width="1.8"/>
+          <use href="#lock-sm" xlink:href="#lock-sm" transform="translate(20, 19) scale(0.8)"/>
+          <text x="56" y="23" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#786C61">装入</text>
+        </g>
+
+        <!-- Disabled 卸下 Button -->
+        <g transform="translate(198, 42)">
+          <polygon points="5,0 88,0 93,5 93,31 88,36 5,36 0,31 0,5" fill="#211C18" stroke="#3A312B" stroke-width="1.8"/>
+          <use href="#lock-sm" xlink:href="#lock-sm" transform="translate(20, 19) scale(0.8)"/>
+          <text x="56" y="23" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#786C61">卸下</text>
+        </g>
+
+        <!-- Disabled 领悟 Button -->
+        <g transform="translate(94, 86)">
+          <polygon points="5,0 192,0 197,5 197,29 192,34 5,34 0,29 0,5" fill="#211C18" stroke="#3A312B" stroke-width="1.6"/>
+          <use href="#lock-sm" xlink:href="#lock-sm" transform="translate(20, 18) scale(0.8)"/>
+          <text x="108" y="22" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#786C61">领悟天赋（需在奥术台旁）</text>
+        </g>
+
+        <!-- Right Box: Still-Available Browse Actions -->
+        <g transform="translate(318, 0)">
+          <polygon points="8,0 158,0 166,8 166,126 158,134 8,134 0,126 0,8" fill="#1C1612" stroke="#6E5434" stroke-width="1.6"/>
+          <text x="83" y="25" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#DFC394">野外仍可浏览</text>
+          <!-- Active 法术记录 Button -->
+          <g transform="translate(16, 42)">
+            <polygon points="6,0 128,0 134,6 134,34 128,40 6,40 0,34 0,6" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.2"/>
+            <polygon points="8,2 126,2 132,8 132,32 126,38 8,38 2,32 2,8" fill="none" stroke="#9B7748" stroke-width="1.2"/>
+            <text x="67" y="25.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#F2E2C8">查看法术记录</text>
+          </g>
+          <text x="83" y="106" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#A99680">查看 12 种进度</text>
+          <text x="83" y="122" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="11.5" fill="#A99680">与已领悟收藏</text>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== CENTER CO-ORIGIN DIVIDER ==================== -->
+  <line x1="640" y1="54" x2="640" y2="306" stroke="#5C452C" stroke-width="1.6" stroke-dasharray="6,5"/>
+  <line x1="640" y1="414" x2="640" y2="666" stroke="#5C452C" stroke-width="1.6" stroke-dasharray="6,5"/>
+  <g transform="translate(640, 360)">
+    <polygon points="0,-42 32,0 0,42 -32,0" fill="#2A1C16" stroke="#0E0907" stroke-width="3"/>
+    <polygon points="0,-36 26,0 0,36 -26,0" fill="none" stroke="#CE9A3E" stroke-width="1.4"/>
+    <use href="#talent-crest" xlink:href="#talent-crest" transform="translate(0, -8) scale(1.05)"/>
+    <text x="0" y="19" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="10.5" font-weight="bold" fill="#F4D78C">同源</text>
+  </g>
+
+  <!-- ==================== RIGHT COMPARISON PANEL: 空手使用奥术台入口（保留制作 + 新增天赋） ==================== -->
+  <g transform="translate(654, 34)">
+    <polygon points="14,0 578,0 592,14 592,638 578,652 14,652 0,638 0,14" fill="#15100D" stroke="#0B0807" stroke-width="3.2" stroke-linejoin="round"/>
+    <polygon points="16,4 576,4 588,16 588,636 576,648 16,648 4,636 4,16" fill="none" stroke="#4D3A2A" stroke-width="1.3"/>
+
+    <!-- Quiet Section Header Plaque -->
+    <polygon points="16,4 576,4 588,16 588,48 4,48 4,16" fill="#231A14"/>
+    <line x1="4" y1="48" x2="588" y2="48" stroke="#0E0907" stroke-width="2.2"/>
+    <polygon points="24,20 30,26 24,32 18,26" fill="#E8BE58" stroke="#0E0907" stroke-width="1.4"/>
+    <text x="40" y="32" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="21" font-weight="bold" fill="#F4E5CE">入口二 · 空手使用奥术台</text>
+    <text x="568" y="31" text-anchor="end" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12.5" fill="#A6D9AC">奥术台旁 · 直接可编辑</text>
+
+    <!-- ===== TOP CONTEXT: WORKBENCH ILLUSTRATION & INTERACTION RULE (y=64..234) ===== -->
+    <g transform="translate(28, 64)">
+      <!-- Framed Miniature Workbench Vignette -->
+      <polygon points="10,0 184,0 194,10 194,160 184,170 10,170 0,160 0,10" fill="#1C1612" stroke="#0E0907" stroke-width="2.4"/>
+      <polygon points="12,3 182,3 191,12 191,158 182,167 12,167 3,158 3,12" fill="none" stroke="#6E5232" stroke-width="1.2"/>
+      <!-- Soft warm backdrop oval behind workbench -->
+      <ellipse cx="97" cy="96" rx="76" ry="52" fill="#2A2018"/>
+      <!-- Actual Confirmed Arcane Workbench Art -->
+      <image href="../../art_v1/runtime/nw_stations/workbench.png" xlink:href="../../art_v1/runtime/nw_stations/workbench.png" x="15" y="6" width="164" height="164" preserveAspectRatio="xMidYMid meet"/>
+
+      <!-- Right Interaction Notes -->
+      <g transform="translate(212, 6)">
+        <!-- Editable Status Pill -->
+        <polygon points="7,0 189,0 196,7 196,25 189,32 7,32 0,25 0,7" fill="#18241A" stroke="#0E0907" stroke-width="2.2"/>
+        <polygon points="9,2 187,2 194,9 194,23 187,30 9,30 2,23 2,9" fill="none" stroke="#4D7A54" stroke-width="1.2"/>
+        <polygon points="18,9 24,16 18,23 12,16" fill="#78D487" stroke="#101A12" stroke-width="1.4"/>
+        <text x="108" y="21" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#B8E8BE">奥术台旁 · 可编辑</text>
+
+        <text x="2" y="62" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" font-weight="bold" fill="#F2E3CB">空手交互打开奥术台</text>
+        <text x="2" y="88" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#BFAEA0">• 空手使用奥术台进入制作页</text>
+        <text x="2" y="112" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#BFAEA0">• 制作页旁并列新增「天赋」按钮</text>
+        <text x="2" y="136" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#BFAEA0">• 持杖时仍保留右键施法，互不抢占</text>
+      </g>
+    </g>
+
+    <!-- Connector arrow down to Station Panel -->
+    <path d="M126,236 L126,262 L386,262 L386,280" fill="none" stroke="#D9A84C" stroke-width="2" stroke-dasharray="5,4"/>
+    <polygon points="380,277 392,277 386,286" fill="#D9A84C"/>
+
+    <!-- ===== ARCANE WORKBENCH STATION INTERFACE CUTOUT (x=28, y=288, w=536, h=340) ===== -->
+    <g transform="translate(28, 288)">
+      <!-- Shared Beveled Wood Station Window -->
+      <polygon points="12,0 524,0 536,12 536,328 524,340 12,340 0,328 0,12" fill="url(#woodFrameV)" stroke="#0E0907" stroke-width="3.6" stroke-linejoin="round"/>
+      <polygon points="16,10 520,10 526,16 526,324 520,330 16,330 10,324 10,16" fill="url(#modalInner)" stroke="#120C09" stroke-width="2.4"/>
+
+      <!-- Station Header Bar with Preserved 「制作」 & NEW 「天赋」 Side-by-Side -->
+      <polygon points="16,11 520,11 525,16 525,70 11,70 11,16" fill="#2A1F18"/>
+      <line x1="11" y1="70" x2="525" y2="70" stroke="#0E0907" stroke-width="2.4"/>
+
+      <text x="28" y="48" font-family="KaiTi, STKaiti, 'Microsoft YaHei', serif" font-size="23" font-weight="bold" fill="#F5E8D4">奥术台</text>
+
+      <!-- Preserved Mode Tab 1: 制作 (ACTIVE) -->
+      <g transform="translate(124, 22)">
+        <polygon points="7,0 135,0 142,8 142,50 0,50 0,8" fill="#221A15" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="9,2 133,2 139,7 139,11 3,11 3,7" fill="url(#brassGrad)"/>
+        <rect x="3" y="45" width="136" height="6" fill="#1D1612"/>
+        <!-- Mini crafting hammer/quill mark -->
+        <polygon points="24,20 34,20 34,26 24,26" fill="#DFC394" stroke="#140D08" stroke-width="1.3"/>
+        <line x1="29" y1="26" x2="29" y2="38" stroke="#9B7748" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="84" y="34" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15.5" font-weight="bold" fill="#F5D78A">制作（保留）</text>
+      </g>
+
+      <!-- NEW Co-Origin Button beside Crafting Page: 天赋 -->
+      <g transform="translate(284, 21)">
+        <!-- Highlight callout ring -->
+        <polygon points="6,-3 160,-3 167,4 167,38 160,45 6,45 -1,38 -1,4" fill="none" stroke="#F4D37C" stroke-width="2"/>
+        <polygon points="7,0 159,0 165,6 165,36 159,42 7,42 1,36 1,6" fill="url(#crimsonTalentBtn)" stroke="#0E0907" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="9,2.5 157,2.5 162.5,8 162.5,34 157,39.5 9,39.5 3.5,34 3.5,8" fill="none" stroke="#E2B258" stroke-width="1.3"/>
+        <!-- EXACT SAME Four-Point Compass Crest as Wand Panel! -->
+        <use href="#talent-crest" xlink:href="#talent-crest" transform="translate(24, 21) scale(0.95)"/>
+        <text x="84" y="27" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="16" font-weight="bold" fill="#FFF3D6">天赋</text>
+        <!-- Discovery ready badge '1' -->
+        <polygon points="128,10 141,10 147,21 141,32 128,32 122,21" fill="url(#brassGrad)" stroke="#0E0907" stroke-width="1.8"/>
+        <text x="134.5" y="26" text-anchor="middle" font-family="'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="bold" fill="#1C1208">1</text>
+      </g>
+
+      <!-- Close X -->
+      <g transform="translate(480, 26)">
+        <polygon points="6,0 24,0 30,6 30,24 24,30 6,30 0,24 0,6" fill="#3B2320" stroke="#0E0907" stroke-width="2.2"/>
+        <path d="M9,9 L21,21 M21,9 L9,21" stroke="#F0DFCA" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- ===== PRESERVED CRAFTING PAGE BODY (y=84..314 inside station window) ===== -->
+      <!-- Left: Preserved Recipe Grid -->
+      <g transform="translate(26, 86)">
+        <text x="4" y="18" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13" fill="#B5A086">原有奥术台制作列表</text>
+        <!-- 2x2 Recipe Slots -->
+        <!-- Slot A: 奥术粉尘 (Selected recipe) -->
+        <g transform="translate(0, 30)">
+          <polygon points="6,0 132,0 138,6 138,84 132,90 6,90 0,84 0,6" fill="#2A2018" stroke="#D9A84C" stroke-width="2.2"/>
+          <image href="../../art_v1/runtime/nw_supplies/nw_dust.png" xlink:href="../../art_v1/runtime/nw_supplies/nw_dust.png" x="10" y="17" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>
+          <text x="68" y="42" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#FFF0CF">奥术粉尘</text>
+          <text x="68" y="64" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" fill="#BBA894">持有 24</text>
+        </g>
+        <!-- Slot B: 冰霜弹 -->
+        <g transform="translate(150, 30)">
+          <polygon points="6,0 132,0 138,6 138,84 132,90 6,90 0,84 0,6" fill="#1C1612" stroke="#0E0907" stroke-width="2"/>
+          <polygon points="8,2 130,2 136,8 136,82 130,88 8,88 2,82 2,8" fill="none" stroke="#4D3B2C" stroke-width="1.1"/>
+          <image href="../../spell_cards_composed/v1/inventory_64/frost.png" xlink:href="../../spell_cards_composed/v1/inventory_64/frost.png" x="12" y="19" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>
+          <text x="70" y="44" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#E6D7C1">冰霜弹</text>
+          <text x="70" y="64" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" fill="#9A8875">法术卡</text>
+        </g>
+        <!-- Slot C: 追踪 -->
+        <g transform="translate(0, 132)">
+          <polygon points="6,0 132,0 138,6 138,84 132,90 6,90 0,84 0,6" fill="#1C1612" stroke="#0E0907" stroke-width="2"/>
+          <polygon points="8,2 130,2 136,8 136,82 130,88 8,88 2,82 2,8" fill="none" stroke="#4D3B2C" stroke-width="1.1"/>
+          <image href="../../spell_cards_composed/v1/inventory_64/homing.png" xlink:href="../../spell_cards_composed/v1/inventory_64/homing.png" x="12" y="19" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>
+          <text x="70" y="44" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#E6D7C1">追踪</text>
+          <text x="70" y="64" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" fill="#9A8875">修正卡</text>
+        </g>
+        <!-- Slot D: 火花弹 -->
+        <g transform="translate(150, 132)">
+          <polygon points="6,0 132,0 138,6 138,84 132,90 6,90 0,84 0,6" fill="#1C1612" stroke="#0E0907" stroke-width="2"/>
+          <polygon points="8,2 130,2 136,8 136,82 130,88 8,88 2,82 2,8" fill="none" stroke="#4D3B2C" stroke-width="1.1"/>
+          <image href="../../spell_cards_composed/v1/inventory_64/spark.png" xlink:href="../../spell_cards_composed/v1/inventory_64/spark.png" x="12" y="19" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>
+          <text x="70" y="44" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="13.5" font-weight="bold" fill="#E6D7C1">火花弹</text>
+          <text x="70" y="64" font-family="'Microsoft YaHei', sans-serif" font-size="11.5" fill="#9A8875">法术卡</text>
+        </g>
+      </g>
+
+      <!-- Right: Preserved Craft Action Column -->
+      <g transform="translate(330, 116)">
+        <polygon points="8,0 172,0 180,8 180,184 172,192 8,192 0,184 0,8" fill="#1A1410" stroke="#4D3A2A" stroke-width="1.6"/>
+        <image href="../../art_v1/runtime/nw_supplies/nw_dust.png" xlink:href="../../art_v1/runtime/nw_supplies/nw_dust.png" x="58" y="16" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+        <text x="90" y="102" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="15" font-weight="bold" fill="#F2E2CB">奥术粉尘</text>
+        <text x="90" y="124" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="12" fill="#A69480">原有配方制作完整保留</text>
+        <!-- Preserved Craft CTA -->
+        <g transform="translate(26, 140)">
+          <polygon points="6,0 122,0 128,6 128,32 122,38 6,38 0,32 0,6" fill="url(#woodBtn)" stroke="#0E0907" stroke-width="2.2"/>
+          <polygon points="8,2 120,2 126,8 126,30 120,36 8,36 2,30 2,8" fill="none" stroke="#9B7748" stroke-width="1.2"/>
+          <text x="64" y="24.5" text-anchor="middle" font-family="'Microsoft YaHei', SimSun, sans-serif" font-size="14.5" font-weight="bold" fill="#F4E3C8">制作</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

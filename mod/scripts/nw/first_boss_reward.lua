@@ -5,17 +5,31 @@ M.variants=variants
 function M.choose(random)
     return random()<M.modifier_chance and "imprint_hit" or variants[random(#variants)]
 end
+local function configure(card,source)
+    card.source="first_boss:"..source
+    return card:SetSpell(M.choose(math.random))
+end
+local function award(drop,source)
+    local ok,card=pcall(drop,"nw_spellcard")
+    if not ok then print("[NW] First boss drop failed",source,card);return false end
+    if not card or card.IsValid and not card:IsValid() then return false end
+    local success,result=pcall(configure,card,source)
+    if success and result~=false and (not card.IsValid or card:IsValid()) then return true end
+    if card.Remove and (not card.IsValid or card:IsValid()) then card:Remove() end
+    print("[NW] First boss card unavailable",source,result)
+    return false
+end
 function M.pay(inst,origin,drop,rule)
     if not (rule.group or inst:HasTag("epic")) then return 0 end
     local count=0
     for _,player in ipairs(AllPlayers or {}) do
         local receipt=player.components.nw_firstboss
-        if receipt and not receipt.claimed and player:IsValid() and not player:IsInLimbo()
+        if receipt and not receipt.claimed and not receipt._paying and player:IsValid() and not player:IsInLimbo()
             and player:GetDistanceSqToInst(origin)<=M.radius*M.radius then
-            local card=drop("nw_spellcard")
-            if card then
-                card:SetSpell(M.choose(math.random))
-                card.source="first_boss:"..inst.prefab
+            receipt._paying=true
+            local paid=award(drop,inst.prefab)
+            receipt._paying=nil
+            if paid then
                 receipt.claimed=true
                 count=count+1
             end
@@ -27,16 +41,7 @@ function M.install(env)
     env.AddPlayerPostInit(function(player)
         if not TheWorld.ismastersim then return end
         player:AddComponent("nw_firstboss")
-        local save,load=player.SaveForReroll,player.LoadForReroll
-        player.SaveForReroll=function(self,...)
-            local data=save and save(self,...) or {}
-            data=data or {};data.nw_firstboss=self.components.nw_firstboss:OnSave()
-            return data
-        end
-        player.LoadForReroll=function(self,data,...)
-            if load then load(self,data,...) end
-            self.components.nw_firstboss:OnLoad(data and data.nw_firstboss)
-        end
+        require("nw/reroll")(player,"nw_firstboss")
     end)
 end
 return M

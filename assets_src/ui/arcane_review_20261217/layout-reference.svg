@@ -1,0 +1,113 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1344" height="1028" viewBox="0 0 1344 1028" font-family="Microsoft YaHei,SimSun,sans-serif"><title>界面尺度对照 · 按相同中文文案与原版参数绘制的布局示意</title>
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#201913"/><stop offset="1" stop-color="#110f0d"/></linearGradient>
+<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#4b3827"/><stop offset="1" stop-color="#281d14"/></linearGradient>
+<g id="marker"><path d="M0-5 5 0 0 5 -5 0Z" fill="#cf9d51"/></g>
+</defs>
+<rect width="1344" height="1028" fill="url(#bg)"/>
+<path d="M66 26H94L96 70 81 59 65 70Z" fill="#752431" stroke="#100907" stroke-width="2"/>
+<path d="M80 31l2 10 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#edc278"/>
+<text x="115" y="62.5" font-size="35" fill="#f3e6cf" text-anchor="start" font-family="KaiTi,SimSun">界面尺度对照</text>
+<text x="1280" y="56.43" font-size="18" fill="#bfaf99" text-anchor="end" >织法之杖　/　现版与第三稿</text>
+<path d="M64 93h1216" stroke="#58432e" stroke-width="1.5"/>
+<text x="64" y="140.14" font-size="20" fill="#ecc778" text-anchor="start" >01</text>
+<text x="109" y="143" font-size="28" fill="#f3e6cf" text-anchor="start" font-family="KaiTi,SimSun">设置行</text>
+<text x="1280" y="139.07" font-size="17" fill="#bfaf99" text-anchor="end" >同一组文字，按缩放后的布局尺寸示意。字号与字形实高有差异。</text>
+<path d="M317 167V656" stroke="#493827" stroke-width="1.5"/>
+<text x="65" y="197.21" font-size="23" fill="#f3e6cf" text-anchor="start" font-weight="bold">原版模组配置</text>
+<text x="65" y="228.43" font-size="18" fill="#bfaf99" text-anchor="start" >字号 17.5　行距 28</text>
+<text x="65" y="256.71" font-size="16" fill="#98856d" text-anchor="start" >右对齐　·　面板缩放 0.7</text>
+<rect x="621.75" y="175.5" width="388.5" height="27" rx="3" fill="#2f241a"/>
+<text x="840.5" y="195.25" font-size="17.5" fill="#fff0c9" text-anchor="end" >施法方向</text>
+<rect x="867.8" y="176" width="109.9" height="26" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M850.65 189l10.5-7 -2 7 2 7Z M994.85 189l-10.5-7 2 7 -2 7Z" fill="#fff0c9" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="922.75" y="195.25" font-size="17.5" fill="#fff0c9" text-anchor="middle" >目标选择</text>
+<rect x="621.75" y="203.5" width="388.5" height="27" rx="3" fill="#18130f"/>
+<text x="840.5" y="223.25" font-size="17.5" fill="#f3e6cf" text-anchor="end" >客户端尾焰总上限</text>
+<rect x="867.8" y="204" width="109.9" height="26" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M850.65 217l10.5-7 -2 7 2 7Z M994.85 217l-10.5-7 2 7 -2 7Z" fill="#ecc778" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="922.75" y="223.25" font-size="17.5" fill="#f3e6cf" text-anchor="middle" >1700</text>
+<rect x="621.75" y="231.5" width="388.5" height="27" rx="3" fill="#211915"/>
+<text x="840.5" y="251.25" font-size="17.5" fill="#f3e6cf" text-anchor="end" >限制触发时角色说话</text>
+<rect x="867.8" y="232" width="109.9" height="26" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M850.65 245l10.5-7 -2 7 2 7Z M994.85 245l-10.5-7 2 7 -2 7Z" fill="#ecc778" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="922.75" y="251.25" font-size="17.5" fill="#f3e6cf" text-anchor="middle" >开启</text>
+<path d="M64 272h1216" stroke="#58432e" stroke-width="1.5"/>
+<text x="65" y="362.21" font-size="23" fill="#f3e6cf" text-anchor="start" font-weight="bold">现版个人设置</text>
+<text x="65" y="393.43" font-size="18" fill="#bfaf99" text-anchor="start" >字号 21　行距 61</text>
+<text x="65" y="421.71" font-size="16" fill="#98856d" text-anchor="start" >左对齐　·　整行分列</text>
+<rect x="372" y="291" width="888" height="60" rx="3" fill="#2f241a"/>
+<text x="416" y="328.5" font-size="21" fill="#fff0c9" text-anchor="start" >施法方向</text>
+<path d="M928 305h266l13 7v18l-13 7h-266l-13-7v-18Z" stroke="#826449" stroke-width="1.4" fill="url(#ink)"/>
+<path d="M933.2 313l-9 8 9 8 M1188.8 313l9 8-9 8" fill="none" stroke="#ecc778" stroke-width="3" stroke-linecap="round"/>
+<text x="1061" y="328.14" font-size="20" fill="#fff0c9" text-anchor="middle" >目标选择</text>
+<rect x="372" y="352" width="888" height="60" rx="3" fill="#18130f"/>
+<text x="416" y="389.5" font-size="21" fill="#f3e6cf" text-anchor="start" >客户端尾焰总上限</text>
+<path d="M928 366h266l13 7v18l-13 7h-266l-13-7v-18Z" stroke="#826449" stroke-width="1.4" fill="#241d18"/>
+<path d="M933.2 374l-9 8 9 8 M1188.8 374l9 8-9 8" fill="none" stroke="#ecc778" stroke-width="3" stroke-linecap="round"/>
+<text x="1061" y="389.14" font-size="20" fill="#f3e6cf" text-anchor="middle" >1700</text>
+<rect x="372" y="413" width="888" height="60" rx="3" fill="#211915"/>
+<text x="416" y="450.5" font-size="21" fill="#f3e6cf" text-anchor="start" >限制触发时角色说话</text>
+<path d="M928 427h266l13 7v18l-13 7h-266l-13-7v-18Z" stroke="#826449" stroke-width="1.4" fill="#241d18"/>
+<path d="M933.2 435l-9 8 9 8 M1188.8 435l9 8-9 8" fill="none" stroke="#ecc778" stroke-width="3" stroke-linecap="round"/>
+<text x="1061" y="450.14" font-size="20" fill="#f3e6cf" text-anchor="middle" >开启</text>
+<path d="M64 486h1216" stroke="#58432e" stroke-width="1.5"/>
+<text x="65" y="560.21" font-size="23" fill="#ecc778" text-anchor="start" font-weight="bold">第三稿个人设置</text>
+<text x="65" y="591.43" font-size="18" fill="#bfaf99" text-anchor="start" >字号 21　行距 52</text>
+<text x="65" y="619.71" font-size="16" fill="#98856d" text-anchor="start" >右对齐　·　缩短视线距离</text>
+<rect x="424" y="506" width="784" height="44" rx="3" fill="#2f241a"/>
+<path d="M433 517v22" stroke="#ecc778" stroke-width="3" stroke-linecap="round"/>
+<text x="762" y="535.5" font-size="21" fill="#fff0c9" text-anchor="end" >施法方向</text>
+<rect x="814.9" y="512" width="198.2" height="32" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M792.8 528l15-10 -2 10 2 10Z M1035.2 528l-15-10 2 10 -2 10Z" fill="#fff0c9" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="914" y="535.5" font-size="21" fill="#fff0c9" text-anchor="middle" >目标选择</text>
+<rect x="424" y="558" width="784" height="44" rx="3" fill="#18130f"/>
+<text x="762" y="587.5" font-size="21" fill="#f3e6cf" text-anchor="end" >客户端尾焰总上限</text>
+<rect x="814.9" y="564" width="198.2" height="32" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M792.8 580l15-10 -2 10 2 10Z M1035.2 580l-15-10 2 10 -2 10Z" fill="#ecc778" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="914" y="587.5" font-size="21" fill="#f3e6cf" text-anchor="middle" >1700</text>
+<rect x="424" y="610" width="784" height="44" rx="3" fill="#211915"/>
+<text x="762" y="639.5" font-size="21" fill="#f3e6cf" text-anchor="end" >限制触发时角色说话</text>
+<rect x="814.9" y="616" width="198.2" height="32" rx="4" fill="#110d0a" opacity=".48"/>
+<path d="M792.8 632l15-10 -2 10 2 10Z M1035.2 632l-15-10 2 10 -2 10Z" fill="#ecc778" stroke="#0f0b08" stroke-width="1.3"/>
+<text x="914" y="639.5" font-size="21" fill="#f3e6cf" text-anchor="middle" >开启</text>
+<path d="M64 683h1216" stroke="#58432e" stroke-width="1.5"/>
+<text x="64" y="730.14" font-size="20" fill="#ecc778" text-anchor="start" >02</text>
+<text x="109" y="733" font-size="28" fill="#f3e6cf" text-anchor="start" font-family="KaiTi,SimSun">物品格</text>
+<text x="1280" y="729.07" font-size="17" fill="#bfaf99" text-anchor="end" >以下为物品栏缩放前的尺寸。普通物品格和法杖一起随 HUD 缩放。</text>
+<text x="256" y="785.5" font-size="21" fill="#f3e6cf" text-anchor="middle" >原版普通物品格</text>
+<rect x="103" y="805" width="66" height="66" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="107" y="809" width="58" height="58" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="183" y="805" width="66" height="66" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="187" y="809" width="58" height="58" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="263" y="805" width="66" height="66" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="267" y="809" width="58" height="58" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="343" y="805" width="66" height="66" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="347" y="809" width="58" height="58" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<text x="256" y="916.43" font-size="18" fill="#bfaf99" text-anchor="middle" >格宽 68　中心距 80　间隙 12</text>
+<path d="M464 767v156" stroke="#473829"/>
+<text x="672" y="785.5" font-size="21" fill="#f3e6cf" text-anchor="middle" >现版卡槽</text>
+<rect x="513" y="802" width="72" height="72" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="517" y="806" width="64" height="64" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="595" y="802" width="72" height="72" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="599" y="806" width="64" height="64" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="677" y="802" width="72" height="72" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="681" y="806" width="64" height="64" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="759" y="802" width="72" height="72" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="763" y="806" width="64" height="64" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<text x="672" y="916.43" font-size="18" fill="#bfaf99" text-anchor="middle" >格宽 74　中心距 82　间隙 8</text>
+<path d="M880 767v156" stroke="#473829"/>
+<text x="1088" y="785.5" font-size="21" fill="#ecc778" text-anchor="middle" >第三稿卡槽</text>
+<rect x="931" y="804" width="68" height="68" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="935" y="808" width="60" height="60" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="1013" y="804" width="68" height="68" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="1017" y="808" width="60" height="60" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="1095" y="804" width="68" height="68" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="1099" y="808" width="60" height="60" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<rect x="1177" y="804" width="68" height="68" fill="#392d20" stroke="#ae8a57" stroke-width="2" rx="4"/>
+<rect x="1181" y="808" width="60" height="60" fill="#282018" stroke="#53402d" stroke-width="1"/>
+<text x="1088" y="916.43" font-size="18" fill="#ecc778" text-anchor="middle" >格宽 70　中心距 82　间隙 12</text>
+<path d="M64 949h1216" stroke="#58432e" stroke-width="1.5"/>
+<text x="64" y="991.07" font-size="17" fill="#bfaf99" text-anchor="start" >同尺度排版示意　·　原版参照取自本机的模组配置窗和物品栏，未使用实机截图。</text>
+<text x="1280" y="991.07" font-size="17" fill="#98856d" text-anchor="end" >行距指相邻行的中心距</text>
+</svg>

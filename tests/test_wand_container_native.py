@@ -35,15 +35,18 @@ function containers.widgetsetup(c,p)
     c:SetNumSlots(#c.widget.slotpos)
 end
 package.loaded.containers=containers
+package.loaded.equipslotutil={}
+package.loaded["components/spdamageutil"]={}
 ''')
         with zipfile.ZipFile(archive) as z:
             lua.globals().NativeContainer = lua.execute(z.read("scripts/components/container.lua").decode())
+            lua.globals().NativeInventory = lua.execute(z.read("scripts/components/inventory.lua").decode())
         lua.execute('''
 local M=require("nw/wand_container")
 M.install({})
 local Cards=require("nw/cards")
 local near=true
-package.loaded["nw/editing"]={near=function() return near end}
+require("nw/editing").near=function() return near end
 local seq=0
 SpawnPrefab=function()
     seq=seq+1
@@ -75,6 +78,10 @@ local inv={opencontainers={},GetEquippedItem=function() return inst end,
     RemoveItem=function(_,item) assert(active==item);active=nil;return item end}
 local dead=false
 local owner={components={inventory=inv,health={IsDead=function() return dead end}},PushEvent=function() end}
+inv.inst=owner
+inv.isopen=true
+inv.isvisible=true
+inv.IsOpenedBy=NativeInventory.IsOpenedBy
 inst.components.inventoryitem={owner=owner}
 local d=require("nw/generator").starter()
 d.stats.capacity=2;d.cards={{spell_id="spark",card_uid="old:1",source="legacy"},false}
@@ -86,17 +93,31 @@ M.setup(inst);M.sync(inst)
 local c=inst.components.container
 assert(c.canbeopened==false,"spell slots must not offer RUMMAGE or backpack overflow")
 local original=c:GetItemInSlot(1)
+local foreign={components={inventory=inv}}
+local initial=d.runtime
+assert(not c:IsOpenedBy(owner))
+c:TakeActiveItemFromAllOfSlot(1,owner)
+assert(active==nil and d.runtime==initial,"owner must first open the actual editor")
 assert(original.card_uid=="old:1" and original.source=="legacy")
 assert(c:OnSave()==nil and c.excludefromcrafting)
 M.sync(inst);assert(c:GetItemInSlot(1)==original,"sync must retain entities")
 inst.tick();assert(c:IsOpenedBy(owner) and inv.opencontainers[inst])
+c:TakeActiveItemFromAllOfSlot(1,foreign)
+c:TakeActiveItemFromAllOfSlot(1)
+c:TakeActiveItemFromAllOfSlot(0/0,owner)
+assert(active==nil and d.runtime==initial and c:GetItemInSlot(1)==original)
+c.currentuser=foreign
+assert(not c:GiveItem(SpawnPrefab(),2,nil,false) and not c:RemoveItemBySlot(1))
+c.currentuser=nil
 c:TakeActiveItemFromAllOfSlot(1,owner)
 assert(active==original and d.cards[1]==false and not original.removed)
 c:PutAllOfActiveItemInSlot(2,owner)
 assert(active==nil and c:GetItemInSlot(2)==original and d.cards[2].card_uid=="old:1")
 active=SpawnPrefab();active:SetSpell("arrow")
 local arrow=active
+local previous=d.config_revision
 c:SwapActiveItemWithSlot(2,owner)
+assert(d.config_revision==previous+1,"native swap committed its intermediate empty slot")
 assert(active==original and c:GetItemInSlot(2)==arrow and d.cards[2].spell_id=="arrow")
 c:PutAllOfActiveItemInSlot(1,owner)
 local extra=SpawnPrefab();extra:SetSpell("frost")
@@ -116,12 +137,43 @@ dead=false;inst.tick();assert(c:IsOpenedBy(owner))
 -- Native move to a full destination restores the same entity.
 local dest={components={container={IsOpenedBy=function() return true end,
     CanTakeItemInSlot=function() return true end,GiveItem=function() return false end}}}
+local state,rev,seed=d.runtime,d.config_revision,d.runtime.rng_state
 c:MoveItemFromAllOfSlot(1,dest,owner)
 assert(c:GetItemInSlot(1)==original and d.cards[1].card_uid=="old:1")
+assert(d.runtime==state and d.config_revision==rev and state.rng_state==seed,"full bag rollback reshuffled the wand")
 local received
 dest.components.container.GiveItem=function(_,item) received=item;return true end
 c:MoveItemFromAllOfSlot(1,dest,owner)
 assert(received==original and d.cards[1]==false and c:GetItemInSlot(1)==nil)
+-- Exercise the reverse transfer from the installed inventory component.
+-- Native GiveItem accepts one card but returns false to return the remainder.
+local stack=SpawnPrefab();stack:SetSpell("fire")
+local count=3
+stack.components.stackable={StackSize=function() return count end,Get=function()
+    count=count-1
+    local one=SpawnPrefab();one:SetSpell("fire")
+    return one
+end}
+local bag={inst=owner,item=stack,GetItemInSlot=function(self) return self.item end,
+    RemoveItemBySlot=function(self) local item=self.item;self.item=nil;return item end,
+    GiveItem=function(self,item) assert(not self.item);self.item=item;return true end}
+rev=d.config_revision
+NativeInventory.MoveItemFromAllOfSlot(bag,1,inst)
+assert(bag.item==stack and count==2 and d.cards[1].spell_id=="fire" and d.config_revision==rev+1)
+local installed=c:GetItemInSlot(1)
+c:TakeActiveItemFromAllOfSlot(1,owner)
+assert(active==installed)
+-- Cancelling a cursor move can return directly to the previous container.
+active=nil
+assert(c:GiveItem(installed,1,nil,false) and c:GetItemInSlot(1)==installed)
+active=stack
+inv.CanAcceptCount=function(_,old,n) assert(old==installed and n==1);return 0 end
+rev=d.config_revision
+c:SwapOneOfActiveItemWithSlot(1,owner)
+assert(active==stack and count==2 and c:GetItemInSlot(1)==installed and d.config_revision==rev)
+active=nil
+c:MoveItemFromAllOfSlot(1,dest,owner)
+assert(not c:GetItemInSlot(1))
 -- Reload projects only the saved spell records, preserving IDs and holes.
 local saved=require("nw/util").copy(d)
 w.data=saved;M.sync(inst)

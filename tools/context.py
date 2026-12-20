@@ -27,6 +27,16 @@ def latest_release(root):
         steps = state.get("steps", {})
         if not isinstance(steps, dict):
             continue
+        config = state.get("config", {})
+        if not isinstance(config, dict):
+            continue
+        if "bilibili_toy" in config:
+            # Only newer public snapshots require both the deployment and final Toy readback.
+            toy, verified = steps.get("toy"), steps.get("verified")
+            if (not isinstance(toy, dict) or toy.get("status") != "verified"
+                    or toy.get("version") != directory.name or toy.get("commit") != steps.get("commit")
+                    or not isinstance(verified, dict) or verified.get("toy") != toy):
+                continue
         if (state.get("version") == directory.name and state.get("audience") == "public"
                 and state.get("release_kind") == "code"
                 and all(steps.get(key) for key in

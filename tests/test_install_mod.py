@@ -45,6 +45,21 @@ class InstallModTests(unittest.TestCase):
             self.assertEqual(old_archive.read_bytes(), b'keep the loaded archive')
             self.assertFalse(list(target.rglob('.nw_install_*')))
 
+    def test_only_full_install_retires_unused_editor_scripts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace, game, target = self.prepare(Path(tmp))
+            retired = [self.write_lua(target, 'scripts/nw/' + name, 'old')
+                       for name in ('edit_protocol.lua', 'editor_client.lua')]
+            other = self.write_lua(target, 'scripts/nw/other.lua', 'local copy')
+            with patch.object(install_mod, 'ROOT', workspace), \
+                 patch.object(install_mod, 'running_game_processes', return_value=[]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                install_mod.install(game, ['modinfo.lua'])
+                self.assertTrue(all(path.exists() for path in retired))
+                install_mod.install(game)
+            self.assertFalse(any(path.exists() for path in retired))
+            self.assertEqual(other.read_text(), 'local copy')
+
     def test_offline_install_and_identical_resources_are_not_rewritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace, game, target = self.prepare(Path(tmp))

@@ -22,6 +22,18 @@ local function attach(inst)
     refresh(inst)
     return true
 end
+local function set_look(inst,look,broken)
+    inst._look:set(look)
+    inst._broken:set(broken)
+    refresh(inst)
+end
+local function try_attach(inst)
+    if attach(inst) then inst._attach_task:Cancel();inst._attach_task=nil end
+end
+local function remove(inst)
+    if inst._local_visual and inst._local_visual:IsValid() then inst._local_visual:Remove() end
+    inst._local_visual=nil
+end
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -33,22 +45,11 @@ local function fn()
     require("nw/wand_glow").bind(inst,true,refresh)
     inst.entity:SetPristine()
     inst.persists = false
-    if TheWorld.ismastersim then
-        function inst:SetLook(look,broken)
-            self._look:set(look)
-            self._broken:set(broken)
-            refresh(self)
-        end
-    end
+    if TheWorld.ismastersim then inst.SetLook=set_look end
     if not TheNet:IsDedicated() then
-        inst:ListenForEvent("nw_visualdirty", refresh)
-        inst._attach_task = inst:DoPeriodicTask(C.attach_period, function()
-            if attach(inst) then inst._attach_task:Cancel(); inst._attach_task = nil end
-        end, 0)
-        inst:ListenForEvent("onremove", function()
-            if inst._local_visual and inst._local_visual:IsValid() then inst._local_visual:Remove() end
-            inst._local_visual=nil
-        end)
+        inst:ListenForEvent("nw_visualdirty",refresh)
+        inst._attach_task=inst:DoPeriodicTask(C.attach_period,try_attach,0)
+        inst:ListenForEvent("onremove",remove)
     end
     return inst
 end

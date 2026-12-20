@@ -1,5 +1,6 @@
 local C=require("nw/constants/prefabs").spell_fx
 local Light=require("nw/constants/modifiers").cards.light
+local TwinArc=require("nw/constants/visuals/twin_arc")
 local assets={Asset("ANIM","anim/shock_fx.zip"),Asset("ANIM","anim/nw_electric_arc.zip"),Asset("ANIM","anim/nw_objects.zip"),Asset("ANIM","anim/explode.zip"),Asset("ANIM","anim/swap_spear.zip"),
     Asset("ANIM","anim/swap_glasscutter.zip"),Asset("ANIM","anim/swap_axe.zip"),Asset("ANIM","anim/nw_chain_arc.zip")}
 local layout=require("nw/fx_layout")
@@ -18,7 +19,20 @@ local function setup_arc(inst)
     if TheWorld.ismastersim then
         inst.SetTwinArc=function(_,mode,dx,dz,target,dy,size,userid,source)
             inst._dx:set(dx);inst._dy:set(dy or 0);inst._dz:set(dz)
-            inst._lift:set(0)
+            if mode==TwinArc.bridge_mode and source and source:IsValid() then
+                -- The pair owns this proxy until it breaks. Keep it in the
+                -- source's network range without inheriting a scaled offset.
+                local _,height=inst.Transform:GetWorldPosition()
+                inst._lift:set(height)
+                inst.entity:SetParent(source.entity)
+                inst.Transform:SetPosition(0,0,0)
+                if inst._nw_arc_expiry then
+                    inst._nw_arc_expiry:Cancel()
+                    inst._nw_arc_expiry=nil
+                end
+            else
+                inst._lift:set(0)
+            end
             inst._chain_size:set(size or 1)
             inst._nw_trail_userid:set(userid or "")
             inst._twin_source:set(source)
@@ -150,7 +164,18 @@ local function effect(name,animation,seconds,light)
             inst:AddComponent("weapon")
             inst.components.weapon:SetElectric()
         end
-        if seconds then inst:DoTaskInTime(seconds,inst.Remove) end
+        if light and seconds then
+            local expiry=inst:DoTaskInTime(seconds,inst.Remove)
+            function inst:SetLightParams(params)
+                self.Light:SetRadius(params.radius)
+                if params.duration~=seconds then
+                    expiry:Cancel()
+                    expiry=self:DoTaskInTime(params.duration,self.Remove)
+                end
+            end
+        elseif name=="nw_arc_fx" then
+            inst._nw_arc_expiry=inst:DoTaskInTime(seconds,inst.Remove)
+        elseif seconds then inst:DoTaskInTime(seconds,inst.Remove) end
         return inst
     end,assets)
 end

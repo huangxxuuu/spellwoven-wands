@@ -1,7 +1,11 @@
 local C=require("nw/constants/ui").inventory_hint
-local T=require("nw/locale").t
+local Locale=require("nw/locale")
+local T=Locale.t
 local Data=require("nw/hover_data")
 local Cards=require("nw/cards")
+local Limits=require("nw/spell_limits")
+local Balance=require("nw/balance")
+local Damage=require("nw/base_damage")
 local M={}
 local shared_panel
 
@@ -24,8 +28,11 @@ local function place(panel,tile,root,halfsize)
     local space=math.max(pos.y,sh-pos.y)-radius-C.fit_padding*scale.y
     local fit=math.min(1,(sw-C.fit_padding*scale.x)/(panel.width*scale.x),space/(panel.height*scale.y))
     if fit<=0 then root:Hide();return end
-    root:Show()
-    panel:SetScale(fit)
+    if not root.shown then root:Show() end
+    if panel._nw_fit~=fit then
+        panel:SetScale(fit)
+        panel._nw_fit=fit
+    end
     local x,y=M.position(pos.x,pos.y,panel.width*scale.x*fit,panel.height*scale.y*fit,sw,sh,radius,scale.y)
     root:SetPosition(x,y,0)
 end
@@ -55,14 +62,29 @@ function M.show_card(tile,id,halfsize)
     local inv=ThePlayer and ThePlayer.replica.inventory
     local held=inv and inv:GetActiveItem()
     if held and held:HasTag("nw_spellcard") and not tile.item then root:Hide();return end
-    local panel,moved=panel_for(root)
+    local panel=panel_for(root)
     local actions=M.actions(tile)
-    local damage_rate=require("nw/base_damage").multiplier
-    if moved or panel._nw_spell~=id or panel._nw_actions~=actions or panel._nw_damage_rate~=damage_rate then
-        local data=id==false and {title=T("空法术槽")} or Data.card(id)
+    local dark=id=="dark" and require("nw/dark_fog").effects_disabled
+    local powder=id=="gunpowder" and TUNING and TUNING.GUNPOWDER_DAMAGE
+    local unknown=id==nil and tile.item and tile.item:HasTag("nw_unknown_card") or false
+    -- Identical cards share a rendered panel, even across inventory tiles.
+    -- Cursor actions and live session settings still participate in its key.
+    if panel._nw_kind~="card" or panel._nw_spell~=id or panel._nw_actions~=actions or panel._nw_unknown~=unknown
+        or panel._nw_damage_rate~=Damage.multiplier or panel._nw_language~=Locale.language
+        or panel._nw_range~=Limits.range or panel._nw_mode~=Balance.mode
+        or panel._nw_dark~=dark or panel._nw_powder~=powder then
+        local data
+        if id==false then data={title=T("空法术槽")}
+        elseif unknown then
+            data={title=T("未识别的法术卡"),effect=T("卡牌数据已保留，暂时无法使用或分解。")}
+        else data=Data.card(id) end
         if actions~="" then data.title=data.title.."\n"..actions end
         panel:Display(data)
-        panel._nw_spell=id;panel._nw_actions=actions;panel._nw_damage_rate=damage_rate
+        panel._nw_kind,panel._nw_spell,panel._nw_actions="card",id,actions
+        panel._nw_unknown=unknown
+        panel._nw_damage_rate,panel._nw_language=Damage.multiplier,Locale.language
+        panel._nw_range,panel._nw_mode=Limits.range,Balance.mode
+        panel._nw_dark,panel._nw_powder=dark,powder
     end
     place(panel,tile,root,halfsize)
 end
@@ -84,15 +106,24 @@ function M.install(tile,wand)
         local panel,moved=panel_for(root)
         local stats,slots,look=item._nw_stats:value(),item._nw_cards:value(),item._nw_look:value()
         local title=item:GetDisplayName()
+        if item._nw_castreason and item._nw_castreason:value()=="INVALID_SAVE" then
+            if moved or panel._nw_kind~="invalid_wand" or title~=last_title or panel._nw_language~=Locale.language then
+                panel:Display({title=title,effect=require("nw/cast_status").tip("INVALID_SAVE")})
+                panel._nw_kind,panel._nw_language,last_title="invalid_wand",Locale.language,title
+            end
+            return place(panel,tile,root,C.halfsize)
+        end
         local broken=item._nw_broken and item._nw_broken:value()
         if broken then title=title..T(" · 破损") end
         local actions=M.actions(tile)
         if actions~="" then title=title.."\n"..actions end
-        if moved or stats~=last_stats or slots~=last_slots or look~=last_look or title~=last_title then
+        if moved or panel._nw_kind~="wand" or stats~=last_stats or slots~=last_slots or look~=last_look
+            or title~=last_title or panel._nw_language~=Locale.language or panel._nw_mode~=Balance.mode then
             local data=Data.wand(stats,slots,look,title)
             data.wand_broken=broken
             if broken then data.icon=require("nw/visual").icon(look,true)..".tex";data.subtitle=T("无法施法：用 5 份奥术粉尘修复") end
             panel:Display(data)
+            panel._nw_kind,panel._nw_language,panel._nw_mode="wand",Locale.language,Balance.mode
             last_stats,last_slots,last_look,last_title=stats,slots,look,title
         end
         place(panel,tile,root,C.halfsize)

@@ -32,7 +32,7 @@ return {
     burst={
         -- Each ring clip is registered to one world unit at its painted
         -- circular line. These are times only; the radius comes from combat.
-        contract=1/30,expand=4/30,release=6/30,life=15/30,
+        contract=1/30,life=15/30,
         peak_end=8/30,shard_start=1/30,shard_end=14/30,
         -- Azimuth, reach, size, lift, early fade (all distances in radii).
         shards={

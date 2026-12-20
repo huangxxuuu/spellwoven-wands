@@ -2,10 +2,13 @@ local C=require("nw/constants/acquisition").crafting
 local T=require("nw/locale").t
 local Rules = require("nw/acquisition")
 local Visual = require("nw/visual")
+local Balance=require("nw/balance")
 local M = {}
+function M.card_recipes_enabled()
+    return not Balance.is_loot_only()
+end
 function M.recipe_enabled(row)
-    return not require("nw/balance").is_loot_only()
-        or not (row.card or row.product=="nw_spellcard")
+    return M.card_recipes_enabled() or not (row.card or row.product=="nw_spellcard")
 end
 local function at_station(recipe, player, _, rotation, station)
     local row=Rules.by_name[recipe.name]
@@ -48,10 +51,11 @@ function M.install(env)
         {placer="nw_emberlamp_placer",min_spacing=require("nw/arcane_storage").LAMP_MIN_SPACING,
             atlas=require("nw/arcane_storage").atlas,
             image="nw_emberlamp.tex"},{"LIGHT","STRUCTURES","MAGIC"})
+    local weapons=require("nw/arsenal").weapons
     local function register_product(row)
         local ingredients = {}
+        local c=row.card and weapons[row.card]
         for i, v in ipairs(row.ingredients) do
-            local c=row.card and require("nw/arsenal").weapons[row.card]
             local image=c and c.source_weapon==v[1] and c.source_image or nil
             ingredients[i] = Ingredient(v[1], v[2], Rules.materials[v[1]] and Rules.atlas or nil,nil,image)
         end

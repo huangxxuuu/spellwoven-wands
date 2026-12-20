@@ -241,7 +241,55 @@ e=shot(4);candidates={};blast_count=blasts
 Bounds.clip=function() return .5 end
 step(e,.1,10);Bounds.clip=clip
 assert(not e.valid and not e._nw_intercepted and r._nw_guard_left==2 and blasts==blast_count)
-TheWorld._nw_guards=nil;Stages.guard=guard_visual;Limits.range=old_range
+TheWorld._nw_guards=nil
+-- Also drive the independent fallback poll before the projectile tick.
+-- Extrapolating a full frame crosses the shield, but this beam expires first.
+do
+    local old_tick,old_frames,old_task=GetTick,FRAMES,TheWorld.DoPeriodicTask
+    local frame,poll=0
+    FRAMES=1/30
+    GetTick=function() return frame end
+    TheWorld.DoPeriodicTask=function(_,_,fn,delay)
+        if delay==0 then poll=fn end
+        return {Cancel=noop}
+    end
+    local guard={IsValid=function() return true end,ListenForEvent=noop}
+    guard_x=.8
+    Guard.start(guard,defender,{radius=.2},{capacity=5,padding=3})
+    local function moving()
+        local body=shot(.0125)
+        body.Physics.GetVelocity=function() return 24,0,0 end
+        return body
+    end
+    local short=moving()
+    P.add(short)
+    frame=1;candidates={short};poll()
+    assert(short.valid and guard._nw_guard_left==5,"fallback swallowed a clipped beam")
+    candidates={};blast_count=blasts
+    step(short,FRAMES,.8)
+    assert(short.valid and short._shot.beam.ended and blasts==blast_count+1)
+    near(short._shot.x,.3)
+    -- The same registered carrier is still intercepted on a legal segment.
+    local crossing=moving()
+    crossing._shot.remaining=1
+    P.add(crossing)
+    step(crossing,FRAMES,.8)
+    assert(not crossing.valid and guard._nw_guard_left==4)
+    local orbit,foreign,native=moving(),moving(),moving()
+    orbit._shot.p.components={orbit_shield=true}
+    P.add(orbit)
+    native._shot=nil
+    native.components.projectile={owner=owner,IsThrown=function() return true end}
+    candidates={orbit,foreign,native}
+    frame=2;poll()
+    assert(not orbit.valid and not foreign.valid and not native.valid and guard._nw_guard_left==1,
+        "special, unregistered and native shots still need predictive polling")
+    TheWorld._nw_projectiles,TheWorld._nw_guards,TheWorld._nw_guard_count=nil,nil,nil
+    defender._nw_guard_scan=nil
+    GetTick,FRAMES,TheWorld.DoPeriodicTask=old_tick,old_frames,old_task
+    candidates={}
+end
+Stages.guard=guard_visual;Limits.range=old_range
 e=shot(4);candidates={};blast_count=blasts
 local intercept=Guard.intercept
 Guard.intercept=function(inst) inst:Remove();return true,.5 end

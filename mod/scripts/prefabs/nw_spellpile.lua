@@ -1,8 +1,9 @@
 local C=require("nw/constants/prefabs").spellpile
 local T=require("nw/locale").t
-local Cards=require("nw/cards")
-local stride=require("nw/cardpile").stride
+local Pile=require("nw/cardpile")
+local stride=Pile.stride
 local Ground=require("nw/ground_card")
+local Mark=require("nw/recycle_mark")
 local assets=Ground.assets()
 local function show(inst)
     local surface=inst._surface:value()
@@ -16,6 +17,7 @@ end
 local function update(inst)
     inst._update=nil
     local box=inst.components.container
+    box._nw_return=nil
     local count=box:NumItems()
     if count<=1 then
         box:Close()
@@ -23,7 +25,7 @@ local function update(inst)
         inst:Remove()
         return
     end
-    local code,layout=Ground.surface(box)
+    local code,layout=Ground.surface(box,count)
     if code then
         inst._layers:set(layout)
         inst._surface:set(count*stride+code)
@@ -31,25 +33,40 @@ local function update(inst)
         show(inst)
     end
 end
-local function schedule(inst)
+local function schedule(inst,data)
+    inst.components.container._nw_return=data and data.prev_item and data
     if not inst._update then inst._update=inst:DoTaskInTime(0,update) end
+end
+
+local function display_name(inst)
+    return string.format(T("法术牌堆（%d/%d）"),math.floor(inst._surface:value()/stride),Pile.capacity)
+end
+local function draw_mark(glow,item)
+    local surface=item._surface:value()
+    Ground.show(glow,surface%stride,math.floor(surface/stride),item._layers:value(),item._separated:value())
+end
+local function on_save(inst,data)
+    data.separated=inst._separated:value()
+end
+local function on_preload(inst)
+    inst.components.container._nw_loading=true
+end
+local function on_load(inst,data)
+    inst.components.container._nw_loading=nil
+    if data and data.separated~=nil then inst._separated:set(data.separated==true) end
+    schedule(inst)
 end
 
 local function fn()
     local inst=CreateEntity()
     inst.entity:AddTransform();inst.entity:AddAnimState();inst.entity:AddNetwork()
     inst:AddTag("nw_spellpile");inst:AddTag("chest");inst:AddTag("fireimmune")
-    inst._surface=net_ushortint(inst.GUID,"nw_pile.surface","nw_piledirty")
+    inst._surface=net_uint(inst.GUID,"nw_pile.surface","nw_piledirty")
     inst._layers=net_byte(inst.GUID,"nw_pile.layers","nw_piledirty")
     inst._separated=net_bool(inst.GUID,"nw_pile.separated","nw_piledirty")
-    inst.displaynamefn=function(self)
-        return string.format(T("法术牌堆（%d/%d）"),math.floor(self._surface:value()/stride),require("nw/cardpile").capacity)
-    end
+    inst.displaynamefn=display_name
     show(inst)
-    require("nw/recycle_mark").attach(inst,function(glow,item)
-        local surface=item._surface:value()
-        Ground.show(glow,surface%stride,math.floor(surface/stride),item._layers:value(),item._separated:value())
-    end)
+    Mark.attach(inst,draw_mark)
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
         inst:ListenForEvent("nw_piledirty",show);inst:DoTaskInTime(0,show)
@@ -60,11 +77,9 @@ local function fn()
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("nw_spellpile")
     inst._separated:set(math.random()<C.separation_chance)
-    inst.OnSave=function(self,data) data.separated=self._separated:value() end
-    inst.OnLoad=function(self,data)
-        if data and data.separated~=nil then self._separated:set(data.separated==true) end
-        schedule(self)
-    end
+    inst.OnSave=on_save
+    inst.OnPreLoad=on_preload
+    inst.OnLoad=on_load
     inst:ListenForEvent("itemget",schedule)
     inst:ListenForEvent("itemlose",schedule)
     schedule(inst)

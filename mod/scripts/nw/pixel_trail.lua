@@ -50,6 +50,7 @@ return function(C, Emitter, scatter, density, drift_velocity)
         p.lifetime = p.expires - p.born
     end
 
+    local Records = require("nw/particle_records")
     local function advance(s, previous)
         -- Outer lifetimes vary. Compact in birth order for native channel replays.
         local parts, n = s.parts, 0
@@ -57,7 +58,7 @@ return function(C, Emitter, scatter, density, drift_velocity)
             local p = parts[i]
             if p.expires <= s.time then
                 Budget.remove(p)
-                s.free[#s.free+1] = p
+                Records.keep(s, p)
             else
                 n = n + 1
                 parts[n] = p
@@ -79,12 +80,13 @@ return function(C, Emitter, scatter, density, drift_velocity)
     end
 
     local function add(s, phase, born, life, x, y, z, vx, vy, vz, u, distance, subframe, rotation, tile)
-        if born + life <= s.time or not Budget.can_emit(s.inst) then return end
-        local p = table.remove(s.free) or {}
+        if born + life <= s.time then return end
+        if not Budget.can_emit(s.inst) then return false end
+        local p = Records.take(s)
         p.phase, p.born, p.lifetime, p.expires = phase, born, life, born + life
         p.frame, p.u, p.distance, p.subframe = s.time, u, distance, subframe
         p.rotation = rotation
-        p.spin, p.u_frame, p.v_frame = nil, nil, nil
+        p.spin = nil
         if phase == Emitter.outer then
             if C.outer.spin then p.spin = C.outer.spin * s.tick end
             if tile then
@@ -99,7 +101,7 @@ return function(C, Emitter, scatter, density, drift_velocity)
             p.dx, p.dy, p.dz, fraction, extra = drift_velocity(s.seed, distance, s.scale, drift,
                 s.tx, s.ty, s.tz, C.inner.spacing)
             p.expires = born + drift.delay + (life - drift.delay) * fraction + (s.reduced and 0 or extra)
-            if p.expires <= s.time then s.free[#s.free+1] = p;return end
+            if p.expires <= s.time then Records.keep(s, p);return end
             if born + drift.delay <= s.time + EPSILON then
                 release(s, p)
             else
@@ -108,7 +110,6 @@ return function(C, Emitter, scatter, density, drift_velocity)
         else
             p.distance = nil
         end
-        p.strength, p.dark_since, p.dark_from = nil, nil, nil
         p.level = brightness(s, p)
         s.parts[#s.parts+1] = p
         Budget.track(p, born, dispose)
@@ -150,13 +151,16 @@ return function(C, Emitter, scatter, density, drift_velocity)
                 local down = math.cos(rel) * math.sin(math.rad(TheCamera.pitch))
                 local angle = -math.deg(math.atan2(down, math.sin(rel)))
                 local variation = ((s.seed + math.floor((s.travelled + offset) / gap + .5) * 7) % 11) / 10
-                add(s, Emitter.compact, s.time - elapsed, math.min(C.compact.lifetime, life) * (.66 + .34 * variation),
-                    x, y, z, 0, 0, 0, u, nil, nil, angle)
+                if add(s, Emitter.compact, s.time - elapsed, math.min(C.compact.lifetime, life) * (.66 + .34 * variation),
+                    x, y, z, 0, 0, 0, u, nil, nil, angle) == false then break end
             else
-                add(s, phase, s.time - elapsed, life, x, y, z, 0, 0, 0, u,
-                    drift and s.travelled + offset or nil, drift and age - elapsed or nil)
+                if add(s, phase, s.time - elapsed, life, x, y, z, 0, 0, 0, u,
+                    drift and s.travelled + offset or nil, drift and age - elapsed or nil) == false then break end
             end
         end
+        -- A full budget cannot reopen inside this synchronous inner run.
+        -- Carry and travelled still include the whole chord. Scatter runs
+        -- separately so its random sequence advances even on a full tick.
         s.travelled = s.travelled + distance
     end
 

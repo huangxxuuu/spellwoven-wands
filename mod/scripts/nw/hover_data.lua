@@ -39,14 +39,12 @@ function M.wand(encoded,slots,look,title)
             {T("心神转化"),require("nw/generator").sanity_conversion_for(s)},{T("符文槽"),s.capacity}},
         innate=s.innate,slots=slots,count=used.." / "..#cards}
 end
-function M.card_details(id,brief)
+local function build_card(id,brief,summary)
     local d=Def.spells[id]
     if not d then return {title=T("正在读取法术卡…")} end
     local fields={}
     local function add(k,v) fields[#fields+1]={k,v} end
-    local tags=require("nw/card_tags")
-    local names={}
-    for _,tag in ipairs(tags.options(tags.for_card(id))) do names[#names+1]=tag.text end
+    local names=require("nw/card_tags").names(id)
     local subtitle=table.concat(names," · ")
     if d.kind=="passive" then
         add(T("被动条件"),id=="torch" and T("完好杖手持、落地或漂浮") or T("手持完好法杖"))
@@ -110,14 +108,22 @@ function M.card_details(id,brief)
     if d.pitch_shift then add(T("音高偏移"),string.format(T("%+d 半音"),d.pitch_shift)) end
     if d.max_targets then add(T("最多目标"),d.max_targets) end
     if Def.trajectory[id] then add(T("弹道延寿"),"+8%") end
-    local effect=Info.effect(id)
-    if Def.trajectory[id] then effect=effect..T(" 不同弹道的额外延寿合计最多 +24%。") end
+    local effect
+    if summary then
+        effect=Info.brief(id)
+    else
+        effect=Info.effect(id)
+        if Def.trajectory[id] then effect=effect..T(" 不同弹道的额外延寿合计最多 +24%。") end
+    end
     return {title=Info.names[id],subtitle=subtitle,tags=names,atlas="images/inventoryimages/nw_icons.xml",
         icon=Info.icon(id),fields=fields,effect=effect}
 end
+-- card_details(...,true) keeps detailed effect text with a shorter field
+-- list. Only inventory cards use the separate brief description.
+function M.card_details(id,brief)
+    return build_card(id,brief,false)
+end
 function M.card(id)
-    local data=M.card_details(id,true)
-    if data.fields then data.effect=Info.brief(id) end
-    return data
+    return build_card(id,true,true)
 end
 return M

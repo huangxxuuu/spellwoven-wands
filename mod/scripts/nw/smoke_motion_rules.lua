@@ -24,6 +24,7 @@ function M.run(done,launchx,launchz,x)
         local plan=compile(ids);local p=plan.blocks[1].projectiles[1]
         local e=spawn("nw_"..p.id)
         e:Launch(placer,p,launchx,launchz,1,0,function() end,1.4)
+        assert(e:IsValid(),"NW_MOTION: land launch "..p.id)
         e.Physics:Teleport(x,0,z)
         if e._nw_motion then e._nw_motion.x,e._nw_motion.z=x,z end
         return e
@@ -46,7 +47,7 @@ function M.run(done,launchx,launchz,x)
         assert(not Motion.push_egg(crystal,triggerer,1,0,8) and not crystal._nw_motion,"NW_MOTION: crystals reject gust")
         local bx,_,bz=guided_crystal.Transform:GetWorldPosition()
         guided_crystal._nw_break()
-        assert(math.abs(blast_target.components.health.currenthealth-978)<.03,
+        assert(guided_crystal._nw_stored.p.damage==32 and math.abs(blast_target.components.health.currenthealth-968)<.03,
             "NW_MOTION: guided crystal blast hp="..blast_target.components.health.currenthealth.." distance="..math.sqrt(blast_target:GetDistanceSqToPoint(bx,0,bz)))
         local record=inert:GetSaveRecord();inert:Remove()
         local restored=SpawnSaveRecord(record);all[#all+1]=restored

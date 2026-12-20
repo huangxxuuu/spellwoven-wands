@@ -58,12 +58,17 @@ assert(not Settings.handle(admin,3,"client_trail_limit",2),"local preferences mu
 for _,index in ipairs({0,1000,1.5,math.huge}) do assert(not Settings.handle(admin,3,"limit_projectiles",index)) end
 local before=#replies;Settings.handle(admin,0/0,"limit_projectiles",2);assert(#replies==before)
 local watched,unwatched,bounds=0,0,0
-package.loaded["nw/permanent_motion_cleanup"]={watch=function(inst) watched=watched+1;inst._nw_cleanup_state={} end,
-    unwatch=function(inst) unwatched=unwatched+1;inst._nw_cleanup_state=nil end}
-package.loaded["nw/world_bounds"]={watch=function(inst) bounds=bounds+1 end}
+local Motion=require("nw/permanent_motion_cleanup")
+local Bounds=require("nw/world_bounds")
 local moving={IsValid=function() return true end,_nw_stored={cleanup_absent=999},_nw_motion={}}
-local bounded={IsValid=function() return true end,_nw_boundary_candidate=true}
-Ents={moving=moving,bounded=bounded}
+local bounded={IsValid=function() return true end}
+-- Spawn while disabled, then exercise the real per-world refresh on each RPC.
+Motion.watch(moving)
+Bounds.watch(bounded)
+assert(not moving._nw_cleanup_state and bounded._nw_boundary_candidate)
+Motion.watch=function(inst) assert(inst==moving);watched=watched+1;inst._nw_cleanup_state={} end
+Motion.unwatch=function(inst) assert(inst==moving);unwatched=unwatched+1;inst._nw_cleanup_state=nil end
+Bounds.watch=function(inst) assert(inst==bounded);bounds=bounds+1 end
 for i,spec in ipairs(Settings.specs) do
     now=now+1
     assert(Settings.handle(admin,10+i,spec.key,#spec.options))

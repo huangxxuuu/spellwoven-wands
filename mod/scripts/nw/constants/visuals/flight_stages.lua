@@ -1,7 +1,7 @@
 -- Seconds from launch to the second and third visual stages.
-local charge = require("nw/constants/projectiles").effects.grow_orb.growth_duration
+local cards = require("nw/constants/projectiles").cards
 return {
     heavy = {.25, .60},
-    spore_ball = {1, 2},
-    grow_orb = {.5 * charge, charge},
+    spore_ball = cards.spore_ball.components.damage_stages.times,
+    grow_orb = cards.grow_orb.components.damage_stages.times,
 }

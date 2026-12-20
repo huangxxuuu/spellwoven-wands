@@ -5,6 +5,8 @@ local U=require("nw/util")
 local M={}
 local STATE="nw_hold_pose"
 local ANIM={pre="nw_hold_cast_pre",loop="nw_hold_cast_loop",post="nw_hold_cast_pst"}
+local recoil={[0]=ANIM.loop}
+for level=1,C.recoil_levels do recoil[level]=string.format("nw_hold_cast_recoil_%02d",level) end
 local globals
 
 local function cancel_lease(player)
@@ -52,12 +54,13 @@ local function stop(player,interrupt)
     end
 end
 
+local function blocks(act,casting)
+    return act and not (casting and act.action==ACTIONS.NW_CAST and act.invobject==casting)
+end
+
 local function pending(player,casting)
     local loco=player.components.locomotor
-    local function blocks(act)
-        return act and not (casting and act.action==ACTIONS.NW_CAST and act.invobject==casting)
-    end
-    return blocks(player:GetBufferedAction()) or (loco and (blocks(loco.bufferedaction)
+    return blocks(player:GetBufferedAction(),casting) or (loco and (blocks(loco.bufferedaction,casting)
         or loco:WantsToMoveForward() or loco:HasDestination()))
 end
 
@@ -80,8 +83,7 @@ local function render_recoil(player)
     if level~=mem.level then
         local frame=player.AnimState:GetCurrentAnimationFrame()
         mem.level=level
-        player.AnimState:PlayAnimation(level==0 and ANIM.loop
-            or string.format("nw_hold_cast_recoil_%02d",level),true)
+        player.AnimState:PlayAnimation(recoil[level],true)
         -- All intensity tracks share one cycle: breathing and supporting legs
         -- continue through shots/decay rather than restarting on each impulse.
         player.AnimState:SetFrame(frame)

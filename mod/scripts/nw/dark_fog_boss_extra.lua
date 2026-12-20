@@ -1,3 +1,4 @@
+local Adapter=require("nw/native_adapter")
 local C=require("nw/constants/fog_boss")
 local M = {}
 function M.add_specs(specs)
@@ -80,7 +81,7 @@ function M.install_graph(name, graph, ctx)
         end
         if #sites<(minimum or 1) then return false,"missing "..wanted end
         for fn in pairs(originals) do originals[fn]=make(fn) end
-        for _,s in ipairs(sites) do debug.setupvalue(s[1],s[2],originals[s[3]]) end
+        for _,s in ipairs(sites) do Adapter.stage(ctx.changes,s[1],s[2],s[3],originals[s[3]]) end
         return true
     end
     if name=="bearger" then
@@ -88,12 +89,12 @@ function M.install_graph(name, graph, ctx)
             return function(inst,...)
                 local token=active(inst)
                 local x,_,z=inst.Transform:GetWorldPosition();local rot=inst.Transform:GetRotation()
-                local result=original(inst,...)
+                local result=Adapter.pack(original(inst,...))
                 if token and token.move.sector then
                     local a=rot*math.pi/180
                     require("nw/dark_fog").disperse_sector(token.world,x+C.bearger.offset*math.cos(a),z-C.bearger.offset*math.sin(a),TUNING.BEARGER_MELEE_RANGE,rot,C.bearger.arc)
                 end
-                return result
+                return unpack(result,1,result.n)
             end
         end,C.bearger.patch_sites)
     elseif name=="daywalker2" then
@@ -101,21 +102,21 @@ function M.install_graph(name, graph, ctx)
             return function(inst,dist,radius,arc,...)
                 local token=active(inst,"attack_swing")
                 local x,_,z=inst.Transform:GetWorldPosition();local rot=inst.Transform:GetRotation()
-                local result=original(inst,dist,radius,arc,...)
+                local result=Adapter.pack(original(inst,dist,radius,arc,...))
                 if token then
                     local a=rot*math.pi/180
                     require("nw/dark_fog").disperse_arc(token.world,x+dist*math.cos(a),z-dist*math.sin(a),radius,rot,arc)
                 end
-                return result
+                return unpack(result,1,result.n)
             end
         end)
     end
     local ok,reason=patch({"slam"},"DoSlamAOE",function(original)
         return function(inst,x,z,...)
             local token=active(inst,"slam")
-            local result=original(inst,x,z,...)
+            local result=Adapter.pack(original(inst,x,z,...))
             if token then notify(token,x,z,C.daywalker_radius) end
-            return result
+            return unpack(result,1,result.n)
         end
     end,C.daywalker_patch_sites)
     if not ok then return ok,reason end
@@ -123,41 +124,45 @@ function M.install_graph(name, graph, ctx)
         return function(inst,...)
             local token=active(inst)
             local x,_,z=inst.Transform:GetWorldPosition()
-            local result=original(inst,...)
+            local result=Adapter.pack(original(inst,...))
             if token and token.move.dash then notify(token,x,z,C.dash_radius) end
-            return result
+            return unpack(result,1,result.n)
         end
     end,C.dash_patch_sites)
 end
 
 function M.install_fissure(inst,ctx)
     if not(TheWorld and TheWorld.ismastersim and debug and debug.getupvalue and debug.setupvalue and debug.getinfo) then return end
+    local tracking=inst.StartTrackingBoss
+    if type(tracking)~="function" then return end
+    local changes={}
     local uv=ctx.upvalue
     local anim=uv(inst.OnLoad,"OnAnimOver")
     local update,index=uv(anim,"OnUpdate")
     M.fissure_hooks=M.fissure_hooks or setmetatable({}, {__mode="k"})
-    if not M.fissure_hooks[anim] and not ctx.native_source(update,"prefabs/alterguardian_lunar_fissures.lua") then return end
-    if not M.fissure_hooks[anim] then
-        debug.setupvalue(anim,index,function(fissure,...)
+    local wrapper=M.fissure_hooks[anim]
+    if wrapper and update~=wrapper then return end
+    if not wrapper then
+        if not ctx.native_source(update,"prefabs/alterguardian_lunar_fissures.lua") then return end
+        wrapper=function(fissure,...)
             local awake=not fissure:IsAsleep()
             local token=fissure._nw_fog_boss_fissure_token
-            local result=update(fissure,...)
-            if awake and token and token.world==TheWorld and TheWorld.ismastersim
+            if not (awake and token) then return update(fissure,...) end
+            local result=Adapter.pack(update(fissure,...))
+            if token.world==TheWorld and TheWorld.ismastersim
                 and (not ctx.ready or ctx.ready(token)) then
                 local x,_,z=fissure.Transform:GetWorldPosition()
                 require("nw/dark_fog").disperse_box(token.world,x,z,C.body_box,C.body_box)
             end
-            return result
-        end)
-        M.fissure_hooks[anim]=true
-    end
-    local tracking=inst.StartTrackingBoss
-    if type(tracking)=="function" then
-        inst.StartTrackingBoss=function(fissure,boss,...)
-            local token=boss and (ctx.dispatch or ctx.active)(boss,"slam")
-            fissure._nw_fog_boss_fissure_token=token and token.move.slam and token or nil
-            return tracking(fissure,boss,...)
+            return unpack(result,1,result.n)
         end
+        Adapter.stage(changes,anim,index,update,wrapper)
     end
+    Adapter.stage(changes,inst,"StartTrackingBoss",tracking,function(fissure,boss,...)
+        local token=boss and (ctx.dispatch or ctx.active)(boss,"slam")
+        fissure._nw_fog_boss_fissure_token=token and token.move.slam and token or nil
+        return tracking(fissure,boss,...)
+    end)
+    if Adapter.install(changes) then M.fissure_hooks[anim]=wrapper end
 end
 return M

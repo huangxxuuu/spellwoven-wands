@@ -34,7 +34,7 @@ def atlas(xml,texture):
 def mod_atlas(name):
     p=ROOT/'mod/images'
     return atlas((p/(name+'.xml')).read_bytes(),(p/(name+'.tex')).read_bytes())
-wood=mod_atlas('nw_frame');icons=mod_atlas('nw_hud')
+wood=mod_atlas('nw_arcane_ui');icons=mod_atlas('nw_hud')
 with zipfile.ZipFile("E:/SteamLibrary/steamapps/common/Don't Starve Together/data/databundles/images.zip") as z:
     slots=atlas(z.read('images/hud.xml'),z.read('images/hud.tex'))
 

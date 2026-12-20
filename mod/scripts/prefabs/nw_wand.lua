@@ -28,7 +28,7 @@ local function equip(inst, owner)
     -- Equip fires just before Inventory assigns the hands slot. Light the
     -- held wand now rather than waiting for the next passive update.
     if not owner:HasTag("playerghost") and not (owner.components.health and owner.components.health:IsDead()) then
-        inst._held_visual:SetWandGlow(inst._nw_glow_active:value())
+        inst._held_visual:SetWandGlow(inst._nw_glow_active:value(),inst._nw_glow_radius)
     end
 end
 local function unequip(inst, owner)
@@ -37,6 +37,43 @@ local function unequip(inst, owner)
     inst._held_visual=nil
     owner.AnimState:Hide("ARM_carry")
     owner.AnimState:Show("ARM_normal")
+end
+local function refresh(inst)
+    Visual.apply_dropped(inst,inst._nw_look:value())
+end
+local function landed(inst) inst:DoTaskInTime(0,refresh) end
+local function float_start(inst) Visual.apply_dropped(inst,inst._nw_look:value(),true) end
+local function float_stop(inst) Visual.apply_dropped(inst,inst._nw_look:value(),false) end
+local function draw_mark(glow,item)
+    Visual.apply_dropped(glow,item._nw_look:value(),item.components.floater and item.components.floater:IsFloating())
+end
+local function display_name(inst)
+    if inst.name_author_netid or inst:HasTag("nw_customname") then return end
+    return require("nw/locale").translate(inst.name)
+end
+local function remove(inst)
+    Passives.unequip(inst)
+    if inst._held_visual and inst._held_visual:IsValid() then inst._held_visual:Remove() end
+    inst._held_visual=nil
+end
+local function damage(inst) return inst:HasTag("nw_broken") and 0 or TUNING.UNARMED_DAMAGE end
+local function save(inst,data) data.nw_customname=inst:HasTag("nw_customname") or nil end
+local function load_name(inst,data)
+    if type(data)=="table" and data.nw_customname then inst:AddTag("nw_customname") end
+    -- A saved entity can still have its name and inventory data even when
+    -- its component record is missing. Do not turn it into a fresh starter.
+    local wand=inst.components.nw_wand
+    if not wand.data and not wand.invalid_save and (type(data)~="table" or data.nw_wand==nil) then
+        wand:OnLoad(nil)
+    end
+end
+local function prebuilt(inst,builder,materials,recipe)
+    local row=require("nw/acquisition").by_name[recipe.name]
+    inst.components.nw_wand:InitializeNew(row and row.tier or 0,recipe.name)
+end
+local function initialize(inst)
+    local wand=inst.components.nw_wand
+    if not wand.data and not wand.invalid_save then wand:InitializeNew(0,"starter") end
 end
 local function fn()
     local inst = CreateEntity()
@@ -64,72 +101,43 @@ local function fn()
     inst._nw_cooldown=net_ushortint(inst.GUID,"nw_wand.cooldown","nw_wanddirty")
     inst._nw_cooltotal=net_ushortint(inst.GUID,"nw_wand.cooltotal","nw_wanddirty")
     require("nw/wand_icon").install(inst)
-    require("nw/visual").apply(inst, 0, "ground")
+    Visual.apply(inst, 0, "ground")
     MakeInventoryFloatable(inst, "med", C.float_offset)
-    local function refresh() require("nw/visual").apply_dropped(inst, inst._nw_look:value()) end
-    require("nw/recycle_mark").attach(inst,function(glow,item)
-        Visual.apply_dropped(glow,item._nw_look:value(),item.components.floater and item.components.floater:IsFloating())
-    end)
+    require("nw/recycle_mark").attach(inst,draw_mark)
     require("nw/wand_glow").bind(inst,false)
     inst.entity:SetPristine()
-    inst.displaynamefn=function(self)
-        if self.name_author_netid or self:HasTag("nw_customname") then return end
-        return require("nw/locale").translate(self.name)
-    end
+    inst.displaynamefn=display_name
     if not TheWorld.ismastersim then
-        inst:ListenForEvent("nw_lookdirty", refresh)
-        inst:ListenForEvent("landeddirty", function() inst:DoTaskInTime(0,refresh) end)
-        inst:DoTaskInTime(0, refresh)
+        inst:ListenForEvent("nw_lookdirty",refresh)
+        inst:ListenForEvent("landeddirty",landed)
+        inst:DoTaskInTime(0,refresh)
         return inst
     end
-    inst:ListenForEvent("floater_startfloating", function()
-        require("nw/visual").apply_dropped(inst,inst._nw_look:value(),true)
-    end)
-    inst:ListenForEvent("floater_stopfloating", function()
-        require("nw/visual").apply_dropped(inst,inst._nw_look:value(),false)
-    end)
-    inst:ListenForEvent("onremove", function()
-        Passives.unequip(inst)
-        if inst._held_visual and inst._held_visual:IsValid() then inst._held_visual:Remove() end
-        inst._held_visual=nil
-    end)
+    inst:ListenForEvent("floater_startfloating",float_start)
+    inst:ListenForEvent("floater_stopfloating",float_stop)
+    inst:ListenForEvent("onremove",remove)
     inst:AddComponent("inspectable")
     inst:AddComponent("named")
     inst:RemoveTag("_writeable")
     require("nw/wand_naming").setup(inst)
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname=Visual.atlas(0)
-    inst.components.inventoryitem:ChangeImageName(require("nw/visual").icon(0))
+    inst.components.inventoryitem:ChangeImageName(Visual.icon(0))
     require("nw/wand_recharge").setup(inst)
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot=EQUIPSLOTS.HANDS
     inst.components.equippable:SetOnEquip(equip)
     inst.components.equippable:SetOnUnequip(unequip)
     inst:AddComponent("nw_wand")
+    require("nw/wand_updates").bind(inst)
     require("nw/wand_container").setup(inst)
     inst:AddComponent("weapon")
-    inst.components.weapon:SetDamage(function() return inst:HasTag("nw_broken") and 0 or TUNING.UNARMED_DAMAGE end)
+    inst.components.weapon:SetDamage(damage)
     inst.components.weapon:SetOnAttack(require("nw/wand_damage").hit)
-    inst.OnSave=function(self,data) data.nw_customname=self:HasTag("nw_customname") or nil end
-    inst.OnLoad=function(self,data) if data and data.nw_customname then self:AddTag("nw_customname") end end
-    inst.onPreBuilt = function(self, builder, materials, recipe)
-        local row = require("nw/acquisition").by_name[recipe.name]
-        self.components.nw_wand:InitializeNew(row and row.tier or 0, recipe.name)
-    end
-    inst:DoTaskInTime(0, function()
-        if inst.components.nw_wand.data == nil then inst.components.nw_wand:InitializeNew(0,"starter") end
-    end)
-    inst:DoPeriodicTask(C.update_period,function()
-        local wand=inst.components.nw_wand
-        local data=wand.data
-        if inst._nw_passives then Passives.tick(inst) end
-        if data then
-            local r=data.runtime
-            if r.mana<data.stats.mana_max or r.remaining_cast>0 or r.remaining_recharge>0 then
-                wand:UpdateTime()
-            end
-        end
-    end)
+    inst.OnSave=save
+    inst.OnLoad=load_name
+    inst.onPreBuilt=prebuilt
+    inst:DoTaskInTime(0,initialize)
     return inst
 end
 return Prefab("nw_wand", fn, assets, {"nw_wand_visual","nw_projectile","nw_passive_ghost"})

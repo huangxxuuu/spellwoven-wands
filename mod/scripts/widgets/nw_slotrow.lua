@@ -1,6 +1,7 @@
 local C=require("nw/constants/ui").nw_slotrow
 local Widget=require("widgets/widget")
 local Image=require("widgets/image")
+local Skin=require("nw/ui_skin")
 local Cards=require("nw/cards")
 local Info=require("nw/spell_info")
 local Hint=require("nw/inventory_hint")
@@ -27,7 +28,7 @@ function Row:SetCards(encoded)
         local cell=self.cells[i]
         if i<=count then
             if not cell then
-                cell=self:AddChild(Image("images/hud.xml","inv_slot.tex"))
+                cell=self:AddChild(Image(Skin.atlas,"slot.tex"))
                 self.cells[i]=cell
                 cell:SetSize(self.size-C.cell_inset,self.size-C.cell_inset)
                 cell.icon=cell:AddChild(Image("images/inventoryimages/nw_icons.xml",Info.icon("spark")))

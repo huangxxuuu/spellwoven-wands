@@ -39,6 +39,26 @@ b:OnLoad(corrupt)
 assert(#b.data.runtime.deck==1)
 assert(b.data.stats.sanity_conversion==30)
 assert(b.data.runtime.remaining_recharge>=b.data.stats.recharge)
+-- A finished cast refills the draw pile before saving. A complete discard
+-- pile must not strand an otherwise playable wand.
+local spent=U.copy(saved)
+local r=spent.wand.runtime
+r.deck,r.discard={},r.deck
+r.mana,r.remaining_cast,r.remaining_recharge=51,1.25,2
+spent.cool_total=4
+local repaired=Component(entity())
+repaired:OnLoad(spent)
+local ready=repaired.data.runtime
+assert(ready.deck[1]==spent.wand.cards[1].card_uid and #ready.discard==0,"all-discard save must reload")
+assert(ready.mana==51 and ready.remaining_cast==1.25 and ready.remaining_recharge==2 and repaired.cool_total==4)
+assert(require("nw/compiler").compile(repaired.data).projectile_count==1)
+for _,id in ipairs({"torch",false}) do
+    local empty=U.copy(saved)
+    if id then empty.wand.cards[1].spell_id=id else empty.wand.cards[1]=false end
+    empty.wand.runtime.deck={}
+    repaired:OnLoad(empty)
+    assert(#repaired.data.runtime.deck==0 and repaired.data.runtime.remaining_recharge==0)
+end
 local invalid=U.copy(corrupt);invalid.wand.stats.mana_max=0/0
 local c=Component(entity());c:OnLoad(invalid);assert(c.data==nil)
 invalid=U.copy(corrupt);invalid.wand.cards[1]=true
@@ -97,4 +117,74 @@ for _,bad in ipairs({false,"",42}) do
     assert(type(c.data.cards[1].card_uid)=="string" and c.data.cards[1].card_uid~="")
     assert(c.data.runtime.mana==legacy.wand.runtime.mana)
     assert(c.data.stats.mana_max==legacy.wand.stats.mana_max and require("nw/compiler").compile(c.data))
+end
+
+-- The remaining wait and the original duration must both survive migration.
+local cycle=a:OnSave()
+cycle.wand.runtime.remaining_cast=3
+cycle.wand.runtime.remaining_recharge=1
+cycle.cool_total=10
+local restored=Component(entity())
+restored:OnLoad(cycle)
+assert(restored.cool_total==10 and restored:OnSave().cool_total==10)
+clock=clock+1
+restored:UpdateTime()
+assert(restored.cool_total==10 and restored.data.runtime.remaining_cast==2)
+for _,total in ipairs({false,-2,0/0,math.huge,1}) do
+    cycle.cool_total=total or nil
+    restored:OnLoad(cycle)
+    assert(restored.cool_total==3,"legacy or malformed total must fall back to the remaining wait")
+end
+clock=clock+3
+restored:UpdateTime()
+assert(restored.cool_total==0)
+
+local legacy=U.copy(saved)
+legacy.wand.wand_uid=nil
+legacy.wand.source="before_migration"
+legacy.wand.always_cast="weak_homing"
+legacy.wand.cards[1].source="collected"
+local original=legacy.wand.cards[1].card_uid
+restored:OnLoad(legacy)
+assert(restored.data.wand_uid and restored.data.source=="before_migration")
+assert(restored.data.always_cast=="homing_rotate")
+assert(restored.data.cards[1].source=="collected" and restored.data.cards[1].card_uid==original)
+assert(restored.data.runtime.deck[1]==original)
+
+-- Unknown cards, sparse slots and invalid innate casts must never be
+-- projected as a starter wand. Saving must return a fresh, untouched copy.
+local missing=Component(entity())
+missing:OnLoad(nil)
+missing:InitializeNew(0,"starter")
+assert(missing.invalid_save and not missing.data and type(missing:OnSave())=="table")
+for _,break_record in ipairs({
+    function(d) d.cards[1].spell_id="future_spell" end,
+    function(d) d.cards[2]=nil;d.cards[4]=U.copy(d.cards[1]) end,
+    function(d) d.cards[8]=U.copy(d.cards[1]) end,
+    function(d) d.always_cast="spark" end,
+    function(d) d.always_cast="unknown" end,
+    function(d) d.schema_version=999 end,
+}) do
+    local record=U.copy(saved)
+    record.future={version=7}
+    local d=record.wand
+    break_record(d)
+    local inst=entity()
+    inst._nw_cancast,inst._nw_castreason=net(),net()
+    local w=Component(inst)
+    w:OnLoad(record)
+    assert(not w.data and w.invalid_save and not inst._nw_ready:value())
+    assert(not inst._nw_cancast:value() and inst._nw_castreason:value()=="INVALID_SAVE")
+    assert(not w:CanCast() and not w:PreviewCast() and not w:ReadyPlan())
+    w:InitializeNew(0,"starter")
+    w:InitializePrototype()
+    assert(not w:SetTestLoadout("spark") and not w.data)
+    local copy=w:OnSave()
+    assert(copy.wand.always_cast==d.always_cast and copy.wand.schema_version==d.schema_version)
+    assert(copy.wand.cards[1].spell_id==d.cards[1].spell_id and copy.wand.cards[2]==d.cards[2])
+    assert(not d.cards[8] or copy.wand.cards[8].card_uid==d.cards[8].card_uid)
+    copy.future.version=0;record.future.version=1
+    assert(w:OnSave().future.version==7)
+    w:OnLoad(saved)
+    assert(w.data and not w.invalid_save and inst._nw_ready:value())
 end

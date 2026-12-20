@@ -63,7 +63,8 @@ assert(T.allowed(me,wall,{targets={building=true}}) and not T.allowed(me,plant,{
 plant.components.health=nil;plant.components.combat=nil
 assert(T.matches(me,plant,{nature=true}) and T.allowed(me,plant,{targets={nature=true}}))
 assert(T.allowed(me,me,{targets={self=true,players_other=true}}) and T.allowed(me,you,{targets={self=true,players_other=true}}))
-assert(Cards.codes.note_c==103 and Cards.codes.spark==1 and #Cards.order<=255)
+assert(Cards.codes.note_c==103 and Cards.codes.spark==1)
+for _,code in pairs(Cards.codes) do assert(code>0 and code<require("nw/cardpile").stride) end
 assert(not Cards.codes.target_players_all and Cards.codes.target_players_other==194 and Cards.codes.target_self==195)
 assert(Cards.decode("193,194,195")[1]=="target_players_other")
 assert(Cards.migrate_id("target_players_all")=="target_players_other")

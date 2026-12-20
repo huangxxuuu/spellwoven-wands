@@ -13255,7 +13255,7 @@
         "trajectory"
       ],
       "effect": "Fires a star vortex made of swirling projectiles.",
-      "detailedEffect": "Four shards, 11 damage each, sharing a 1.25-second lifetime. Counts toward the optional per-cast cap.",
+      "detailedEffect": "Four shards, 11 damage each, sharing a 1.25-second lifetime. Each shard uses one live projectile slot.",
       "mana": 17,
       "delay": 0.05,
       "recharge": 0.1,
@@ -18981,8 +18981,8 @@
         "area",
         "element"
       ],
-      "effect": "Links projectiles from the same cast with damaging arcs.",
-      "detailedEffect": "Every 0.2 seconds, an arc links each pair of projectiles fired together within 3 units of each other. Each arc deals electric damage once per target. Arcs share no cooldown.",
+      "effect": "Sustained arcs link pairs of projectiles or pairs of fields from the same batch, dealing repeated electric damage.",
+      "detailedEffect": "Within a batch, projectiles can link to projectiles and fields to fields up to 3 horizontal units apart. Each endpoint can form one outgoing arc in its lifetime and receive one incoming arc at a time. The arc breaks if the horizontal gap exceeds 4 or either endpoint disappears. Each arc independently deals 5 base electric damage per target at most once every 0.2 seconds.",
       "mana": 9,
       "delay": 0.03,
       "recharge": 0,
@@ -20064,7 +20064,7 @@
         "copy"
       ],
       "effect": "Casts three copies of this spell group.",
-      "detailedEffect": "Draws the next card. Releases three simultaneous copies of this group's attacks. Copy multipliers multiply; preloaded spells count toward the optional per-cast cap. Copies cost no extra mana.",
+      "detailedEffect": "Draws the next card. Releases three simultaneous copies of this group's attacks. Multipliers stack multiplicatively. Copies cost no extra mana. Limits are checked when each spell is released.",
       "mana": 48,
       "delay": 0.46,
       "recharge": 0.21,
@@ -20125,7 +20125,7 @@
         "copy"
       ],
       "effect": "Casts more copies of this spell group at reduced power.",
-      "detailedEffect": "Releases four copies, each dealing 60% damage, with no extra mana cost. Knockback, life steal and ally healing modifiers apply only once; each Healing Bolt copy heals at 60%. Payloads count toward the optional per-cast cap.",
+      "detailedEffect": "Releases four copies, each dealing 60% damage, with no extra mana cost. Knockback, life steal and ally healing modifiers apply only once; each Healing Bolt copy heals at 60%. Payloads check limits when triggered.",
       "mana": 36,
       "delay": 0.35,
       "recharge": 0.24,

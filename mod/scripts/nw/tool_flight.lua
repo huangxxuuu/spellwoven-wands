@@ -1,5 +1,6 @@
 local C=require("nw/constants/native").tool
 local Glow=require("nw/projectile_glow")
+local Pool=require("nw/visual_pool")
 local M={}
 local Budget=require("nw/trail_budget")
 local Limits=require("nw/spell_limits")
@@ -29,17 +30,22 @@ function M.project(dx,dy,dz,heading,pitch)
 end
 function M.direction_bin(angle) return math.floor(angle/TAU*DIRECTIONS+.5)%DIRECTIONS end
 
-local function direction(dx,dy,dz)
+local function direction(part)
     local camera=TheCamera
-    return M.direction_bin(M.project(dx,dy,dz,(camera and camera.heading or 0)*DEGREES,
-                                    (camera and camera.pitch or C.camera_pitch)*DEGREES))
+    local heading,pitch=camera and camera.heading or 0,camera and camera.pitch or C.camera_pitch
+    local dx,dy,dz=part.dx,part.dy,part.dz
+    if part.direction and part.heading==heading and part.pitch==pitch
+        and part.view_dx==dx and part.view_dy==dy and part.view_dz==dz then return part.direction end
+    part.heading,part.pitch=heading,pitch
+    part.view_dx,part.view_dy,part.view_dz=dx,dy,dz
+    return M.direction_bin(M.project(dx,dy,dz,heading*DEGREES,pitch*DEGREES))
 end
 local function position(inst)
     local x,y,z=inst.Transform:GetWorldPosition()
     return x,y+inst._height:value(),z
 end
 local function head(s,now)
-    local dir=direction(s.dx,s.dy,s.dz)
+    local dir=direction(s)
     if dir~=s.direction then
         s.direction=dir
         s.visual.AnimState:PlayAnimation(s.id.."_dir_"..dir,true)
@@ -52,12 +58,8 @@ local function release(part)
     part.owner.parts[part.slot]=nil
     part.pool.count=part.pool.count-1
 end
-local function discard(pool,s,index)
-    local part=s.parts[index]
-    if part then Budget.remove(part) end
-end
 local function face_tail(part,now)
-    local dir=direction(part.dx,part.dy,part.dz)
+    local dir=direction(part)
     if dir~=part.direction then
         part.direction=dir
         part.fx.AnimState:PlayAnimation("orange_bolt_tail_dir_"..dir,false)
@@ -79,7 +81,8 @@ local function emit(pool,s,x,y,z,dx,dy,dz,born,now)
     end
     s.next=index%SHOT_PARTS+1
     part.fx.Transform:SetPosition(x,y,z)
-    Glow.update(part.fx)
+    pool.ambient=pool.ambient or Glow.ambient_floor()
+    Glow.update(part.fx,nil,now,pool.ambient)
     part.fx.Transform:SetScale(s.scale,s.scale,s.scale)
     part.dx,part.dy,part.dz=dx,dy,dz
     part.born,part.life,part.direction=born,M.trail_timing(s.scale),nil
@@ -146,29 +149,26 @@ local function update(pool,s,now)
         s.x,s.y,s.z,s.time=x,y,z,now
     end
     local remaining=false
-    for index,part in pairs(s.parts) do
-        if now-part.born>=part.life-C.expiry_epsilon or not part.fx:IsValid() then discard(pool,s,index)
-        else Glow.update(part.fx);face_tail(part,now);remaining=true end
+    for _,part in pairs(s.parts) do
+        if now-part.born>=part.life-C.expiry_epsilon or not part.fx:IsValid() then Budget.remove(part)
+        else
+            pool.ambient=pool.ambient or Glow.ambient_floor()
+            Glow.update(part.fx,nil,now,pool.ambient)
+            face_tail(part,now)
+            remaining=true
+        end
     end
     return alive or remaining
-end
-local function stop_pool(pool)
-    if pool.closed then return end
-    pool.closed=true
-    pool.task:Cancel()
-    pool.world:RemoveEventCallback("onremove",pool.onremove)
-    if pool.world._nw_tool_flights==pool then pool.world._nw_tool_flights=nil end
 end
 local function tick(world)
     local pool=world._nw_tool_flights
     if not pool then return end
     local now=GetTime()
+    pool.ambient=nil
     for index=#pool.shots,1,-1 do
-        if not update(pool,pool.shots[index],now) then
-            pool.shots[index]=pool.shots[#pool.shots];pool.shots[#pool.shots]=nil
-        end
+        local shot=pool.shots[index]
+        if not update(pool,shot,now) then Pool.remove(pool,pool.shots,shot) end
     end
-    if #pool.shots==0 then stop_pool(pool) end
 end
 function M.detach(inst,immediate)
     local s=inst._nw_tool_flight
@@ -176,14 +176,9 @@ function M.detach(inst,immediate)
     inst:RemoveEventCallback("onremove",s.onremove)
     inst._nw_tool_flight=nil;s.inst=nil
     if immediate or next(s.parts)==nil then
-        for index in pairs(s.parts) do discard(s.pool,s,index) end
+        for _,part in pairs(s.parts) do Budget.remove(part) end
         local pool=s.pool
-        for index=#pool.shots,1,-1 do
-            if pool.shots[index]==s then
-                pool.shots[index]=pool.shots[#pool.shots];pool.shots[#pool.shots]=nil;break
-            end
-        end
-        if #pool.shots==0 then stop_pool(pool) end
+        Pool.remove(pool,pool.shots,s)
     end
 end
 function M.attach(inst,id)
@@ -199,27 +194,26 @@ function M.attach(inst,id)
     local world=TheWorld
     local pool=world._nw_tool_flights
     if not pool then
-        pool={shots={},count=0,world=world};world._nw_tool_flights=pool
-        pool.task=world:DoPeriodicTask(FRAME,tick)
+        pool={shots={},count=0}
         pool.onremove=function()
             for index=#pool.shots,1,-1 do
                 local shot=pool.shots[index]
                 if shot.inst then M.detach(shot.inst,true)
-                else for slot in pairs(shot.parts) do discard(pool,shot,slot) end end
+                else for _,part in pairs(shot.parts) do Budget.remove(part) end end
             end
-            pool.shots={};stop_pool(pool)
+            pool.shots={};Pool.stop(pool)
         end
-        world:ListenForEvent("onremove",pool.onremove)
+        Pool.start(world,"_nw_tool_flights",pool,FRAME,tick)
     end
     local x,y,z=position(inst)
     local angle=-inst.Transform:GetRotation()*DEGREES
     local now=GetTime()
-    local s={inst=inst,visual=visual,id=id,pool=pool,x=x,y=y,z=z,dx=math.cos(angle),dy=0,dz=math.sin(angle),
+    local s={inst=inst,visual=visual,id=id,x=x,y=y,z=z,dx=math.cos(angle),dy=0,dz=math.sin(angle),
              time=now,started=now,phase=((inst.GUID or 0)%C.phase_frames)*FRAME,scale=math.max(1,inst._size:value()),
              parts={},next=1}
     s.onremove=function() M.detach(inst) end
     inst:ListenForEvent("onremove",s.onremove)
-    inst._nw_tool_flight=s;pool.shots[#pool.shots+1]=s
+    inst._nw_tool_flight=s;Pool.add(pool,pool.shots,s)
     head(s,now)
 end
 return M

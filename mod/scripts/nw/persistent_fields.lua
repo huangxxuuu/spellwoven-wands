@@ -1,19 +1,18 @@
 local Copy=require("nw/util").copy
+local Components=require("nw/spell_components")
 local M={}
+local Players=require("nw/player_lookup")
+function M.is(id)
+    return Components.of({id=id}).permanent==true
+end
 function M.userid(e)
     return e and type(e.userid)=="string" and e.userid~="" and e.userid or nil
 end
 function M.caster(e)
     if not require("nw/spell_effects").live(e) or e:HasTag("playerghost")
         or e.IsInLimbo and e:IsInLimbo() then return end
-    if M.userid(e) then
-        for _,player in ipairs(AllPlayers) do if player==e then return e end end
-        return
-    end
+    if M.userid(e) and not Players.contains(e) then return end
     return e
-end
-function M.is(id)
-    return id=="crystal_mine" or id=="sleep_crystal" or id=="payload_egg"
 end
 local function key(owner) return M.userid(owner) or tostring(owner.GUID) end
 function M.crystals(owner)
@@ -30,9 +29,7 @@ function M.owner(inst)
     if not owner or not owner:IsValid() then
         owner=nil
         if data.userid and data.userid~="" then
-            for _,player in ipairs(AllPlayers) do
-                if player.userid==data.userid then owner=player;break end
-            end
+            owner=Players.find(data.userid)
         end
         inst._nw_owner=owner
     end
@@ -41,22 +38,43 @@ function M.owner(inst)
         return M.caster(owner)
     end
 end
-local function track(inst,loading)
+-- Normal placements append. Restores can arrive in any order, including
+-- duplicate legacy order numbers. Keep the public list dense and ordered.
+local function after_order(list,order)
+    local lo,hi=1,#list+1
+    while lo<hi do
+        local mid=math.floor((lo+hi)/2)
+        if list[mid]._nw_stored.order<=order then lo=mid+1 else hi=mid end
+    end
+    return lo
+end
+local function track(inst)
     local data=inst._nw_stored
     local all=TheWorld._nw_crystal_owners or {}
     TheWorld._nw_crystal_owners=all
     local id=data.userid or data.owner_key
     local list=all[id] or {};all[id]=list
-    list[#list+1]=inst
-    table.sort(list,function(a,b) return a._nw_stored.order<b._nw_stored.order end)
+    local order=data.order
+    if #list==0 or list[#list]._nw_stored.order<=order then
+        list[#list+1]=inst
+    else
+        table.insert(list,after_order(list,order),inst)
+    end
     inst:ListenForEvent("onremove",function()
-        for i,v in ipairs(list) do if v==inst then table.remove(list,i);break end end
+        if list[#list]==inst then list[#list]=nil;return end
+        if list[1]==inst then table.remove(list,1);return end
+        local i=after_order(list,order)-1
+        while i>0 and list[i]._nw_stored.order==order do
+            if list[i]==inst then table.remove(list,i);return end
+            i=i-1
+        end
     end)
 end
 function M.start(inst,data,owner,loading)
     inst._nw_stored=Copy(data)
     data=inst._nw_stored
-    if data.p.id=="payload_egg" then
+    local c=Components.of(data.p)
+    if c.store_payload then
         -- Only the small emission ledger is persisted, never closures or entities.
         inst._nw_cast_emissions=inst._nw_cast_emissions or require("nw/cast_emissions").restore(data.cast_emissions)
         data.cast_emissions=nil
@@ -77,32 +95,30 @@ function M.start(inst,data,owner,loading)
         TheWorld._nw_placement_order=TheWorld._nw_placement_order+1
         data.order=TheWorld._nw_placement_order
     end
-    if data.p.id~="payload_egg" then track(inst,loading) end
+    if c.crystal then track(inst) end
     local function joined(_,player)
         if data.userid and player.userid==data.userid then inst._nw_owner=player;M.crystals(player) end
     end
     inst:ListenForEvent("ms_playerjoined",joined,TheWorld)
     owner=M.owner(inst)
-    local function fire(x,z,dx,dz,triggerer)
-        local caster
-        if data.p.id=="payload_egg" then
-            caster=require("nw/payload_caster").resolve(triggerer)
-            if not caster then caster=require("nw/payload_caster").neutral(x,z) end
-        else caster=M.owner(inst) end
-        if not caster then return false end
-        if not data.payload then return true end
-        return require("nw/executor").execute(Copy(data.payload),caster,x,z,dx,dz,data.height,nil,data.p._nw_root,inst._nw_cast_emissions)
+    local fire
+    if c.store_payload then
+        fire=function(x,z,dx,dz,triggerer)
+            local actors=require("nw/payload_caster")
+            local caster=actors.resolve(triggerer) or actors.neutral(x,z)
+            if not caster then return false end
+            if not data.payload then return true end
+            return require("nw/executor").execute(Copy(data.payload),caster,x,z,dx,dz,data.height,nil,data.p._nw_root,inst._nw_cast_emissions)
+        end
     end
-    local x,_,z=inst.Transform:GetWorldPosition()
     if require("nw/field_motion").start(inst,owner,data.p,data.dx,data.dz,data.age,data.motion)==false then return end
-    require("nw/field_stages").start(inst,data.p.id,data.p,loading)
-    require("nw/expanded_fields").actions[data.p.id](inst,owner,data.p,x,z,data.dx,data.dz,fire)
+    require("nw/expanded_fields").start(inst,owner,data.p,data.dx,data.dz,fire,loading)
 end
 function M.install(inst)
     inst.OnSave=function(self,data)
         if not self._nw_stored or self._nw_spent then return end
         local saved=Copy(self._nw_stored)
-        if saved.p.id=="payload_egg" then saved.cast_emissions=require("nw/cast_emissions").save(self._nw_cast_emissions) end
+        if Components.of(saved.p).store_payload then saved.cast_emissions=require("nw/cast_emissions").save(self._nw_cast_emissions) end
         saved.cleanup_absent=require("nw/permanent_motion_cleanup").elapsed(self)
         local motion=self._nw_motion
         if motion then

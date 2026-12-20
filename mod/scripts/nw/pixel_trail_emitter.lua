@@ -109,25 +109,37 @@ return function(C)
     end
 
     local manager, textures, colours, scales
+    local unit_sizes
 
     local function colour_envelope(i, level)
+        local bank = colours[level]
+        if not bank then bank = {}; colours[level] = bank end
+        if bank[i] then return bank[i] end
         local name = C.prefix .. "_pixels_colour_" .. i .. "_" .. level
-        if not colours[name] then
-            local points, strength = {}, 1 - level / M.levels
-            for j, key in ipairs(phases[i].colour) do
-                local c = key[2]
-                points[j] = {key[1], {c[1], c[2], c[3], c[4] * strength}}
-            end
-            manager:AddColourEnvelope(name, points)
-            colours[name] = true
+        local points, strength = {}, 1 - level / M.levels
+        for j, key in ipairs(phases[i].colour) do
+            local c = key[2]
+            points[j] = {key[1], {c[1], c[2], c[3], c[4] * strength}}
         end
+        manager:AddColourEnvelope(name, points)
+        bank[i] = name
         return name
     end
 
     local function set_size(effect, scale)
+        -- Every new bank starts at unit scale. Native envelopes belong to
+        -- the current manager, while radius also depends on the speed cap.
+        if scale == 1 and unit_sizes and unit_sizes.speed == Limits.max_speed then
+            for i = 0, last do
+                effect:SetScaleEnvelope(i, unit_sizes.names[i])
+                effect:SetRadius(i, unit_sizes.radii[i])
+            end
+            return
+        end
+        local unit = scale == 1 and {names={}, radii={}, speed=Limits.max_speed} or nil
+        local suffix = string.format("%.6g", scale)
         for i = 0, last do
             local phase = phases[i]
-            local suffix = string.format("%.6g", scale)
             local name = C.prefix .. "_pixels_scale_" .. i .. "_" .. suffix
             if not scales[name] then
                 local points = {}
@@ -150,13 +162,17 @@ return function(C)
             end
             local width = 0
             for _, key in ipairs(phase.scale) do width = math.max(width, key[2][1], key[2][2]) end
-            effect:SetRadius(i, radius + width * scale)
+            radius = radius + width * scale
+            effect:SetRadius(i, radius)
+            if unit then unit.names[i], unit.radii[i] = name, radius end
         end
+        if unit then unit_sizes = unit end
     end
 
     function M.create_emitter()
         if manager ~= EnvelopeManager then
             manager, textures, colours, scales = EnvelopeManager, {}, {}, {}
+            unit_sizes = nil
         end
         local fx = CreateEntity()
         fx.entity:AddTransform()

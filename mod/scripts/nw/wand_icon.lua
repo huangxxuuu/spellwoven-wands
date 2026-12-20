@@ -1,24 +1,25 @@
 local Visual=require("nw/visual")
 local M={}
 function M.layers(code,broken)
-    local layers={}
-    for i,name in ipairs(Visual.icon_parts(code,broken)) do
-        layers[i]={atlas=Visual.atlas(code),image=name}
+    local atlas=Visual.atlas(code)
+    local body,tail,head=Visual.icon_names(code,broken)
+    return {{atlas=atlas,image=body},{atlas=atlas,image=tail},{atlas=atlas,image=head}}
+end
+local function layers(item)
+    local code=item._nw_look:value()
+    local broken=item._nw_broken:value()
+    if code~=item._nw_icon_code or broken~=item._nw_icon_broken then
+        item._nw_icon_layers=M.layers(code,broken)
+        item._nw_icon_code,item._nw_icon_broken=code,broken
     end
-    return layers
+    return item._nw_icon_layers
+end
+local function image_changed(inst)
+    inst:PushEvent("imagechange")
 end
 function M.install(inst)
-    local previous_code,previous_broken,cached
-    inst.layeredinvimagefn=function(item)
-        local code=item._nw_look:value()
-        local broken=item._nw_broken:value()
-        if code~=previous_code or broken~=previous_broken then
-            cached=M.layers(code,broken)
-            previous_code,previous_broken=code,broken
-        end
-        return cached
-    end
-    inst:ListenForEvent("nw_lookdirty",function() inst:PushEvent("imagechange") end)
+    inst.layeredinvimagefn=layers
+    inst:ListenForEvent("nw_lookdirty",image_changed)
 end
 function M.recipe(tier)
     local layers=M.layers(Visual.recipe_code(tier),false)

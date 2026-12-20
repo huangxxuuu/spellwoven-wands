@@ -247,6 +247,37 @@ assert(stopped.valid and stopped.motor==0 and stopped._nw_motion.stopped and sto
 local pierced=field(descriptor({pierce={hits=3}},6),false);pierced.x=4
 now=now+.1;P.step(pierced,now,{})
 assert(not pierced._nw_motion.stopped and pierced._nw_motion.hits_left==2)
+-- Retire only expired contacts, including during empty sweeps. Time spent
+-- waiting for a valid caster must not advance a permanent field's age.
+do
+    local first,second=entity(2,0),entity(6,0)
+    local moving=field(descriptor({pierce_all={}},6),true)
+    local s=moving._nw_motion
+    local function advance(dt,x,list)
+        now=now+dt;moving.x=x;candidates=list
+        P.step(moving,now,{})
+    end
+    advance(.1,4,{first})
+    local due=s.hit[first]
+    assert(due)
+    owner.tags.playerghost=true
+    advance(10,4,{})
+    owner.tags.playerghost=nil
+    assert(s.hit[first]==due and s.age<due)
+    advance(.2,8,{second})
+    assert(s.hit[first] and s.hit[second])
+    advance(.3,9,{})
+    assert(not s.hit[first] and s.hit[second],"only the first contact has expired")
+    advance(.2,10,{})
+    assert(next(s.hit)==nil,"empty sweeps must not retain past targets")
+    second.x=11
+    advance(.1,12,{second})
+    assert(s.hit[second])
+    Motion.stop(moving)
+    assert(not s.hit or next(s.hit)==nil,"stopped fields must release pending contacts")
+    moving:Remove()
+    candidates={enemy}
+end
 enemy.tags.wall=true
 local bounced=field(descriptor({bounce={bounces=2}},6),false);bounced.x=4
 now=now+.1;P.step(bounced,now,{})

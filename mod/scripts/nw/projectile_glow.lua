@@ -1,6 +1,8 @@
 local C=require("nw/constants/visuals/projectile_glow")
+local Pool=require("nw/visual_pool")
 local M={threshold=C.threshold,fade_time=C.fade_time}
 local FRAME=C.frame
+local EMPTY={}
 
 local function dedicated()
     return TheNet and TheNet:IsDedicated()
@@ -38,7 +40,11 @@ end
 
 function M.strength_at(state,x,y,z,now,ambient,cutoff)
     local light=ambient or M.ambient_floor()
-    if light<M.threshold and x and TheSim and TheSim.GetLightAtPoint then
+    if light>=M.threshold then
+        state.strength,state.dark_since,state.dark_from=1,nil,nil
+        return 1
+    end
+    if x and TheSim and TheSim.GetLightAtPoint then
         light=math.max(light,TheSim:GetLightAtPoint(x,y,z) or 0)
     end
     if cutoff and light<M.threshold then light=0 end
@@ -50,8 +56,12 @@ local function set_material(fx,settings,value)
     local anim=fx.AnimState
     if anim.SetLightOverride then anim:SetLightOverride(value) end
     if anim.ClearBloomEffectHandle then anim:ClearBloomEffectHandle() end
-    for _,symbol in ipairs(settings.symbol_bloom or {}) do anim:ClearSymbolBloom(symbol) end
-    for _,symbol in ipairs(settings.symbol_light or {}) do anim:SetSymbolLightOverride(symbol,value) end
+    if settings.symbol_bloom then
+        for _,symbol in ipairs(settings.symbol_bloom) do anim:ClearSymbolBloom(symbol) end
+    end
+    if settings.symbol_light then
+        for _,symbol in ipairs(settings.symbol_light) do anim:SetSymbolLightOverride(symbol,value) end
+    end
 end
 
 local function set_native_mask(fx,value)
@@ -76,23 +86,20 @@ function M.detach(fx)
     pool.items[index]=last;pool.items[#pool.items]=nil
     if last~=fx then last._nw_projectile_glow.index=index end
     state.index=nil
-    if #pool.items==0 then
-        pool.task:Cancel()
-        pool.world:RemoveEventCallback("onremove",pool.onremove)
-        if pool.world._nw_projectile_glows==pool then pool.world._nw_projectile_glows=nil end
-    end
+    if #pool.items==0 then Pool.stop(pool) end
 end
 
-function M.update(fx,options)
-    if not fx or not fx.IsValid or not fx:IsValid() or dedicated() then return end
+local function apply(fx,options,now,ambient)
     local state=fx._nw_projectile_glow
     if not state then state={};fx._nw_projectile_glow=state end
     if options then state.options=options end
-    local settings=state.options or {}
+    local settings=state.options or EMPTY
     if state.native and not state.ready then return end
     local x,y,z
-    if fx.Transform and fx.Transform.GetWorldPosition then x,y,z=fx.Transform:GetWorldPosition() end
-    local value=M.strength_at(state,x,y,z,GetTime and GetTime() or 0)
+    if ambient<M.threshold and fx.Transform and fx.Transform.GetWorldPosition then
+        x,y,z=fx.Transform:GetWorldPosition()
+    end
+    local value=M.strength_at(state,x,y,z,now,ambient)
     if state.native then
         set_native_mask(fx,value)
     else
@@ -108,12 +115,18 @@ function M.update(fx,options)
     return settings.visible~=false
 end
 
+function M.update(fx,options,now,ambient)
+    if not fx or not fx.IsValid or not fx:IsValid() or dedicated() then return end
+    return apply(fx,options,now or (GetTime and GetTime() or 0),ambient or M.ambient_floor())
+end
+
 local function tick(world)
     local pool=world._nw_projectile_glows
     if not pool then return end
+    local now,ambient=GetTime(),M.ambient_floor()
     for index=#pool.items,1,-1 do
         local fx=pool.items[index]
-        if fx:IsValid() then M.update(fx) else M.detach(fx) end
+        if fx:IsValid() then apply(fx,nil,now,ambient) else M.detach(fx) end
     end
 end
 
@@ -123,13 +136,11 @@ local function enter_pool(fx)
     local world=TheWorld
     local pool=world._nw_projectile_glows
     if not pool then
-        pool={world=world,items={}}
-        world._nw_projectile_glows=pool
-        pool.task=world:DoPeriodicTask(FRAME,tick)
+        pool={items={}}
         pool.onremove=function()
             for index=#pool.items,1,-1 do M.detach(pool.items[index]) end
         end
-        world:ListenForEvent("onremove",pool.onremove)
+        Pool.start(world,"_nw_projectile_glows",pool,FRAME,tick)
     end
     state.pool=pool;state.index=#pool.items+1
     pool.items[state.index]=fx

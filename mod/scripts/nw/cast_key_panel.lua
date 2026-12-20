@@ -5,7 +5,8 @@ function M.attach(screen,label)
     local Binding=require("nw/cast_binding")
     local Key=require("nw/cast_key")
     local L=require("nw/performance_settings").text
-    local Button=require("widgets/textbutton")
+    local Button=require("widgets/imagebutton")
+    local Skin=require("nw/ui_skin")
     local Popup=require("screens/popupdialog")
     local parent=screen.personal
     local panel={}
@@ -15,9 +16,11 @@ function M.attach(screen,label)
     value:SetHAlign(ANCHOR_LEFT)
     local button=parent:AddChild(Button())
     button:SetFont(UIFONT);button:SetTextSize(C.spinner_size);button:SetText(L("修改","Change"));button:SetPosition(C.cast_change_x,C.cast_key_y)
+    Skin.button(button,"gold",114,38)
     local reset=parent:AddChild(Button())
     reset:SetFont(UIFONT);reset:SetTextSize(C.spinner_size);reset:SetText(L("恢复房主默认","Restore host default"));reset:SetPosition(C.spinner_x,C.cast_record_y)
-    local status=label(parent,C.notice_size,"",0,C.cast_status_y,C.notice_width,C.notice_height)
+    Skin.button(reset,"crimson",C.spinner_width,38)
+    local status=label(parent,C.notice_size,"",0,C.cast_status_y,C.notice_width,C.notice_height,Skin.muted)
     screen.cast_key,screen.cast_key_capture,screen.cast_key_reset=value,button,reset
     panel.value,panel.button,panel.reset,panel.status=value,button,reset,status
     local capture,refresh,removed
@@ -30,14 +33,12 @@ function M.attach(screen,label)
         local player=ThePlayer
         if not player then return end
         local popup=Popup(L("录入施法按键","Record cast key"),L("按下鼠标按钮或键盘按键。\nEsc 取消；松开按键后保存。","Press a mouse button or keyboard key.\nEsc cancels; release the key to save."),{},nil,nil,"dark")
-        popup.bg:Kill()
-        popup.bg=popup.proot:AddChild(require("widgets/nw_wandframe")())
-        -- Use local layout dimensions, as the guide does; image metrics and
-        -- inherited scale must not be applied again inside the same root.
-        popup.bg:SetSize(C.cast_capture_width,C.cast_capture_height);popup.bg:SetPosition(0,C.cast_capture_y)
-        popup.bg:SetClickable(false);popup.bg:MoveToBack()
+        Skin.dialog(popup,C.cast_capture_width,C.cast_capture_height,36)
+        Skin.panel(popup.bg,"inset",422,118,0,C.cast_capture_text_y,26)
+        popup.title:SetSize(26);popup.title:SetColour(unpack(Skin.gold))
         popup.title:SetPosition(0,C.cast_capture_title_y)
         popup.title:SetRegionSize(C.cast_capture_text_width,C.cast_capture_title_height)
+        popup.text:SetFont(UIFONT);popup.text:SetSize(20);popup.text:SetColour(unpack(Skin.cream))
         popup.text:SetPosition(0,C.cast_capture_text_y)
         popup.text:SetRegionSize(C.cast_capture_text_width,C.cast_capture_text_height)
         capture=popup;panel.capture=popup;player._nw_binding_capture=popup
@@ -114,7 +115,7 @@ function M.attach(screen,label)
         status:SetString(not ready and L("正在同步施法按键…","Syncing cast key…")
             or pending and L("正在保存，等待服务器确认…","Saving; waiting for server confirmation…")
             or L("施法按键随玩家存档保存。","The cast key saves with your character."))
-        reset:SetHoverText(L("恢复使用房主设置的默认施法按键。","Use the host's default cast key.")
+        Skin.tooltip(reset,L("恢复使用房主设置的默认施法按键。","Use the host's default cast key.")
             ..(ready and "\n"..L("世界默认：","World default: ")..Key.label(Binding.get_default()) or ""),
             {font=UIFONT,font_size=C.hover_font,colour=screen.text_colour})
     end

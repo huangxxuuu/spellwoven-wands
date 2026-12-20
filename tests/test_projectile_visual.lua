@@ -63,7 +63,7 @@ MakeInventoryPhysics=function(e) e.Physics={SetMotorVel=function(_,s) e.speed=s 
     GetVelocity=function() return e.speed or 0,0,0 end,
     SetFriction=function(_,v) e.friction=v end,SetRestitution=function(_,v) e.restitution=v end} end
 local function net() return {v=0,set=function(self,v) self.v=v end,value=function(self) return self.v end} end
-net_byte=net;net_float=net;net_string=net
+net_byte=net;net_float=net;net_string=net;net_ushortint=net
 ANIM_ORIENTATION={OnGround=1,BillBoard=2,Default=3};TheCamera={heading=0,pitch=35};DEGREES=math.pi/180
 local Arrow=require("nw/constants/visuals/arrow_vfx")
 local painted=require("nw/flight_vfx")

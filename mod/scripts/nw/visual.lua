@@ -13,6 +13,23 @@ M.styles=C.styles
 M.per_style=head_count*#M.lengths*tail_count
 M.count=M.styles*M.per_style
 M.cosmetic_rolls=18*M.styles
+-- The atlas is compositional. Cache the small set of symbol names, never
+-- thousands of combinations or any mutable per-instance layer tables.
+local function coloured_names(prefix,shapes)
+    local names={}
+    for _,shape in ipairs(shapes) do
+        for _,colour in ipairs(M.colors) do names[#names+1]=prefix..shape.."_"..colour end
+    end
+    return names
+end
+local heads=coloured_names("head_",M.heads)
+local tails=coloured_names("tail_",M.tails)
+local bodies={}
+for style=1,M.styles do
+    local row={}
+    for i,length in ipairs(M.lengths) do row[i]=string.format("body_%02d_%s",style,length) end
+    bodies[style]=row
+end
 function M.atlas(code)
     return "images/inventoryimages/nw_wand_parts.xml"
 end
@@ -22,14 +39,16 @@ function M.parts(code)
     local head=math.floor(code/(#M.lengths*tail_count))
     local length=math.floor(code/tail_count)%#M.lengths
     local tail=code%tail_count
-    return "head_"..M.heads[math.floor(head/3)+1].."_"..M.colors[head%3+1],
-        M.lengths[length+1],"tail_"..M.tails[math.floor(tail/3)+1].."_"..M.colors[tail%3+1],
-        string.format("body_%02d_%s",style,M.lengths[length+1])
+    local body=bodies[style] and bodies[style][length+1] or string.format("body_%02d_%s",style,M.lengths[length+1])
+    return heads[head+1],M.lengths[length+1],tails[tail+1],body
 end
 function M.icon(code,broken) return "nw_wand_"..code..(broken and "_broken" or "") end
-function M.icon_parts(code,broken)
+function M.icon_names(code,broken)
     local head,length,tail,body=M.parts(code)
-    return {body..".tex",tail.."_"..length..".tex",head..(broken and "_broken" or "").."_"..length..".tex"}
+    return body..".tex",tail.."_"..length..".tex",head..(broken and "_broken" or "").."_"..length..".tex"
+end
+function M.icon_parts(code,broken)
+    return {M.icon_names(code,broken)}
 end
 function M.apply(inst, code, pose, broken, glow)
     local head,length,tail,body=M.parts(code)

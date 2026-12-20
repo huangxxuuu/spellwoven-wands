@@ -8,6 +8,7 @@ local function stop(self)
     end
 end
 local function noop() end
+local function recharge_time(self) return self.chargetime end
 
 function M.setup(inst)
     inst:AddComponent("rechargeable")
@@ -18,7 +19,7 @@ function M.setup(inst)
     recharge.LongUpdate=stop
     recharge.OnSave=noop
     recharge.OnLoad=noop
-    recharge.GetRechargeTime=function(self) return self.chargetime end
+    recharge.GetRechargeTime=recharge_time
 end
 
 function M.sync(wand)
@@ -27,6 +28,12 @@ function M.sync(wand)
     if not recharge then return end
     local runtime=wand.data.runtime
     local raw_remaining=math.max(runtime.remaining_cast,runtime.remaining_recharge)
+    if raw_remaining<=C.cooldown_epsilon and recharge._nw_total==0
+        and recharge.chargetime==0 and recharge.current==recharge.total then
+        recharge._nw_runtime=runtime
+        stop(recharge)
+        return
+    end
     -- Sync can also be called without UpdateTime (editing, naming, etc.).
     -- Extrapolate for display without advancing the authoritative runtime.
     local remaining=math.max(0,raw_remaining-math.max(0,GetTime()-wand.last_time))
@@ -39,8 +46,10 @@ function M.sync(wand)
     local percent=cooling and (1-remaining/total) or 1
     local charge=recharge.total*percent
     local same=recharge.current==charge
-    recharge:SetChargeTime(total)
-    recharge:SetCharge(charge,not changed)
+    if changed or not same or recharge.chargetime~=total then
+        recharge:SetChargeTime(total)
+        recharge:SetCharge(charge,not changed)
+    end
     if changed then
         -- SetCharge does not emit when two cycles happen to have equal charge.
         if same then inst:PushEvent("rechargechange",{percent=percent}) end

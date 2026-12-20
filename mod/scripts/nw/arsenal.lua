@@ -1,9 +1,11 @@
 local Work=require("nw/constants/melee").work
-local Garden=require("nw/constants/prefabs").garden
+local Copy=require("nw/util").copy
 local P=require("nw/spell_parameter_text")
 local C=require("nw/constants/melee").engraving
+local Weapons=require("nw/weapon_components")
 local Audio=require("nw/constants/audio")
 local Instruments,Timing=Audio.instruments,Audio.timing
+local Harmony=Audio.components.kantele.restore_sanity
 local Selector=require("nw/constants/modifiers").selector
 local Bounds=require("nw/constants/limits")
 local T=require("nw/locale").t
@@ -19,14 +21,17 @@ local planar=C.planar
 local pillows=C.pillows
 
 local function weapon_tier(source,damage)
-    if planar[source] or source=="nightstick" or source:find("^spear_wathgrithr_lightning") or source=="multitool_axe_pickaxe" or damage>=C.rare_damage then return 3 end
-    if damage>=C.uncommon_damage or source=="lucy" or source=="merm_tool" or source=="merm_tool_upgraded" then return 2 end
+    local profile=Weapons.melee[source]
+    if planar[source] or damage>=C.rare_damage then return 3 end
+    if profile and profile.tier then return profile.tier end
+    if damage>=C.uncommon_damage then return 2 end
     return 1
 end
 
 for _,row in ipairs(require("nw/weapon_catalog")) do
     local source,name,damage,pose,actions=unpack(row)
     local thrust=pose=="thrust"
+    local profile=Weapons.melee[source] or {}
     local info={}
     for _,action in ipairs(actions) do info[#info+1]=worknames[action] end
     local radius=thrust and C.thrust_reach or C.slash_reach
@@ -35,15 +40,15 @@ for _,row in ipairs(require("nw/weapon_catalog")) do
         reach=thrust and C.thrust_reach or C.slash_reach,width=thrust and C.thrust_width or nil,arc=not thrust and C.slash_arc or nil,
         duration=C.duration,windup=C.windup,work=actions,work_radius=radius,
         effect=T("从释放点")..(thrust and T("向前突刺") or T("挥出扇形攻击"))..T("。")
-            ..(#info>0 and (table.concat(info,T("、"))..T("半径 ")..radius..P.format("，效率为原工具的 {efficiency}%。",{efficiency=Work.credit*100})) or "")})
+            ..(#info>0 and (table.concat(info,T("、"))..T("半径 ")..radius..P.format("，效率为原工具的 {efficiency}%。",{efficiency=(profile.credit or Work.credit)*100})) or "")})
     card.planar=planar[source] and C.damage_factor*planar[source]
-    card.electric=source=="nightstick" and "always" or source:find("^spear_wathgrithr_lightning") and "wet" or nil
+    card.electric=profile.electric
     card.pillow=pillows[source]
     if card.planar then card.effect=card.effect..T(" 位面伤害 ")..card.planar..T("。") end
     if card.electric then card.effect=card.effect..(card.electric=="wet" and T(" 对潮湿目标使用原版电击结算。") or T(" 使用原版电武器结算。")) end
     if card.pillow then card.effect=card.effect..T(" 原版枕头基础伤害为零，命中产生击退。") end
-    if source=="torch" or source=="lighter" then card.effect=card.effect..T(" 命中按原版武器概率点燃目标。") end
-    if source=="nightstick" then card.effect=card.effect..T(" 出手时照亮周围。") end
+    if profile.native_fire then card.effect=card.effect..T(" 命中按原版武器概率点燃目标。") end
+    if profile.electric and profile.glow then card.effect=card.effect..T(" 出手时照亮周围。") end
     card.source_image=row[6]
     require("nw/engraved_spells").configure(card,source)
     M.weapons[card.id]=card
@@ -68,10 +73,10 @@ for _,inst in ipairs({"ocarina","kantele"}) do
         if new then
             local harp=inst=="kantele"
             add({id=id,name=prefix.." "..label,kind=harp and "note" or "projectile",tier=Instruments[inst].tier,mana=Instruments[inst].mana,
-                delay=Instruments[inst].delay,damage=not harp and 0 or nil,speed=not harp and Instruments.ocarina.speed or nil,lifetime=not harp and Instruments.ocarina.lifetime or nil,
+                components=Copy(Audio.components[inst]),delay=Instruments[inst].delay,damage=not harp and 0 or nil,speed=not harp and Instruments.ocarina.speed or nil,lifetime=not harp and Instruments.ocarina.lifetime or nil,
                 halfangle=not harp and Instruments.ocarina.halfangle or nil,radius=harp and Instruments.kantele.radius or nil,
-                effect=harp and P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Garden.chord.sanity,interval=Garden.chord.cooldown})
-                    or P.format("奏响此音，短程声波命中后留下 {duration} 秒标记，可用陶笛 C 引发回声。",{duration=Timing.mark_duration})})
+                effect=harp and P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Harmony.sanity,interval=Harmony.cooldown})
+                    or P.format("奏响此音，短程声波命中后留下 {duration} 秒标记，可用陶笛 C 引发回声。",{duration=Audio.components.ocarina.mark_note})})
         end
     end
 end
@@ -86,10 +91,11 @@ for _,row in ipairs(Instruments.extra_notes) do
     local id,label,pitch=unpack(row)
     M.notes[id]={instrument="kantele",pitch=pitch,label=label}
     M.extra_notes[#M.extra_notes+1]={id=id,name=T("弦琴").." "..label,kind="note",tier=Instruments.kantele.tier,mana=Instruments.kantele.mana,delay=Instruments.kantele.delay,radius=Instruments.kantele.radius,
-        effect=P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Garden.chord.sanity,interval=Garden.chord.cooldown})}
+        components=Copy(Audio.components.kantele),
+        effect=P.format("奏响此音，周围玩家回复 {sanity} 理智；所有弦琴音共享每人 {interval} 秒间隔。",{sanity=Harmony.sanity,interval=Harmony.cooldown})}
 end
 function M.resolve_tone(id,shift,beats)
-    local note=M.notes[id]
+    local note=type(id)=="table" and id or M.notes[id]
     if note then
         local pitch=note.pitch+math.max(-Bounds.max_pitch,math.min(Bounds.max_pitch,shift or 0))
         local bank=Samples[note.instrument]

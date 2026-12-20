@@ -1,8 +1,7 @@
 local C=require("nw/constants/prefabs").expansion_fx
 local Physics=require("nw/constants/native").physics
 local fields=require("nw/expanded_fields")
-local Effects=require("nw/spell_effects")
-local Stored=require("nw/persistent_fields")
+local Components=require("nw/spell_components")
 local Stages=require("nw/field_stages")
 local assets={Asset("ANIM","anim/nw_spell_world.zip"),Asset("ANIM","anim/tentacle_arm.zip"),Asset("ANIM","anim/tentacle_arm_build.zip"),Asset("ANIM","anim/nw_objects.zip"),Asset("ANIM","anim/nw_elemental_flight.zip"),Asset("ANIM","anim/nw_field_stages.zip"),Asset("ANIM","anim/meteor_shadow.zip")}
 for _,id in ipairs({"deer_decoy","moon_fall","guard_ring","shock_ring","vortex"}) do
@@ -14,8 +13,9 @@ assets[#assets+1]=Asset("ANIM","anim/bee_build.zip")
 assets[#assets+1]=Asset("ANIM","anim/nw_fireflies.zip")
 local function make(card)
     local id=card.id
-    local persistent=Stored.is(id)
-    local insects=id=="bee_swarm" or id=="fireflies"
+    local c=Components.of({id=id})
+    local persistent=c.permanent or false
+    local insects=c.insects
     local function fn()
         local inst=CreateEntity()
         inst.entity:AddTransform();inst.entity:AddAnimState();inst.entity:AddNetwork()
@@ -24,11 +24,12 @@ local function make(card)
             inst._nw_trail_userid=net_string(inst.GUID,"nw_insect_swarm.trail_userid","nw_trailownerdirty")
             inst._nw_insect_count=net_tinybyte(inst.GUID,"nw_insect_swarm.count","nw_insect_swarmdirty")
         end
-        if id~="guard_ring" then MakeProjectilePhysics(inst,Physics.mass,Physics.radius);inst._nw_ground_mask=true end
+        if not c.attach_owner then MakeProjectilePhysics(inst,Physics.mass,Physics.radius);inst._nw_ground_mask=true end
         inst.entity:SetCanSleep(persistent)
+        if c.guard then inst:AddTag("nw_guard_field") end
         if persistent then inst:AddTag("nw_spell_placement") end
-        if card.breakable then inst:AddTag("nw_breakable")
-        elseif id=="deer_decoy" then inst:AddTag("nw_decoy");inst:AddTag("NOCLICK")
+        if c.breakable then inst:AddTag("nw_breakable")
+        elseif c.decoy_health then inst:AddTag("nw_decoy");inst:AddTag("NOCLICK")
         else if not persistent then inst:AddTag("FX") end;inst:AddTag("NOCLICK") end
         inst.AnimState:SetBank("nw_objects");inst.AnimState:SetBuild("nw_objects")
         if id=="bog_whip" then
@@ -57,35 +58,12 @@ local function make(card)
         if id=="bee_swarm" then require("nw/insect_swarm_visual").attach(inst,id) end
         Stages.attach(inst,id)
         if not TheWorld.ismastersim then return inst end
-        inst.persists=persistent
-        if persistent then Stored.install(inst) end
-        if card.breakable then fields.attackable(inst) end
-        function inst:Launch(owner,p,x,z,dx,dz,cleanup,height,fire,payload)
-            if persistent then cleanup() else self:ListenForEvent("onremove",cleanup) end
-            self.Transform:SetPosition(x,0,z)
-            if persistent and require("nw/ground_fields").sink(self) then return end
-            if not Effects.live(owner) or not TheWorld.Map:IsPassableAtPoint(x,0,z,true) then self:Remove();return end
-            require("nw/projectile_size").field(self,p)
-            if insects then
-                self._nw_insect_size:set(require("nw/projectile_size").factor(p))
-                self._nw_trail_userid:set(owner.userid or "")
-            end
-            if persistent then Stored.launch(self,owner,p,dx,dz,height,payload);return end
-            self._nw_owner=owner
-            local function expire() if self:IsValid() then self:Remove() end end
-            self:ListenForEvent("death",expire,owner)
-            self:ListenForEvent("onremove",expire,owner)
-            self:ListenForEvent("ms_becameghost",expire,owner)
-            self.Transform:SetPosition(x,0,z)
-            if id~="guard_ring" and require("nw/field_motion").start(self,owner,p,dx,dz)==false then return end
-            Stages.start(self,id,p)
-            fields.actions[id](self,owner,p,x,z,dx,dz,fire)
-        end
+        fields.install(inst,c)
         return inst
     end
     local dependencies={"nw_field_stage_fx","nw_guard_stage_fx",
         "nw_moon_fall_stage_fx","nw_shock_ring_stage_fx","nw_deer_decoy_stage_fx"}
-    if id=="fireflies" then dependencies[#dependencies+1]="nw_firefly_escort" end
+    if c.escort then dependencies[#dependencies+1]="nw_firefly_escort" end
     return Prefab("nw_"..id,fn,assets,dependencies)
 end
 local function cue(id)
@@ -119,6 +97,6 @@ local out={Prefab("nw_field_boundary",boundary,assets),cue("nw_note_mark"),cue("
 out[#out+1]=Prefab("nw_searing_halo",require("nw/searing_halo").create,{Asset("ANIM","anim/nw_searing_halo.zip")})
 out[#out+1]=Prefab("nw_firefly_escort",require("nw/firefly_escort").create,{Asset("ANIM","anim/nw_fireflies.zip")})
 for _,card in ipairs(require("nw/expansion")) do
-    if card.kind=="field" then assert(fields.actions[card.id],card.id);out[#out+1]=make(card) end
+    if card.kind=="field" then out[#out+1]=make(card) end
 end
 return unpack(out)

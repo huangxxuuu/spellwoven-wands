@@ -1,40 +1,73 @@
 local Copy=require("nw/util").copy
+local Components=require("nw/spell_components")
 local M={}
+local scale_fields={"damage","jump_damage","burn_damage","end_damage","growth_damage","planar","heal"}
+
+-- Secondary emitters feed the normal executor. Each invocation owns the
+-- mutable next state, including when Launch immediately triggers another shot.
+function M.single(projectile)
+    return {root_block=1,projectile_count=1,next_state={rng_state=1},
+        blocks={{projectiles={projectile}}}}
+end
+
+-- nil = unseen, false = on the current path, number = completed subtree.
+-- A zero-shot payload is valid and its parent still emits a shot.
+local function count(blocks,sizes,index)
+    local b,n=blocks[index],0
+    if not b then return nil end
+    sizes[index]=false
+    for _,p in ipairs(b.projectiles) do
+        local child=0
+        if p.payload then
+            child=sizes[p.payload]
+            if child==nil then child=count(blocks,sizes,p.payload) end
+            if not child then return nil end
+        end
+        n=n+(p.count or 1)*(1+child)
+    end
+    sizes[index]=n*(b.copies or 1)
+    return sizes[index]
+end
 
 function M.sizes(blocks)
-    local sizes,visiting={},{}
-    local function count(index)
-        if sizes[index] then return sizes[index] end
-        if visiting[index] or not blocks[index] then return nil end
-        visiting[index]=true
-        local b,n=blocks[index],0
-        for _,p in ipairs(b.projectiles) do
-            local child=p.payload and count(p.payload) or 0
-            if p.payload and not sizes[p.payload] then return nil end
-            n=n+(p.count or 1)*(1+child)
-        end
-        sizes[index]=n*(b.copies or 1)
-        visiting[index]=nil
-        return sizes[index]
+    local sizes={}
+    for i in ipairs(blocks) do
+        if not sizes[i] and not count(blocks,sizes,i) then return nil,"INVALID_PLAN" end
     end
-    for i in ipairs(blocks) do if not count(i) then return nil,"INVALID_PLAN" end end
     return sizes
 end
 
+-- The executor needs only graph validity. Side shots and ordinary single
+-- blocks with no payloads have no edges to validate and need no size table.
+function M.validate(blocks)
+    if blocks[1] and not blocks[2] then
+        for _,p in ipairs(blocks[1].projectiles) do
+            if p.payload then return M.sizes(blocks) end
+        end
+        return true
+    end
+    return M.sizes(blocks)
+end
+
 function M.resolver()
-    local templates={}
+    local primary,secondary
     return function(original,fraction,limited)
         if fraction==1 and not limited then return original end
+        local templates
+        if limited then
+            secondary=secondary or {}
+            templates=secondary
+        else
+            primary=primary or {}
+            templates=primary
+        end
         local variants=templates[original]
         if not variants then variants={};templates[original]=variants end
-        local scaled=variants[fraction]
-        if not scaled then scaled={};variants[fraction]=scaled end
-        local key=limited and 2 or 1
-        if scaled[key] then return scaled[key] end
+        if variants[fraction] then return variants[fraction] end
         local p=Copy(original)
         if fraction~=1 then
             p.effect_scale=fraction
-            for _,field in ipairs({"damage","jump_damage","burn_damage","end_damage","growth_damage","planar","heal"}) do
+            for _,field in ipairs(scale_fields) do
                 if p[field] then p[field]=p[field]*fraction end
             end
         end
@@ -42,10 +75,9 @@ function M.resolver()
             p.flags.melee_mark=nil
             p.freeze,p.flags.heal_ally,p.flags.leech,p.flags.knockback=nil,nil,nil,nil
             p.secondary=true
-            p.suppress_support=p.kind=="note" or p.id=="vital_ring" or p.id=="vortex"
-                or p.id=="rain_cloud" or p.id=="freeze_field" or p.id=="guard_ring" or p.id=="detonate"
+            p.suppress_support=Components.of(p).suppress_secondary==true
         end
-        scaled[key]=p
+        variants[fraction]=p
         return p
     end
 end

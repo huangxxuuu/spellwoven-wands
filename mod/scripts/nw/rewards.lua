@@ -53,9 +53,10 @@ local function natural_materials(inst,name)
     return loot and loot:GetAllPossibleLoot(false) or {}
 end
 local function eligible(inst, event)
-    local rule = Sources.by_prefab[inst.prefab] or exceptions[inst.prefab] or ordinary
+    local prefab=inst.prefab
+    local rule = Sources.by_prefab[prefab] or exceptions[prefab] or ordinary
     if rule.event ~= event or inst.components.nw_rewarded then return false end
-    if excluded[inst.prefab] or inst:HasTag("player") or inst:HasTag("wall") or inst:HasTag("FX") then return false end
+    if excluded[prefab] or inst:HasTag("player") or inst:HasTag("wall") or inst:HasTag("FX") then return false end
     if not Catalog[source_name(inst)] then
         if inst:HasTag("structure") or not (inst:HasTag("animal") or inst:HasTag("monster")
             or inst:HasTag("insect") or inst:HasTag("bird") or inst:HasTag("epic")
@@ -73,7 +74,9 @@ local function eligible(inst, event)
         end
     elseif event == "loot" then
         if source_name(inst)=="twins" then
-            for _,id in ipairs(inst.components.lootdropper.loot or {}) do
+            local loot=inst.components.lootdropper.loot
+            if not loot then return false end
+            for _,id in ipairs(loot) do
                 if id=="shieldofterror" then return inst.components.health:IsDead() end
             end
             return false
@@ -96,17 +99,43 @@ local function eligible(inst, event)
     return true
 end
 
-local function drop_loot(inst,pt,prefab)
+local function configure(item,pt,setup,...)
+    if pt then item.Transform:SetPosition(pt:Get()) end
+    if setup then return setup(item,...) end
+end
+
+-- A lootdropper can intentionally return nil. Never fall back to a second
+-- spawn: the encounter has already been recorded and rolled.
+local function drop_loot(inst,pt,prefab,setup,...)
     local dropper=inst and inst.components.lootdropper
-    if dropper then return dropper:SpawnLootPrefab(prefab,pt) end
-    local item=SpawnPrefab(prefab)
-    item.Transform:SetPosition(pt:Get())
-    return item
+    local ok,item
+    if dropper then
+        ok,item=pcall(dropper.SpawnLootPrefab,dropper,prefab,pt)
+        pt=nil
+    else
+        ok,item=pcall(SpawnPrefab,prefab)
+    end
+    if not ok or not item or item.IsValid and not item:IsValid() then
+        print("[NW] Reward unavailable",prefab,ok and "spawn failed" or item)
+        return
+    end
+    local configured,result=pcall(configure,item,pt,setup,...)
+    if configured and result~=false then return item end
+    if item.Remove and (not item.IsValid or item:IsValid()) then item:Remove() end
+    print("[NW] Reward initialization failed",prefab,result)
 end
 
 local function set_card(card,source,id)
     card.source=source
-    card:SetSpell(id)
+    return card:SetSpell(id)
+end
+local function set_dust(item,count)
+    return item.components.stackable:SetStackSize(count)
+end
+local function set_wand(item,tier,source,theme)
+    local wand=item.components.nw_wand
+    wand:InitializeNew(tier,source,theme)
+    if theme and not (wand.data and wand.data.cards) then return false end
 end
 
 local function payout(inst, event)
@@ -122,35 +151,47 @@ local function payout(inst, event)
         origin = inst.components.centipedebody.head_in_control or inst
     end
     local pt = origin:GetPosition()
-    local function drop(name)
-        return drop_loot(inst,pt,name)
+    local function drop(name,...)
+        return drop_loot(inst,pt,name,...)
     end
     if reward.core then drop(reward.core) end
-    if reward.dust then drop("nw_dust").components.stackable:SetStackSize(reward.dust) end
+    if reward.dust then drop("nw_dust",set_dust,reward.dust) end
     local loaded=false
     if reward.tier then
-        local wand = drop("nw_wand")
-        local cmp=wand.components.nw_wand
-        cmp:InitializeNew(reward.tier,inst.prefab,{group=rule.group,kinds=rule.kinds,cards=rule.cards,material_pool=pool})
-        for _,card in ipairs(cmp.data.cards) do
-            if card then loaded=true;break end
+        local wand=drop("nw_wand",set_wand,reward.tier,inst.prefab,
+            {group=rule.group,kinds=rule.kinds,cards=rule.cards,material_pool=pool})
+        -- The themed wand roll already included a loadout. A failed spawn
+        -- must not unlock an additional wildcard roll.
+        if not wand then loaded=true
+        else
+            for _,card in ipairs(wand.components.nw_wand.data.cards) do
+                if card then loaded=true;break end
+            end
         end
     end
     local health=inst.components.health
     reward.card=Sources.finish_card(health and health.maxhealth or 0,reward.card,loaded,M.cardmult,math.random)
-    if reward.card then set_card(drop("nw_spellcard"),inst.prefab,reward.card) end
+    if reward.card then drop("nw_spellcard",set_card,inst.prefab,reward.card) end
     require("nw/first_boss_reward").pay(inst,origin,drop,rule)
 end
+
+local function on_death(_,data)
+    if data and data.inst then payout(data.inst,"death") end
+end
+local function on_drop_loot(_,data)
+    if data and data.inst then payout(data.inst,"loot") end
+end
+
 function M.install(env)
     M.cardmult = env.GetModConfigData("card_drop_rate") or C.default_card_rate
     M.wandmult = env.GetModConfigData("wand_drop_rate") or C.default_wand_rate
     local resource_card_rate = env.GetModConfigData("resource_card_drop_rate")
+    if type(resource_card_rate)~="number" then resource_card_rate=nil end
     require("nw/engraving_resource_drops").install(env,function(inst,source,pt)
-        local mult = type(resource_card_rate) == "number" and resource_card_rate or M.cardmult
+        local mult=resource_card_rate or M.cardmult
         local id=Sources.roll_engraving_resource(source,mult,math.random)
         if id then
-            local card=drop_loot(nil,pt or inst:GetPosition(),"nw_spellcard")
-            set_card(card,inst.prefab,id)
+            drop_loot(nil,pt or inst:GetPosition(),"nw_spellcard",set_card,inst.prefab,id)
         end
     end)
     env.AddPrefabPostInit("world", function(world)
@@ -160,8 +201,8 @@ function M.install(env)
             world:ListenForEvent("ms_newplayerspawned",function(_,player)
                 local spawner=world.components.playerspawner
                 if not spawner or not spawner:IsPlayersInitialSpawn(player) then return end
-                local wand=SpawnPrefab("nw_wand")
-                wand.components.nw_wand:InitializeNew(0,"starter")
+                local wand=drop_loot(nil,nil,"nw_wand",set_wand,0,"starter")
+                if not wand then return end
                 player.components.inventory:GiveItem(wand)
                 if not wand.components.inventoryitem:IsHeld() then
                     player:DoTaskInTime(0,function()
@@ -172,19 +213,16 @@ function M.install(env)
                 end
             end)
         end
-        world:ListenForEvent("entity_death",function(_,data)
-            if data and data.inst then payout(data.inst,"death") end
-        end)
-        world:ListenForEvent("entity_droploot", function(_,data)
-            if data and data.inst then payout(data.inst,"loot") end
-        end)
+        world:ListenForEvent("entity_death",on_death)
+        world:ListenForEvent("entity_droploot",on_drop_loot)
     end)
     local function hook(name,rule)
         local event = rule.event
         if event ~= "loot" and event ~= "death" then
+            local function on_reward_event(entity) payout(entity,event) end
             env.AddPrefabPostInit(name, function(inst)
                 if TheWorld.ismastersim then
-                    inst:ListenForEvent(event,function(entity) payout(entity,event) end)
+                    inst:ListenForEvent(event,on_reward_event)
                 end
             end)
         end

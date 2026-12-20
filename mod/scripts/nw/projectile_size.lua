@@ -1,10 +1,14 @@
 local C=require("nw/constants/projectile_runtime").size
-local Halo=require("nw/constants/modifiers").effects.halo
+local Modifiers=require("nw/modifier_components")
+local Components=require("nw/spell_components")
 local M={}
 function M.factor(p) return p and p.size_mult or 1 end
-function M.halo_radius(p) return Halo.radius*M.factor(p) end
+function M.halo_radius(p) return Modifiers.params("halo",p.flags and p.flags.halo).radius*M.factor(p) end
 function M.radius(p,age)
-    return ((p and p.hit_radius or C.hit_radius)+(p and p.id=="grow_orb" and C.grow_radius*math.min(C.grow_max_age,age or 0) or 0))*M.factor(p)
+    local growth=Components.of(p).radius_growth
+    local r=p and p.hit_radius or C.hit_radius
+    if growth then r=r+growth.rate*math.min(growth.duration,age or 0) end
+    return r*M.factor(p)
 end
 function M.visual(inst,scale)
     local old=inst._nw_size or 1

@@ -1,69 +1,16 @@
-local M={}
+local Index=require("nw/crafting_index")
+local Crafting=require("nw/crafting")
+local Locale=require("nw/locale")
+local M={class_options=Index.class_options,tags=Index.tags,filter=Index.filter}
 local stations={nw_workbench=true,nw_engraver=true}
-local classes={all=true,basic=true,modifier=true,control=true}
 local ROW_HEIGHT=116
-local class_order={"all","basic","modifier","control"}
-local class_names={all="全部配方",basic="基础法术",modifier="法术修饰",control="施法控制"}
-
-function M.class_options(station)
-    local present={all=true}
-    local cards=require("nw/card_visuals").cards
-    for _,row in ipairs(require("nw/acquisition").menu_entries) do
-        local identity=row.card and cards[row.card]
-        if row.station==station and identity and require("nw/crafting").recipe_enabled(row) then
-            present[identity.primary_class]=true
-        end
-    end
-    local result={}
-    for _,id in ipairs(class_order) do
-        if present[id] then result[#result+1]={data=id,text=require("nw/locale").t(class_names[id])} end
-    end
-    return result
-end
 
 function M.station(menu)
-    if require("nw/balance").is_loot_only() then return nil end
+    if not Crafting.card_recipes_enabled() then return nil end
     if not menu.crafting_hud:IsCraftingOpen() or menu.current_filter_name~="CRAFTING_STATION" then return nil end
     local builder=menu.owner and menu.owner.replica and menu.owner.replica.builder
     local station=builder and builder:GetCurrentPrototyper()
     return station and station:IsValid() and stations[station.prefab] and station.prefab or nil
-end
-
-function M.filter(recipes,station,choice,selected)
-    local tagged=selected and next(selected)~=nil
-    if not station or choice=="all" and not tagged then return recipes end
-    local rules=require("nw/acquisition")
-    local cards=require("nw/card_visuals").cards
-    local tags=require("nw/card_tags")
-    local result={}
-    for _,data in ipairs(recipes) do
-        local row=rules.by_name[data.recipe.name]
-        local identity=row and row.card and cards[row.card]
-        local matches=row and row.station==station and identity
-            and (choice=="all" or identity.primary_class==choice)
-        if matches and tagged then
-            local own=tags.for_card(row.card)
-            for id,enabled in pairs(selected) do
-                if enabled and not own[id] then matches=false;break end
-            end
-        end
-        if matches then result[#result+1]=data end
-    end
-    return result
-end
-
-function M.tags(station,choice)
-    local present={}
-    local cards=require("nw/card_visuals").cards
-    local tags=require("nw/card_tags")
-    for _,row in ipairs(require("nw/acquisition").menu_entries) do
-        local identity=row.card and cards[row.card]
-        if row.station==station and identity and require("nw/crafting").recipe_enabled(row)
-            and (choice=="all" or identity.primary_class==choice) then
-            for id in pairs(tags.for_card(row.card)) do present[id]=true end
-        end
-    end
-    return tags.options(present)
 end
 
 local function shift(widget,dy)
@@ -144,7 +91,6 @@ function M.attach(menu,G)
     for _,widget in ipairs({menu.recipe_grid,menu.filter_panel.filter_grid}) do
         if not widget.SetFocusChangeDir or not widget.focus_flow or not widget.focus_flow_args then return end
     end
-    local T=require("nw/locale").t
     local Filters=require("widgets/nw_craftingfilters")
     local state={layout=geometry,choices={},tags={},links={}}
     menu.nw_class_filter=state
@@ -159,12 +105,11 @@ function M.attach(menu,G)
     function state:refresh_controls()
         local choice=self.choices[self.station] or "all"
         local options=M.class_options(self.station)
-        local valid=false
-        for _,option in ipairs(options) do if option.data==choice then valid=true;break end end
-        if not valid then
+        if not Index.has_class(self.station,choice) then
             choice="all"
             if self.station then self.choices[self.station]=choice end
         end
+        self.language=Locale.language
         self.root:SetChoices(options)
         self.root:SetChoice(choice)
         self.root:SetTags(self.station and M.tags(self.station,choice) or {},self:selection())
@@ -173,31 +118,26 @@ function M.attach(menu,G)
         self.choices={};self.tags={}
         self:refresh_controls()
     end
-    state.root=menu.frame:AddChild(Filters({
-        {text=T("全部配方"),data="all"},{text=T("基础法术"),data="basic"},
-        {text=T("法术修饰"),data="modifier"},{text=T("施法控制"),data="control"},
-    },function(choice)
+    state.root=menu.frame:AddChild(Filters(Index.all_classes(),function(choice)
         state:sync()
-        if not state.station or not classes[choice] then return end
-        local valid=false
-        for _,option in ipairs(M.class_options(state.station)) do if option.data==choice then valid=true;break end end
-        if not valid then state:refresh_controls();return end
+        if not state.station or not Index.known_class(choice) then return end
+        if not Index.has_class(state.station,choice) then state:refresh_controls();return end
         state.choices[state.station]=choice
         state:refresh_controls()
         menu:ApplyFilters()
     end,function(tag)
         state:sync()
         if not state.station then return end
-        local valid=false
-        for _,option in ipairs(M.tags(state.station,state.choices[state.station] or "all")) do
-            if option.id==tag then valid=true;break end
-        end
-        if not valid then return end
+        if not Index.has_tag(state.station,state.choices[state.station] or "all",tag) then return end
         local selected=state:selection()
         local enable=not selected[tag]
         for id in pairs(selected) do selected[id]=nil end
         if enable then selected[tag]=true end
-        state:refresh_controls()
+        if state.language==Locale.language and state.root.SetSelection then
+            state.root:SetSelection(selected)
+        else
+            state:refresh_controls()
+        end
         menu:ApplyFilters()
     end))
     state.spinner=state.root.spinner
@@ -236,15 +176,12 @@ function M.attach(menu,G)
         state:sync()
         local source=self.filtered_recipes==state.filtered and state.source or self.filtered_recipes
         local choice=state.choices[state.station] or "all"
-        local filtered=M.filter(source,state.station,choice,state:selection())
+        local selection=state.station and state:selection()
+        local selected=self.details_root.data
+        local filtered,present=Index.select(source,state.station,choice,selection,selected)
         state.source,state.filtered=source,filtered
         self.filtered_recipes=filtered
-        local selected=self.details_root.data
-        if selected and state.station and (choice~="all" or next(state:selection())) then
-            local present=false
-            for _,data in ipairs(filtered) do if data==selected then present=true;break end end
-            if not present then self.details_root:PopulateRecipeDetailPanel(nil,nil) end
-        end
+        if selected and not present then self.details_root:PopulateRecipeDetailPanel(nil,nil) end
         if state.active and state.root:HasFilterFocus() then set_focus=false end
         return update(self,set_focus,...)
     end

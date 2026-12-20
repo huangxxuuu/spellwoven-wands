@@ -25,6 +25,16 @@ function M.t(text) return M.translate(text) end
 function M.for_player(player,text)
     return M.translate(text,player and player._nw_language or M.language)
 end
+local description=require("nw/method_adapter")(function(original)
+    return function(self,viewer,...)
+        local text,context,author=original(self,viewer,...)
+        local prefab=self.inst.prefab
+        if not author and prefab and prefab:sub(1,3)=="nw_" and not self.inst:HasTag("nw_customname") then
+            text=M.for_player(viewer,text)
+        end
+        return text,context,author
+    end
+end)
 function M.install(env,G)
     local code=G.require("languages/loc").GetLocaleCode()
     M.configure(env.GetModConfigData("language",true),code)
@@ -42,15 +52,7 @@ function M.install(env,G)
         player:DoTaskInTime(0,announce)
     end)
     env.AddComponentPostInit("inspectable",function(component)
-        local original=component.GetDescription
-        component.GetDescription=function(self,viewer,...)
-            local text,context,author=original(self,viewer,...)
-            if self.inst.prefab and self.inst.prefab:match("^nw_") and not author
-                and not self.inst:HasTag("nw_customname") then
-                text=M.for_player(viewer,text)
-            end
-            return text,context,author
-        end
+        component.GetDescription=description(component.GetDescription)
     end)
 end
 return M

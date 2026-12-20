@@ -33,21 +33,24 @@ function M.run(x,z)
     local wand=spawn("nw_wand");local cmp=wand.components.nw_wand
     cmp:InitializePrototype();cmp.data.cards={false,false,false,false}
     cmp.data.runtime=require("nw/compiler").initial(cmp.data.cards,cmp.data.stats,1)
-    inv:GiveItem(wand);inv:Equip(wand)
+    cmp.data.config_revision=cmp.data.config_revision+1;cmp:Sync()
+    inv:Open();inv:GiveItem(wand);inv:Equip(wand)
     local first=spawn("nw_spellcard");first:SetSpell("spark")
     local second=restore(first:GetSaveRecord());second:SetSpell("orbit")
     assert(first.card_uid==second.card_uid,"NW_IDENTITY: collision fixture")
     inv:GiveItem(first);inv:GiveItem(second)
-    local E=require("nw/editing")
-    assert(E.commit(player,wand,1,first,cmp.data.config_revision,false))
-    assert(E.commit(player,wand,2,second,cmp.data.config_revision,false))
+    local slots=wand.components.container
+    slots:Open(player)
+    inv:MoveItemFromAllOfSlot(inv:GetItemSlot(first),wand)
+    inv:MoveItemFromAllOfSlot(inv:GetItemSlot(second),wand)
+    assert(slots:GetItemInSlot(1)==first and slots:GetItemInSlot(2)==second)
     local data=cmp.data
     assert(data.cards[1].card_uid~=data.cards[2].card_uid,"NW_IDENTITY: conflicting insertion")
     uid=data.cards[2].card_uid
-    assert(E.commit(player,wand,2,nil,data.config_revision,true))
+    slots:TakeActiveItemFromAllOfSlot(2,player)
     local cursor=inv:GetActiveItem()
     assert(cursor and cursor.card_uid==uid,"NW_IDENTITY: removal lost identity")
-    assert(E.commit(player,wand,3,cursor,data.config_revision,true))
+    slots:PutAllOfActiveItemInSlot(3,player)
     assert(not inv:GetActiveItem() and data.cards[3].card_uid==uid,"NW_IDENTITY: slot move lost identity")
     saved=wand:GetSaveRecord();saved.data.nw_wand.wand.cards[3].card_uid=nil
     local mana=data.runtime.mana;wand:Remove();wand=restore(saved)
